@@ -70,7 +70,7 @@
       background: var(--bg-grad-1);
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
     /* 以固定偽元素繪製漸層背景，避免 iOS Safari background-attachment: fixed 滑動抖動 */
     body::before {
@@ -749,7 +749,8 @@
     /* 彈窗防禦：未開啟時強制隱藏 */
     #modal-qr-full:not(.flex), #modal-ticket-edit:not(.flex), #modal-phrase-full:not(.flex),
     #modal-flight-hotel:not(.flex), #modal-order-card:not(.flex), #modal-event-edit:not(.flex),
-    #modal-add-to-day:not(.flex), #modal-backup:not(.flex) { display: none !important; }
+    #modal-add-to-day:not(.flex), #modal-backup:not(.flex),
+    #modal-search:not(.flex), #modal-readiness:not(.flex) { display: none !important; }
     #nav-overlay.hidden { display: none !important; }
 
     /* === 修正：浮動通知 #toast-box 置中位移不被 translate-y 覆蓋 === */
@@ -853,7 +854,7 @@
     }
     /* 浮動通知避開 iPhone 底部橫條 */
     #toast-box {
-      bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
+      bottom: calc(78px + max(10px, env(safe-area-inset-bottom))) !important;
     }
     /* 防止 iOS Safari 點擊小字體輸入框時強制自動放大整個畫面 */
     @media (max-width: 640px) {
@@ -1261,6 +1262,93 @@
       }
     }
 
+    /* === 底部單手快捷導覽列 === */
+    #bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100vw - 1.25rem), 430px);
+      z-index: 38;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-radius: 9999px;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+    body.modal-open #bottom-nav {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(16px);
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 48px;
+      padding: 4px 2px;
+      border-radius: 9999px;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1.1;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    html.dark .bnav-btn { color: #CBD5E1; }
+    .bnav-btn .bnav-ico { font-size: 18px; line-height: 1; }
+    .bnav-btn.active {
+      background: rgba(242, 148, 135, 0.26);
+      color: #B91C1C;
+    }
+    html.dark .bnav-btn.active {
+      background: rgba(242, 148, 135, 0.24);
+      color: #FECACA;
+    }
+    .bnav-btn:active { transform: scale(0.93); }
+    .tax-rate-pill {
+      padding: 8px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.65);
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    html.dark .tax-rate-pill {
+      background: rgba(30, 41, 59, 0.72);
+      color: #CBD5E1;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .tax-rate-pill.active,
+    html.dark .tax-rate-pill.active {
+      background: #F29487;
+      border-color: #F29487;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(242, 148, 135, 0.35);
+    }
+    #hero-hotel-chip {
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    #hero-hotel-chip:active { transform: scale(0.96); }
+
+    .min-h-\[120px\] { min-height: 120px; }
+    .max-h-\[84vh\] { max-height: 84vh; }
+    .z-\[82\] { z-index: 82; }
+    .pr-0\.5 { padding-right: 0.125rem; }
+    .bg-amber-400\/12 { background-color: rgba(251, 191, 36, 0.12); }
+    .text-emerald-700\/80 { color: rgba(4, 120, 87, 0.8); }
+    .text-amber-900\/80 { color: rgba(120, 53, 15, 0.8); }
+    .from-sky-300\/25 { --tw-gradient-from: rgba(125, 211, 252, 0.25); --tw-gradient-to: rgba(125, 211, 252, 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .to-emerald-300\/20 { --tw-gradient-to: rgba(110, 231, 183, 0.2); }
+    html.dark .text-emerald-700\/80 { color: rgba(110, 231, 183, 0.85); }
+    html.dark .text-amber-900\/80 { color: rgba(253, 230, 138, 0.88); }
+    #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
+    #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
+
   </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-coral/30">
@@ -1272,7 +1360,7 @@
   <!-- 全螢幕背景動態天氣與行程粒子 Canvas -->
   <canvas id="theme-canvas" class="fixed inset-0 w-full h-full pointer-events-none -z-[1]"></canvas>
 
-  <!-- 頂部固定導覽列（無底部導覽列） -->
+  <!-- 頂部固定導覽列 -->
   <header id="main-header" class="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2" style="background: linear-gradient(to bottom, var(--header-fade) 0%, var(--header-fade) 55%, transparent 100%);">
     <div class="max-w-4xl mx-auto liquid-glass-strong rounded-full px-3.5 py-1.5 flex items-center justify-between gap-2 min-w-0">
       <button type="button" onclick="navigateTab('itinerary')" class="flex items-center gap-2 text-left min-w-0 focus:outline-none">
@@ -1283,17 +1371,30 @@
         </div>
       </button>
 
-      <!-- 右上角可收合圓形毛玻璃漢堡選單按鈕 -->
-      <button
-        id="hamburger-btn"
-        type="button"
-        aria-label="開啟導覽選單"
-        aria-expanded="false"
-        onclick="toggleNavMenu()"
-        class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-lg font-bold text-slate-700 dark:text-slate-100 hover:scale-105 active:scale-95 transition-transform shrink-0"
-      >
-        <span id="hamburger-icon">☰</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 全站離線搜尋 -->
+        <button
+          id="header-search-btn"
+          type="button"
+          aria-label="全站離線搜尋"
+          onclick="openGlobalSearchModal()"
+          class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-base font-bold text-slate-700 dark:text-slate-100 hover:scale-105 active:scale-95 transition-transform shrink-0"
+        >
+          <span>🔍</span>
+        </button>
+
+        <!-- 右上角可收合圓形毛玻璃漢堡選單按鈕 -->
+        <button
+          id="hamburger-btn"
+          type="button"
+          aria-label="開啟導覽選單"
+          aria-expanded="false"
+          onclick="toggleNavMenu()"
+          class="w-10 h-10 rounded-full liquid-glass flex items-center justify-center text-lg font-bold text-slate-700 dark:text-slate-100 hover:scale-105 active:scale-95 transition-transform shrink-0"
+        >
+          <span id="hamburger-icon">☰</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1403,9 +1504,9 @@
               📡 即時天氣同步
             </button>
           </div>
-          <div id="hero-hotel-chip" class="text-xs px-3 py-1 rounded-full bg-white/55 dark:bg-slate-800/55 text-slate-600 dark:text-slate-300 font-medium">
-            🏨 今日首站出發起點：載入中...
-          </div>
+          <button type="button" id="hero-hotel-chip" onclick="openHotelTaxiCardForDay(currentDayIdx)" class="text-xs px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-800/70 border border-white/60 dark:border-white/10 text-slate-700 dark:text-slate-200 font-bold shadow-sm">
+            🚕 今日住宿：載入中...
+          </button>
         </div>
       </div>
 
@@ -1554,6 +1655,10 @@
               </div>
             </div>
             <div id="ai-test-msg" class="hidden p-2.5 rounded-xl font-bold leading-relaxed"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/40 dark:border-white/10 text-[11px]">
+              <span id="menu-ai-usage" class="font-bold text-slate-600 dark:text-slate-300">📊 本月 AI 估算：尚無呼叫紀錄</span>
+              <button type="button" onclick="resetAiUsageStats()" class="px-2.5 py-1 rounded-lg bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold active:scale-95 transition">重置統計</button>
+            </div>
           </div>
         </details>
 
@@ -2085,7 +2190,12 @@
             <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">🛂 13 天旅遊日記集章冊</h2>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">上傳照片後可讓 AI 自動抓重點刻出無文字專屬橡皮章，輕點已解鎖印章可滿版預覽並左右切換各天，集滿 13 章放紙吹雪！</p>
           </div>
-          <span id="passport-progress" class="px-3.5 py-2 rounded-2xl bg-coral/20 text-rose-800 dark:text-rose-200 font-black text-sm">0 / 13 章</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="btn-stamp-sfx" onclick="toggleStampSfx()" class="px-3 py-2 rounded-2xl liquid-glass text-xs font-black text-slate-600 dark:text-slate-200 active:scale-95 transition whitespace-nowrap">
+              🔇 音效：關
+            </button>
+            <span id="passport-progress" class="px-3.5 py-2 rounded-2xl bg-coral/20 text-rose-800 dark:text-rose-200 font-black text-sm whitespace-nowrap">0 / 13 章</span>
+          </div>
         </div>
 
         <div id="db-warning-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-900 dark:text-amber-200 text-xs font-bold leading-relaxed"></div>
@@ -2096,6 +2206,15 @@
         </div>
 
         <div id="stamp-wall" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2.5"></div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="btn-export-poster" onclick="exportStampPoster()" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-coral to-persimmon text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
+            🖼️ 匯出 13 章海報
+          </button>
+          <button type="button" id="btn-export-postcard" onclick="exportDayPostcard()" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
+            📸 匯出今日明信片
+          </button>
+        </div>
       </div>
 
       <div class="liquid-glass rounded-3xl p-5 sm:p-6 space-y-5">
@@ -2170,6 +2289,10 @@
               <button type="button" onclick="openGeminiKeySettings()" class="w-full py-2 px-2.5 rounded-xl liquid-glass font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">
                 🔑 前往設定 / 測試 Gemini API Key
               </button>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/40 dark:border-white/10 text-[11px]">
+                <span id="cs-ai-usage" class="font-bold text-slate-600 dark:text-slate-300">📊 本月 AI 估算：尚無呼叫紀錄</span>
+                <button type="button" onclick="resetAiUsageStats()" class="px-2 py-1 rounded-lg bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold active:scale-95 transition">重置統計</button>
+              </div>
             </div>
           </details>
         </div>
@@ -2331,13 +2454,13 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3.5">
-        <!-- 滿版橫向 Widget：即時匯率＆免稅計算機 -->
+        <!-- 滿版橫向 Widget：即時匯率＆2026/11 退稅新制計算機 -->
         <div class="col-span-2 liquid-glass rounded-3xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span class="w-11 h-11 rounded-2xl bg-amber-400/25 flex items-center justify-center text-2xl">🧮</span>
               <div>
-                <h3 class="font-black text-lg leading-tight">即時匯率＆免稅計算機</h3>
+                <h3 class="font-black text-lg leading-tight">即時匯率＆退稅新制計算機</h3>
                 <p id="rate-status-text" class="text-xs text-slate-500 dark:text-slate-400">目前匯率：1 JPY ≈ 0.2150 TWD</p>
               </div>
             </div>
@@ -2357,28 +2480,45 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-3 pt-1">
-            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl liquid-glass cursor-pointer text-sm font-bold">
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">稅率：</span>
+            <button type="button" data-tax="10" onclick="setCalcTaxRate(10)" class="tax-rate-pill active">10% 一般／藥妝</button>
+            <button type="button" data-tax="8" onclick="setCalcTaxRate(8)" class="tax-rate-pill">8% 食品飲料</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5">
+            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl liquid-glass cursor-pointer text-xs sm:text-sm font-bold">
               <input type="checkbox" id="calc-chk-tax" checked onchange="recalcTaxFree()" class="w-4 h-4 accent-rose-500" />
-              <span>扣除 10% 消費稅 (退稅)</span>
+              <span>套用退稅新制試算（先付含稅・離境退）</span>
             </label>
-            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl liquid-glass cursor-pointer text-sm font-bold">
+            <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl liquid-glass cursor-pointer text-xs sm:text-sm font-bold">
               <input type="checkbox" id="calc-chk-coupon" onchange="recalcTaxFree()" class="w-4 h-4 accent-emerald-500" />
-              <span>再折 5% 藥妝優惠券</span>
+              <span>再折 5% 優惠券</span>
             </label>
           </div>
 
-          <div id="calc-threshold-msg" class="text-xs font-bold text-center text-slate-500 dark:text-slate-300">輸入金額即可試算是否達 ¥5,500 免稅門檻</div>
+          <div id="calc-threshold-msg" class="text-xs font-bold text-center text-slate-600 dark:text-slate-300">輸入金額即可試算是否達未稅 ¥5,000（10% 含稅 ¥5,500）退稅門檻</div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-2xl p-4 bg-amber-400/15 border border-amber-400/30 text-center">
-              <div class="text-xs font-bold text-slate-500 dark:text-slate-300">折算後實付日圓</div>
-              <div id="calc-out-jpy" class="text-2xl sm:text-3xl font-black text-persimmon dark:text-amber-300 mt-1">¥0</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-2xl p-3 bg-slate-500/10 border border-slate-300/40 dark:border-white/10 text-center">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-300">店內先付</div>
+              <div id="calc-upfront-jpy" class="text-base sm:text-lg font-black text-slate-800 dark:text-slate-100 mt-0.5">¥0</div>
+              <div id="calc-upfront-twd" class="text-[10px] font-bold text-slate-500 dark:text-slate-400">NT$0</div>
             </div>
-            <div class="rounded-2xl p-4 bg-emerald-400/15 border border-emerald-400/30 text-center">
-              <div class="text-xs font-bold text-slate-500 dark:text-slate-300">折合新台幣約</div>
-              <div id="calc-out-twd" class="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-300 mt-1">NT$0</div>
+            <div class="rounded-2xl p-3 bg-emerald-400/15 border border-emerald-400/30 text-center">
+              <div class="text-[11px] font-bold text-emerald-800 dark:text-emerald-200">預計退稅</div>
+              <div id="calc-refund-jpy" class="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-300 mt-0.5">¥0</div>
+              <div id="calc-refund-twd" class="text-[10px] font-bold text-emerald-700/80 dark:text-emerald-300/80">NT$0</div>
             </div>
+            <div class="rounded-2xl p-3 bg-amber-400/15 border border-amber-400/30 text-center">
+              <div class="text-[11px] font-bold text-amber-900 dark:text-amber-200">退後實付</div>
+              <div id="calc-out-jpy" class="text-base sm:text-lg font-black text-persimmon dark:text-amber-300 mt-0.5">¥0</div>
+              <div id="calc-out-twd" class="text-[10px] font-bold text-amber-900/80 dark:text-amber-200/80">NT$0</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-[11px] leading-relaxed text-sky-900 dark:text-sky-200">
+            <strong>🆕 2026/11 日本退稅新制：</strong>店內先付<strong>含稅價</strong>，離境<strong>託運行李前</strong>於機場海關機台／VJW 確認後才退稅（未稅滿 ¥5,000；一般品與消耗品可合併計算、取消密封袋與 ¥500,000 上限）。實際退稅方式與手續費依各店家規定。
           </div>
         </div>
 
@@ -2421,7 +2561,19 @@
         <button type="button" onclick="openModal('modal-flight-hotel')" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-emerald-300/25 to-teal-300/20">
           <span class="text-4xl sm:text-5xl drop-shadow">✈️</span>
           <span class="font-black text-base">航班即時動態與住宿</span>
-          <span class="text-[11px] text-slate-600 dark:text-slate-300">即時班機追蹤與緊急電話</span>
+          <span class="text-[11px] text-slate-600 dark:text-slate-300">班機追蹤・計程車地址卡</span>
+        </button>
+
+        <!-- 控制中心滿版按鈕：出發前離線體檢 -->
+        <button type="button" onclick="openReadinessCheckModal()" class="col-span-2 liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3 text-left hover:brightness-95 active:scale-[0.99] transition bg-gradient-to-r from-sky-300/25 to-emerald-300/20 border border-sky-400/25">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-white/75 dark:bg-slate-800/75 flex items-center justify-center text-2xl shrink-0">🩺</span>
+            <div class="min-w-0">
+              <div class="font-black text-base">出發前「離線就緒」小體檢</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">檢查快取、票券 QR、保險欄位、API Key 與備份狀態</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-sky-500 text-white text-xs font-black shrink-0">檢查</span>
         </button>
 
         <!-- 滿版橫向 Widget：資料備份與字體設定 -->
@@ -2433,10 +2585,10 @@
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
             </div>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">可將清單打勾、口袋景點收藏、自訂時間、票券 QR 碼、日記與匯率設定匯出文字備份。</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">可將清單打勾、口袋景點、自訂時間、票券編號、日記、保險紀錄與匯率設定匯出文字或 <code>.json</code> 檔（高畫質 QR 圖片、護照照片與專屬橡皮章存於本機 IndexedDB，不包含在文字備份內；建議另存「13 章海報」留念）。</p>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="openModal('modal-backup'); generateBackupText();" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm shadow active:scale-95 transition">📤 產生備份</button>
-            <button type="button" onclick="openModal('modal-backup')" class="py-3 rounded-2xl bg-slate-700 dark:bg-slate-600 text-white font-bold text-sm shadow active:scale-95 transition">📥 貼上還原</button>
+            <button type="button" onclick="openModal('modal-backup'); generateBackupText();" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm shadow active:scale-95 transition">📤 產生 / 下載備份</button>
+            <button type="button" onclick="openModal('modal-backup')" class="py-3 rounded-2xl bg-slate-700 dark:bg-slate-600 text-white font-bold text-sm shadow active:scale-95 transition">📥 貼上 / 匯入還原</button>
           </div>
         </div>
       </div>
@@ -2526,7 +2678,7 @@
   <div id="modal-phrase-full" class="fixed inset-0 z-[85] hidden items-center justify-center p-5 bg-slate-900/70 backdrop-blur-xl" onclick="if(event.target===this) closeModal('modal-phrase-full')">
     <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-md overflow-hidden rounded-3xl p-7 text-center space-y-5">
       <div class="text-xs font-bold uppercase tracking-widest text-persimmon">請給日本店員或站務人員看</div>
-      <div id="pf-ja" class="w-full min-w-0 text-xl sm:text-2xl font-black leading-snug break-all [overflow-wrap:anywhere]"></div>
+      <div id="pf-ja" class="w-full min-w-0 text-xl sm:text-2xl font-black leading-snug break-words"></div>
       <div id="pf-romaji" class="w-full min-w-0 text-xs text-slate-400 font-medium break-words"></div>
       <div id="pf-zh" class="text-base font-bold text-slate-600 dark:text-slate-300 border-t border-slate-300/40 dark:border-white/10 pt-4"></div>
       <div class="flex flex-col gap-2.5 pt-2">
@@ -2586,13 +2738,10 @@
         </div>
       </div>
 
-      <div class="p-4 rounded-2xl liquid-glass space-y-1.5 text-sm">
-        <div class="font-black mb-1">🏨 住宿清單（系統已綁定為每日出發點）</div>
-        <div>• Day 1 晚間 (1/13)：中部國際機場 舒適飯店 (Comfort Hotel)</div>
-        <div>• Day 2–5 (1/14–1/17)：名古屋龜島 Airbnb（近名古屋站）</div>
-        <div>• Day 6–7 (1/18–1/19)：高山站前 Residence Hotel Takayama</div>
-        <div>• Day 8–11 (1/20–1/23)：京都 櫻花台酒店 (Sakura Terrace)</div>
-        <div>• Day 12 (1/24)：那霸 國際通飯店 (Hotel Resol Trinity Naha)</div>
+      <div class="p-4 rounded-2xl liquid-glass space-y-2 text-sm">
+        <div class="font-black">🏨 住宿清單＆計程車日文大字卡</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400">點右側「🚕 大字卡」可全螢幕出示日文地址與電話給司機看（Airbnb 僅標示龜島站周邊，不寫私密門牌）。</div>
+        <div id="hotel-taxi-list" class="space-y-2 pt-1"></div>
       </div>
       <div class="p-3.5 rounded-2xl bg-red-500/10 border border-red-400/30 text-xs font-bold text-red-700 dark:text-red-300 flex flex-wrap items-center justify-between gap-2">
         <span>🚨 日本當地報警 110 ｜ 救護・火警 119</span>
@@ -2745,8 +2894,13 @@
       <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">備份包含行程、設定、清單、票券編號與文字紀錄；高畫質票券 QR 圖片、護照照片與專屬橡皮印章改存於本機 IndexedDB（避免撐爆容量），不包含在文字備份內。</p>
       <textarea id="backup-json-area" rows="6" placeholder="點擊下方「產生並複製」或貼上先前的備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm">📋 產生並複製</button>
-        <button type="button" onclick="restoreBackupText()" class="py-3 rounded-2xl bg-coral text-white font-bold text-sm">♻️ 套用還原</button>
+        <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm active:scale-95 transition">📋 產生並複製</button>
+        <button type="button" onclick="restoreBackupText()" class="py-3 rounded-2xl bg-coral text-white font-bold text-sm active:scale-95 transition">♻️ 套用還原</button>
+        <button type="button" onclick="downloadBackupJsonFile()" class="py-2.5 rounded-2xl bg-emerald-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">⬇️ 下載 .json 檔</button>
+        <label class="cursor-pointer py-2.5 rounded-2xl liquid-glass text-center font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center">
+          <span>📂 匯入 .json 檔</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="handleBackupJsonFile(this)" />
+        </label>
       </div>
     </div>
   </div>
@@ -2775,6 +2929,59 @@
       <button type="button" id="sa-prev-btn" class="sa-nav-btn" aria-label="前一天印章" onclick="stepStampPreview(-1)">‹</button>
       <div id="sa-nav-pill" class="sa-nav-pill">DAY 1 · 1/13</div>
       <button type="button" id="sa-next-btn" class="sa-nav-btn" aria-label="後一天印章" onclick="stepStampPreview(1)">›</button>
+    </div>
+  </div>
+
+  <!-- 底部單手快捷導覽列 -->
+  <nav id="bottom-nav" class="liquid-glass-strong shadow-2xl border border-white/60 dark:border-white/15" aria-label="底部快捷導覽">
+    <button type="button" data-btab="itinerary" onclick="navigateTab('itinerary')" class="bnav-btn active">
+      <span class="bnav-ico">📅</span><span>行程</span>
+    </button>
+    <button type="button" data-btab="menu" onclick="navigateTab('menu')" class="bnav-btn">
+      <span class="bnav-ico">🍜</span><span>菜單</span>
+    </button>
+    <button type="button" data-btab="tickets" onclick="navigateTab('tickets')" class="bnav-btn">
+      <span class="bnav-ico">🎫</span><span>票券</span>
+    </button>
+    <button type="button" data-btab="passport" onclick="navigateTab('passport')" class="bnav-btn">
+      <span class="bnav-ico">🛂</span><span>集章</span>
+    </button>
+    <button type="button" data-btab="more" onclick="toggleNavMenu()" class="bnav-btn">
+      <span class="bnav-ico">⋯</span><span>更多</span>
+    </button>
+  </nav>
+
+  <!-- 彈窗：全站離線快篩搜尋 -->
+  <div id="modal-search" class="fixed inset-0 z-[82] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-search')">
+    <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-lg max-h-[84vh] flex flex-col rounded-3xl p-5 gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-black">🔍 全站離線搜尋</h3>
+        <button type="button" onclick="closeModal('modal-search')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
+      </div>
+      <input
+        type="search"
+        id="global-search-input"
+        enterkeyhint="search"
+        placeholder="搜尋行程、口袋景點、票券或日記（例：吉卜力、飯店）"
+        oninput="runGlobalSearch(this.value)"
+        class="w-full rounded-2xl px-4 py-3 text-sm font-bold bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400"
+      />
+      <div id="global-search-results" class="flex-1 overflow-y-auto space-y-2 pr-0.5 text-sm min-h-[120px]"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗：出發前離線就緒小體檢 -->
+  <div id="modal-readiness" class="fixed inset-0 z-[82] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-readiness')">
+    <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-lg max-h-[84vh] overflow-y-auto rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-black">🩺 出發前離線就緒體檢</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">2027/01/13 出發前建議確認以下項目</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-readiness')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
+      </div>
+      <div id="readiness-checklist" class="space-y-2.5 text-sm"></div>
+      <button type="button" onclick="renderReadinessChecks()" class="w-full py-2.5 rounded-2xl bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">🔄 重新檢查</button>
     </div>
   </div>
 
@@ -3082,7 +3289,7 @@
         planB: '早班機無戶外行程，直接於那霸機場國際線報到退稅與最後採買。',
         coords: { lat: 26.176, lng: 127.641 }, particles: ['🌺', '✈️', '🚄'], stampEmoji: '🌺', tenkiQ: '那覇',
         events: [
-          { time: '05:25 - 06:10', title: '05:25 退房 ➔ 搭 05:45 旭橋站單軌首班往那霸機場', transport: '🚈 沖繩都市單軌電車（首班）', hours: '旭橋首班 05:45 發 ➔ 05:57 抵機場站（緩衝 06:03 / 06:18）', alertNote: '⚠️ 單軌「那霸機場站」連接國內線航廈，下車後須步行 5–10 分鐘至國際線航廈櫃台報到、退稅與託運行李（留意限重）！機場早餐可吃沖繩麵／Blue Seal，A&W 避開招牌牛肉堡。', desc: '05:25 退房步行 3–5 分鐘至旭橋站搭 05:45 首班單軌，抵機場辦完報到後享受最後的沖繩麵與 Blue Seal 冰淇淋。', mapQuery: '那覇空港' },
+          { time: '05:25 - 06:10', title: '05:25 退房 ➔ 搭 05:45 旭橋站單軌首班往那霸機場', transport: '🚈 沖繩都市單軌電車（首班）', hours: '旭橋首班 05:45 發 ➔ 05:57 抵機場站（緩衝 06:03 / 06:18）', alertNote: '⚠️ 單軌「那霸機場站」連接國內線航廈，下車後須步行 5–10 分鐘至國際線航廈。🆕 依 2026/11 退稅新制，請務必於「託運行李前」先至海關機台／VJW 完成退稅確認（留意限重）！機場早餐可吃沖繩麵／Blue Seal，A&W 避開招牌牛肉堡。', desc: '05:25 退房步行 3–5 分鐘至旭橋站搭 05:45 首班單軌，抵機場辦完報到後享受最後的沖繩麵與 Blue Seal 冰淇淋。', mapQuery: '那覇空港' },
           { time: '08:30 - 09:15', title: '那霸機場 OKA ➔ 桃園國際機場 T2 (NU301)', transport: '✈️ 日航/JTA NU301 (1h 45m)', flightCode: 'NU301', hours: '起飛前 2 小時開放報到', flightLinks: [{ label: '🛰️ Flightradar24', url: 'https://www.flightradar24.com/data/flights/nu301', style: 'bg-sky-500 text-white' }, { label: '✈️ FlightAware', url: 'https://www.flightaware.com/live/flight/JTA301', style: 'bg-indigo-500 text-white' }, { label: '🛬 桃園入境', url: 'https://www.taoyuan-airport.com/flight_arrive', style: 'liquid-glass text-slate-800 dark:text-slate-100' }], desc: '上午 09:15 平安返抵台灣桃園國際機場第二航廈！', mapQuery: '桃園国際空港' },
           { time: '10:30 - 13:00', title: '桃園機捷轉高鐵返回高雄左營站', transport: '🚇 桃園機捷普通車轉高鐵', longRail: true, hours: '高鐵南下約每 20–30 分一班', desc: '入境領取戰利品後搭機捷普通車至 A18 轉高鐵南下返抵高雄左營站，圓滿結束 13 天日本冒險！', extraLinks: [{ label: '🚇 桃園機捷時刻表', url: 'https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/timetable.php', style: 'bg-purple-600 text-white' }, { label: '🚄 台灣高鐵時刻表', url: 'https://www.thsrc.com.tw/ArticleContent/a3b630bb-1066-4352-a1ef-58c7b4e8ef7c', style: 'bg-orange-500 text-white' }], mapQuery: '高鐵左營站' }
         ]
@@ -3289,6 +3496,10 @@
       lastCanvasWidth = window.innerWidth;
       window.addEventListener('scroll', onWindowScroll, { passive: true });
       window.addEventListener('resize', onWindowResize, { passive: true });
+      updateStampSfxUI();
+      renderAiUsageUI();
+      renderHotelTaxiList();
+      setCalcTaxRate(getCalcTaxRate());
       initPhotoDB();
       initTicketQrDB();
       initCustomStampDB();
@@ -3457,7 +3668,9 @@
       const hasModal = Boolean(document.querySelector('[id^="modal-"].flex'));
       const navEl = $id('nav-overlay');
       const hasNav = Boolean(navEl && !navEl.classList.contains('hidden'));
-      document.body.classList.toggle('modal-open', hasModal || hasNav);
+      const stampEl = $id('stamp-anim-overlay');
+      const hasStamp = Boolean(stampEl && stampEl.classList.contains('show'));
+      document.body.classList.toggle('modal-open', hasModal || hasNav || hasStamp);
     }
 
     function openNavMenu() {
@@ -3486,6 +3699,12 @@
         item.classList.toggle('bg-coral/20', on);
         item.classList.toggle('text-rose-700', on);
         item.classList.toggle('dark:text-rose-200', on);
+      });
+      const bnavSet = new Set(['itinerary', 'menu', 'tickets', 'passport']);
+      document.querySelectorAll('#bottom-nav .bnav-btn').forEach((btn) => {
+        const bt = btn.dataset.btab;
+        const on = bt === tabId || (bt === 'more' && !bnavSet.has(tabId));
+        btn.classList.toggle('active', on);
       });
     }
 
@@ -3836,7 +4055,8 @@
       $id('hero-temp-pill').textContent = `🌡️ ${d.temp}`;
       $id('hero-title').textContent = d.title;
       $id('hero-subtitle').textContent = `${d.feel}・海拔 ${d.alt}`;
-      $id('hero-hotel-chip').textContent = `🏨 今日首站出發起點：${hotel.name}`;
+      const taxiH = HOTEL_TAXI_CARDS[hotelIdxForDay(dayIdx)];
+      $id('hero-hotel-chip').textContent = `🚕 住宿：${taxiH.shortName || hotel.name}・大字卡`;
 
       $id('compact-day-badge').textContent = `D${d.day}`;
       $id('compact-title').textContent = d.title;
@@ -5422,6 +5642,7 @@
 
       try {
         const blob = await callGeminiImageStampApi(photos);
+        recordAiUsage('stamp', getStampModel());
         saveCustomStampBlob(dayIdx, blob, 'ai', 'auto', (persisted, had, total) => {
           showStampStudioMsg(persisted
             ? `✨ Day ${dayObj.day} 專屬 AI 正方形橡皮章已完成並存於本機！`
@@ -5756,6 +5977,7 @@
       ov.classList.add('show');
       document.body.classList.add('modal-open');
 
+      if (!isLockedView) playStampSfx(status === 'complete');
       if (!isLockedView && status !== 'preview' && !isPowerSaveEnabled() && !prefersReducedMotion()) {
         const pieceCount = status === 'complete' ? 190 : (status === 'new' ? 95 : 40);
         setTimeout(() => launchConfetti(pieceCount), 290);
@@ -6069,17 +6291,53 @@
       const v = parseFloat($id('calc-rate-input').value);
       if (!isNaN(v) && v > 0) { safeSetStr('jp27-rate', v.toFixed(4)); $id('rate-status-text').textContent = `目前匯率：1 JPY ≈ ${v.toFixed(4)} TWD`; }
     }
+    function getCalcTaxRate() {
+      return safeGetStr('jp27-tax-rate', '10') === '8' ? 8 : 10;
+    }
+    function setCalcTaxRate(rate) {
+      hapticTap();
+      const r = rate === 8 ? 8 : 10;
+      safeSetStr('jp27-tax-rate', String(r));
+      document.querySelectorAll('.tax-rate-pill').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.tax) === r);
+      });
+      recalcTaxFree();
+    }
     function recalcTaxFree() {
       const raw = parseFloat($id('calc-jpy-input').value) || 0;
-      const rate = parseFloat($id('calc-rate-input').value) || 0.215;
+      const fx = parseFloat($id('calc-rate-input').value) || 0.215;
+      const taxPct = getCalcTaxRate();
+      const taxFactor = 1 + taxPct / 100;
+      const thresholdIncl = Math.round(5000 * taxFactor); // 10% => ¥5,500, 8% => ¥5,400
+      const useRefund = Boolean($id('calc-chk-tax')?.checked);
+      const useCoupon = Boolean($id('calc-chk-coupon')?.checked);
       const msgEl = $id('calc-threshold-msg');
-      let jpy = raw;
-      if (raw === 0) msgEl.textContent = '輸入金額即可試算是否達 ¥5,500 免稅門檻';
-      else if (raw >= 5500) { msgEl.textContent = '✅ 已達 ¥5,500（含稅）免稅退稅門檻！'; if ($id('calc-chk-tax').checked) jpy /= 1.1; }
-      else msgEl.textContent = `💡 還差 ¥${Math.ceil(5500 - raw).toLocaleString()} 即可達 ¥5,500 免稅門檻`;
-      if ($id('calc-chk-coupon').checked && jpy > 0) jpy *= 0.95;
-      $id('calc-out-jpy').textContent = `¥${Math.round(jpy).toLocaleString()}`;
-      $id('calc-out-twd').textContent = `NT$${Math.round(jpy * rate).toLocaleString()}`;
+
+      const upfrontJpy = raw > 0 && useCoupon ? raw * 0.95 : raw;
+      const preTaxJpy = upfrontJpy / taxFactor;
+      const eligible = raw > 0 && raw >= thresholdIncl;
+      let refundJpy = 0;
+      if (msgEl) {
+        if (raw === 0) {
+          msgEl.textContent = `輸入金額即可試算是否達未稅 ¥5,000（${taxPct}% 含稅 ¥${thresholdIncl.toLocaleString()}）退稅門檻`;
+        } else if (eligible) {
+          refundJpy = useRefund ? Math.max(0, upfrontJpy - preTaxJpy) : 0;
+          msgEl.textContent = useRefund
+            ? `✅ 已達未稅 ¥5,000 門檻！店內先付含稅價，機場確認後約退 ${taxPct}%（¥${Math.round(refundJpy).toLocaleString()}）`
+            : `✅ 已達未稅 ¥5,000 門檻（目前未勾選退稅試算）`;
+        } else {
+          msgEl.textContent = `💡 還差 ¥${Math.ceil(thresholdIncl - raw).toLocaleString()}（含稅）即可達未稅 ¥5,000 退稅門檻`;
+        }
+      }
+      const netJpy = Math.max(0, upfrontJpy - refundJpy);
+      const setPair = (jId, tId, val) => {
+        const jEl = $id(jId), tEl = $id(tId);
+        if (jEl) jEl.textContent = `¥${Math.round(val).toLocaleString()}`;
+        if (tEl) tEl.textContent = `NT$${Math.round(val * fx).toLocaleString()}`;
+      };
+      setPair('calc-upfront-jpy', 'calc-upfront-twd', upfrontJpy);
+      setPair('calc-refund-jpy', 'calc-refund-twd', refundJpy);
+      setPair('calc-out-jpy', 'calc-out-twd', netJpy);
     }
     function toggleThemeMode() {
       hapticTap();
@@ -6106,7 +6364,7 @@
     function closeModal(id) { const el = $id(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); syncBodyScrollLock(); } }
     async function copyFlightCode(code) { hapticTap(); const ok = await copyToClipboardSafe(code); showToast(ok ? `📋 已複製：${code}` : `✈️ ${code}`); }
 
-    async function generateBackupText(copyNow = false) {
+    function buildBackupJsonString() {
       const payload = {};
       try {
         for (let i = 0; i < localStorage.length; i++) {
@@ -6114,12 +6372,45 @@
           if (k && k.startsWith('jp27-') && k !== 'jp27-gemini-key') payload[k] = localStorage.getItem(k);
         }
       } catch {}
-      const jsonStr = JSON.stringify(payload);
+      return JSON.stringify(payload, null, 2);
+    }
+    async function generateBackupText(copyNow = false) {
+      const jsonStr = buildBackupJsonString();
       $id('backup-json-area').value = jsonStr;
+      safeSetStr('jp27-last-backup', new Date().toISOString());
       if (copyNow) {
         const ok = await copyToClipboardSafe(jsonStr);
         showToast(ok ? '📋 備份資料已複製到剪貼簿！' : '✅ 備份已產生，請手動複製');
       }
+    }
+    function downloadBackupJsonFile() {
+      hapticTap();
+      const jsonStr = buildBackupJsonString();
+      $id('backup-json-area').value = jsonStr;
+      safeSetStr('jp27-last-backup', new Date().toISOString());
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gogo-jp27-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`⬇️ 已下載備份檔 gogo-jp27-backup-${stamp}.json`);
+    }
+    function handleBackupJsonFile(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        $id('backup-json-area').value = String(rd.result || '');
+        restoreBackupText();
+      };
+      rd.onerror = () => showToast('⚠️ 無法讀取備份檔案');
+      rd.readAsText(file, 'utf-8');
+      inputEl.value = '';
     }
     function restoreBackupText() {
       const raw = $id('backup-json-area').value.trim();
@@ -6461,6 +6752,7 @@
               { text: prompt },
               { inline_data: { mime_type: 'image/jpeg', data: base64 } }
             ], true);
+            recordAiUsage('menu', getGeminiModel());
             const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
             const parsed = JSON.parse(cleaned);
             const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
@@ -7039,6 +7331,574 @@
           'Kaigai ryokō hoken no seikyū ni tsukaimasu. Shindansho, ryōshūsho, shinryō meisaisho o hakkō shite itadakemasu ka?'
         );
       }
+    }
+
+    /* =========================================================
+       20. 住宿計程車日文大字卡、蓋章音效、AI 花費估算、海報匯出、離線搜尋與體檢
+       ========================================================= */
+    const HOTEL_TAXI_CARDS = [
+      {
+        label: 'Day 1 晚間 (1/13)',
+        shortName: '中部機場舒適飯店',
+        name: '中部國際機場 舒適飯店 (Comfort Hotel)',
+        jaName: 'コンフォートホテル中部国際空港',
+        jaAddr: '〒479-0881 愛知県常滑市セントレア4丁目2-3',
+        phone: '0569-38-7211',
+        note: '中部國際機場航廈連通道直結，步行可達。'
+      },
+      {
+        label: 'Day 2–5 (1/14–1/17)',
+        shortName: '名古屋龜島 Airbnb',
+        name: '名古屋龜島 Airbnb（近龜島站）',
+        jaName: '亀島駅（かめじまえき）周辺',
+        jaAddr: '愛知県名古屋市中村区（地下鉄東山線 亀島駅）',
+        phone: '',
+        note: '為保護隱私未寫入私人門牌，上車前可再對照房東提供的完整地址。'
+      },
+      {
+        label: 'Day 6–7 (1/18–1/19)',
+        shortName: '高山站前 Residence',
+        name: '高山站前 Residence Hotel Takayama',
+        jaName: 'レジデンスホテル高山駅前',
+        jaAddr: '〒506-0026 岐阜県高山市花里町6丁目105',
+        phone: '0577-57-5578',
+        note: 'JR 高山站東口步行約 2 分鐘。'
+      },
+      {
+        label: 'Day 8–11 (1/20–1/23)',
+        shortName: '京都櫻花台酒店',
+        name: '京都 櫻花台酒店 (Sakura Terrace)',
+        jaName: 'サクラテラス 京都',
+        jaAddr: '〒601-8016 京都府京都市南区東九条烏丸町1-1',
+        phone: '075-692-1112',
+        note: '地下鐵九條站步行約 1 分鐘、JR 京都站八條口步行約 6 分鐘。'
+      },
+      {
+        label: 'Day 12 (1/24)',
+        shortName: '那霸國際通飯店',
+        name: '那霸 國際通飯店 (Hotel Resol Trinity Naha)',
+        jaName: 'ホテルリソルトリニティ那覇',
+        jaAddr: '〒900-0029 沖縄県那覇市旭町7',
+        phone: '098-863-9269',
+        note: '單軌旭橋站步行約 3 分鐘，隔天 05:45 搭首班往那霸機場超近。'
+      }
+    ];
+    function hotelIdxForDay(dayIdx) {
+      if (dayIdx <= 1) return 0;
+      if (dayIdx <= 5) return 1;
+      if (dayIdx <= 7) return 2;
+      if (dayIdx <= 11) return 3;
+      return 4;
+    }
+    function openHotelTaxiCard(idx) {
+      const h = HOTEL_TAXI_CARDS[idx] || HOTEL_TAXI_CARDS[0];
+      const ja = `${h.jaName} までお願いします。\n${h.jaAddr}${h.phone ? `\nTEL: ${h.phone}` : ''}`;
+      openPhraseFull(ja, `請載我到「${h.name}」\n${h.note}`, h.phone ? `電話：${h.phone}` : h.label);
+    }
+    function openHotelTaxiCardForDay(dayIdx) {
+      openHotelTaxiCard(hotelIdxForDay(dayIdx));
+    }
+    function renderHotelTaxiList() {
+      const box = $id('hotel-taxi-list');
+      if (!box) return;
+      box.innerHTML = HOTEL_TAXI_CARDS.map((h, i) => `
+        <div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-black text-persimmon">${escapeHtml(h.label)}</div>
+            <div class="font-bold text-xs sm:text-sm">${escapeHtml(h.name)}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 break-words">${escapeHtml(h.jaAddr)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${h.phone ? `<a href="tel:${escapeHtml(h.phone.replace(/[^\d+*#]/g, ''))}" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-[11px] font-black">📞 撥號</a>` : ''}
+            <button type="button" onclick="openHotelTaxiCard(${i})" class="px-3 py-1.5 rounded-xl bg-coral text-white text-[11px] font-black shadow-sm active:scale-95 transition">🚕 大字卡</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* === 可開關的輕量「咚！」蓋章音效（預設靜音） === */
+    let stampAudioCtx = null;
+    function getStampSfxEnabled() { return safeGetStr('jp27-stamp-sfx', '0') === '1'; }
+    function updateStampSfxUI() {
+      const btn = $id('btn-stamp-sfx');
+      if (!btn) return;
+      const on = getStampSfxEnabled();
+      btn.textContent = on ? '🔊 音效：開' : '🔇 音效：關';
+      btn.classList.toggle('bg-emerald-500', on);
+      btn.classList.toggle('text-white', on);
+    }
+    function toggleStampSfx() {
+      const next = !getStampSfxEnabled();
+      safeSetStr('jp27-stamp-sfx', next ? '1' : '0');
+      updateStampSfxUI();
+      if (next) playStampSfx(false);
+      showToast(next ? '🔊 已開啟蓋章音效' : '🔇 已靜音蓋章音效', 1600);
+    }
+    function playStampSfx(isComplete = false) {
+      if (!getStampSfxEnabled()) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!stampAudioCtx) stampAudioCtx = new AC();
+        if (stampAudioCtx.state === 'suspended') stampAudioCtx.resume();
+        const now = stampAudioCtx.currentTime;
+        // 橡皮章落紙低頻「咚」聲
+        const osc = stampAudioCtx.createOscillator();
+        const gain = stampAudioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.13);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(stampAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+        // 集滿 13 章附加清脆和弦鈴音
+        if (isComplete) {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const co = stampAudioCtx.createOscillator();
+            const cg = stampAudioCtx.createGain();
+            co.type = 'sine';
+            const t0 = now + 0.16 + idx * 0.08;
+            co.frequency.setValueAtTime(freq, t0);
+            cg.gain.setValueAtTime(0.001, t0);
+            cg.gain.linearRampToValueAtTime(0.14, t0 + 0.02);
+            cg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+            co.connect(cg);
+            cg.connect(stampAudioCtx.destination);
+            co.start(t0);
+            co.stop(t0 + 0.48);
+          });
+        }
+      } catch {}
+    }
+
+    /* === AI API 花費估算小計（依月份自動歸零） === */
+    function currentYearMonth() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function getAiUsageStats() {
+      const ym = currentYearMonth();
+      const s = safeGetObj('jp27-ai-usage', null);
+      if (s && s.ym === ym) return s;
+      return { ym, stamps: 0, menus: 0, usd: 0 };
+    }
+    function estimateAiCallUsd(kind, model) {
+      if (kind === 'stamp') return model === 'gemini-nano-banana-2.1' ? 0.025 : 0.0336;
+      if (model === 'gemini-4-hydrogen') return 0.006;
+      if (model === 'gemini-3.8-flash') return 0.004;
+      return 0.002;
+    }
+    function recordAiUsage(kind, model) {
+      const s = getAiUsageStats();
+      if (kind === 'stamp') s.stamps += 1;
+      else s.menus += 1;
+      s.usd = Number((s.usd + estimateAiCallUsd(kind, model)).toFixed(4));
+      safeSetObj('jp27-ai-usage', s);
+      renderAiUsageUI();
+    }
+    function resetAiUsageStats() {
+      hapticTap();
+      safeSetObj('jp27-ai-usage', { ym: currentYearMonth(), stamps: 0, menus: 0, usd: 0 });
+      renderAiUsageUI();
+      showToast('📊 已重置本月 AI 呼叫估算統計', 1600);
+    }
+    function renderAiUsageUI() {
+      const s = getAiUsageStats();
+      const txt = (s.stamps === 0 && s.menus === 0)
+        ? `📊 ${s.ym} AI 估算：尚無呼叫紀錄`
+        : `📊 ${s.ym}：生圖 ${s.stamps} 次・菜單 ${s.menus} 次（估約 US$${s.usd.toFixed(3)}）`;
+      if ($id('menu-ai-usage')) $id('menu-ai-usage').textContent = txt;
+      if ($id('cs-ai-usage')) $id('cs-ai-usage').textContent = txt;
+    }
+
+    /* === 匯出 13 章集章海報 / 今日明信片 PNG（支援分享或下載） === */
+    function loadImageForCanvas(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+    }
+    async function saveOrShareCanvasPng(canvas, filename, shareTitle) {
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+      if (!blob) return showToast('⚠️ 圖片匯出失敗');
+      try {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: shareTitle });
+          showToast('✅ 已開啟分享／儲存選單');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1800);
+      showToast(`🖼️ 已匯出 ${filename}`);
+    }
+    async function exportStampPoster() {
+      hapticTap();
+      const btn = $id('btn-export-poster');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 產生海報中...'; }
+      try {
+        const W = 1080, H = 1520;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // 柔和和風紙張漸層底
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#FFF8F1');
+        bg.addColorStop(0.55, '#FDEEE5');
+        bg.addColorStop(1, '#E8F3FB');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 外框線
+        ctx.strokeStyle = 'rgba(242, 148, 135, 0.55)';
+        ctx.lineWidth = 6;
+        drawRoundedRectPath(ctx, 34, 34, W - 68, H - 68, 36);
+        ctx.stroke();
+
+        // 標題區
+        const stamps = safeGetObj('jp27-stamps', {});
+        const total = ITINERARY_DAYS.filter((_, i) => stamps[i]).length;
+        ctx.fillStyle = '#1E293B';
+        ctx.textAlign = 'center';
+        ctx.font = '900 54px sans-serif';
+        ctx.fillText('2027 日本 13 日旅遊日記集章冊', W / 2, 132);
+        ctx.fillStyle = '#EA7E56';
+        ctx.font = '800 30px sans-serif';
+        ctx.fillText(`2027/01/13 – 01/25  ·  已收集 ${total} / 13 章`, W / 2, 186);
+
+        // 3 欄 x 5 列（第 13 章居中）
+        const cols = 3, tile = 264, gapX = 36, gapY = 30;
+        const gridW = cols * tile + (cols - 1) * gapX;
+        const startX = (W - gridW) / 2;
+        const startY = 236;
+
+        for (let i = 0; i < ITINERARY_DAYS.length; i++) {
+          const d = ITINERARY_DAYS[i];
+          const row = Math.floor(i / cols);
+          const col = i === 12 ? 1 : (i % cols);
+          const tx = startX + col * (tile + gapX);
+          const ty = startY + row * (tile + gapY);
+          const unlocked = Boolean(stamps[i]);
+          const customImg = (unlocked && customStampUrls[i]) ? await loadImageForCanvas(customStampUrls[i]) : null;
+
+          ctx.save();
+          ctx.fillStyle = unlocked ? 'rgba(255,253,248,0.96)' : 'rgba(255,255,255,0.52)';
+          drawRoundedRectPath(ctx, tx, ty, tile, tile, 28);
+          ctx.fill();
+          ctx.strokeStyle = unlocked ? '#F29487' : 'rgba(148,163,184,0.55)';
+          ctx.lineWidth = unlocked ? 5 : 3;
+          if (!unlocked) ctx.setLineDash([10, 8]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = unlocked ? '#9F1239' : '#64748B';
+          ctx.font = '900 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`D${d.day} · ${d.shortDate}`, tx + tile / 2, ty + 34);
+
+          if (customImg) {
+            const box = tile - 66;
+            const cx = tx + tile / 2, cy = ty + 46 + box / 2;
+            const tilt = ((i % 2 === 0 ? -1 : 1) * (1.2 + (i % 3) * 0.7)) * Math.PI / 180;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(tilt);
+            ctx.drawImage(customImg, -box / 2, -box / 2, box, box);
+            ctx.restore();
+          } else {
+            ctx.font = '96px sans-serif';
+            ctx.fillText(unlocked ? (d.stampEmoji || '🗾') : '🔒', tx + tile / 2, ty + 164);
+            ctx.fillStyle = unlocked ? '#B91C1C' : '#94A3B8';
+            ctx.font = '800 20px sans-serif';
+            ctx.fillText(unlocked ? '已蓋章' : '待解鎖', tx + tile / 2, ty + tile - 28);
+          }
+          ctx.restore();
+        }
+
+        await saveOrShareCanvasPng(c, 'jp27-13day-stamp-poster.png', '2027 日本 13 日集章海報');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🖼️ 匯出 13 章海報'; }
+      }
+    }
+    function drawWrappedCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
+      const chars = Array.from(String(text || ''));
+      let line = '', lines = 0;
+      for (const ch of chars) {
+        if (ch === '\n') {
+          ctx.fillText(line, x, y + lines * lineH);
+          line = ''; lines++;
+          if (lines >= maxLines) return;
+          continue;
+        }
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, y + lines * lineH);
+          line = ch; lines++;
+          if (lines >= maxLines) return;
+        } else line = test;
+      }
+      if (line && lines < maxLines) ctx.fillText(line, x, y + lines * lineH);
+    }
+    async function exportDayPostcard() {
+      hapticTap();
+      const btn = $id('btn-export-postcard');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 產生明信片...'; }
+      try {
+        const dayIdx = passportDayIdx;
+        const d = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
+        const photos = await getPassportDayPhotos(dayIdx);
+        const diary = safeGetStr('jp27-diary-' + dayIdx, '').trim();
+        const photoImg = photos.length ? await loadImageForCanvas(photos[0].dataUrl) : null;
+        const stampImg = customStampUrls[dayIdx] ? await loadImageForCanvas(customStampUrls[dayIdx]) : null;
+
+        const W = 1080, H = 1350;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // 拍立得白紙質感底
+        ctx.fillStyle = '#FFFDF8';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(242, 148, 135, 0.35)';
+        ctx.lineWidth = 4;
+        drawRoundedRectPath(ctx, 28, 28, W - 56, H - 56, 26);
+        ctx.stroke();
+
+        // 照片區域（cover 等比例裁切）
+        const px = 64, py = 64, pw = W - 128, ph = 780;
+        ctx.save();
+        drawRoundedRectPath(ctx, px, py, pw, ph, 22);
+        ctx.clip();
+        if (photoImg) {
+          const s = Math.max(pw / photoImg.width, ph / photoImg.height);
+          const sw = pw / s, sh = ph / s;
+          ctx.drawImage(photoImg, (photoImg.width - sw) / 2, (photoImg.height - sh) / 2, sw, sh, px, py, pw, ph);
+        } else {
+          const pbg = ctx.createLinearGradient(px, py, px + pw, py + ph);
+          pbg.addColorStop(0, '#FDEEE5');
+          pbg.addColorStop(1, '#DCEEFB');
+          ctx.fillStyle = pbg;
+          ctx.fillRect(px, py, pw, ph);
+          ctx.fillStyle = '#64748B';
+          ctx.textAlign = 'center';
+          ctx.font = '800 34px sans-serif';
+          ctx.fillText('尚未上傳照片・可先蓋印章留念', W / 2, py + ph / 2);
+        }
+        ctx.restore();
+
+        // 疊上微微傾斜的正方形印章（右下角）
+        const stSize = 270;
+        const stX = W - 64 - stSize / 2 - 12;
+        const stY = py + ph - 18;
+        ctx.save();
+        ctx.translate(stX, stY);
+        ctx.rotate(-0.06);
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        drawRoundedRectPath(ctx, -stSize / 2 - 10, -stSize / 2 - 10, stSize + 20, stSize + 20, 26);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        if (stampImg) {
+          ctx.drawImage(stampImg, -stSize / 2, -stSize / 2, stSize, stSize);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.font = '128px sans-serif';
+          ctx.fillText(d.stampEmoji || '🗾', 0, 46);
+        }
+        ctx.restore();
+
+        // 下方資訊與小日記
+        ctx.fillStyle = '#EA7E56';
+        ctx.textAlign = 'left';
+        ctx.font = '900 30px sans-serif';
+        ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 72, 922);
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '900 38px sans-serif';
+        drawWrappedCanvasText(ctx, `${d.city}｜${d.title}`, 72, 982, 620, 50, 2);
+
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(72, 1084); ctx.lineTo(W - 72, 1084); ctx.stroke();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 30px sans-serif';
+        drawWrappedCanvasText(ctx, diary || '2027 日本 13 日勇闖冒險・這一天值得好好收藏。', 72, 1142, W - 144, 48, 3);
+
+        await saveOrShareCanvasPng(c, `jp27-day${d.day}-postcard.png`, `2027 日本旅遊 Day ${d.day} 明信片`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📸 匯出今日明信片'; }
+      }
+    }
+
+    /* === 全站離線快篩搜尋 === */
+    function openGlobalSearchModal() {
+      openModal('modal-search');
+      runGlobalSearch($id('global-search-input')?.value || '');
+      setTimeout(() => $id('global-search-input')?.focus(), 80);
+    }
+    function jumpToSearchResult(kind, idxOrId) {
+      closeModal('modal-search');
+      if (kind === 'day') {
+        currentDayIdx = Number(idxOrId) || 0;
+        navigateTab('itinerary');
+        renderDaySelectors();
+        renderItineraryDay(currentDayIdx);
+      } else if (kind === 'ticket') {
+        navigateTab('tickets');
+      } else if (kind === 'rec') {
+        navigateTab('recommend');
+      } else if (kind === 'diary') {
+        passportDayIdx = Number(idxOrId) || 0;
+        navigateTab('passport');
+      }
+    }
+    function runGlobalSearch(rawQuery) {
+      const box = $id('global-search-results');
+      if (!box) return;
+      const q = String(rawQuery || '').trim().toLowerCase();
+      if (!q) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">輸入關鍵字（例如：吉卜力、機場、櫻花台、NU301、藥妝）即可離線搜 13 天行程、口袋景點、票券與日記。</div>';
+        return;
+      }
+      const hits = [];
+      ITINERARY_DAYS.forEach((d, i) => {
+        const events = getDayEvents(i);
+        const dayBlob = `${d.city} ${d.title} ${d.planB}`.toLowerCase();
+        if (dayBlob.includes(q)) {
+          hits.push({ kind: 'day', target: i, badge: `D${d.day} 行程`, title: `${d.shortDate} ${d.title}`, sub: d.city });
+        }
+        events.forEach((ev) => {
+          if (`${ev.title} ${ev.desc || ''} ${ev.mapQuery || ''}`.toLowerCase().includes(q)) {
+            hits.push({ kind: 'day', target: i, badge: `D${d.day} 站點`, title: ev.title, sub: `${ev.time || ''} ${ev.desc || ''}`.slice(0, 56) });
+          }
+        });
+        const diary = safeGetStr('jp27-diary-' + i, '');
+        if (diary && diary.toLowerCase().includes(q)) {
+          hits.push({ kind: 'diary', target: i, badge: `D${d.day} 日記`, title: diary.slice(0, 42), sub: `${d.shortDate} ${d.city}` });
+        }
+      });
+      getTickets().forEach((t) => {
+        if (`${t.title || ''} ${t.code || ''} ${t.note || ''} ${t.day || ''}`.toLowerCase().includes(q)) {
+          hits.push({ kind: 'ticket', target: t.id, badge: `🎫 ${t.day || '票券'}`, title: t.title || '票券', sub: `${t.code || ''} ${t.note || ''}`.slice(0, 56) });
+        }
+      });
+      getAllPocketSpots().forEach((s) => {
+        if (`${s.name || ''} ${s.region || ''} ${s.desc || ''}`.toLowerCase().includes(q)) {
+          hits.push({ kind: 'rec', target: s.id, badge: `✨ ${s.region || '推薦'}`, title: s.name || '', sub: String(s.desc || '').slice(0, 56) });
+        }
+      });
+      if (!hits.length) {
+        box.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">找不到「${escapeHtml(rawQuery)}」相關結果</div>`;
+        return;
+      }
+      box.innerHTML = hits.slice(0, 30).map((h) => `
+        <button type="button" onclick="jumpToSearchResult('${h.kind}', '${escapeJs(String(h.target))}')" class="w-full text-left p-3 rounded-2xl bg-white/70 dark:bg-slate-800/70 border border-white/60 dark:border-white/10 hover:brightness-95 active:scale-[0.99] transition space-y-0.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/15 text-sky-900 dark:text-sky-200 shrink-0">${escapeHtml(h.badge)}</span>
+            <span class="font-black text-xs sm:text-sm truncate">${escapeHtml(h.title)}</span>
+          </div>
+          ${h.sub ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(h.sub)}</div>` : ''}
+        </button>
+      `).join('');
+    }
+
+    /* === 出發前「離線就緒」小體檢 === */
+    function openReadinessCheckModal() {
+      openModal('modal-readiness');
+      renderReadinessChecks();
+    }
+    async function renderReadinessChecks() {
+      const box = $id('readiness-checklist');
+      if (!box) return;
+      box.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">檢查中…</div>';
+      let hasSwCache = false;
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          hasSwCache = keys.some((k) => k.startsWith('jp27-adventure-'));
+        }
+      } catch {}
+      const tickets = getTickets();
+      const qrCount = Object.keys(ticketQrUrls).filter((k) => ticketQrUrls[k]).length;
+      const ins = safeGetObj('jp27-ins-info', {});
+      const insFilled = Boolean(ins.self || ins.passportNo || ins.enName);
+      const hasKey = Boolean(getGeminiKey());
+      const stamps = safeGetObj('jp27-stamps', {});
+      const stampCount = Object.keys(stamps).filter((k) => stamps[k]).length;
+      const customCnt = Object.keys(customStampUrls).filter((k) => customStampUrls[k]).length;
+      const lastBackup = safeGetStr('jp27-last-backup', '');
+
+      const items = [
+        {
+          ok: hasSwCache,
+          title: 'PWA 離線快取',
+          desc: hasSwCache ? '核心頁面已快取，無網路也能開' : '尚未偵測到快取（重新整理或部署至 HTTPS 後啟用）',
+          action: ''
+        },
+        {
+          ok: tickets.length > 0,
+          title: `票券夾（${tickets.length} 張・已存 ${qrCount} 張 QR 圖）`,
+          desc: qrCount > 0 ? '高畫質 QR 已存本機 IndexedDB' : '記得把電子門票／登機證 QR 截圖存進票券夾',
+          action: `closeModal('modal-readiness'); navigateTab('tickets');`,
+          btn: '看票券'
+        },
+        {
+          ok: insFilled,
+          title: '保險個人資料欄位',
+          desc: insFilled ? '已在本機填寫部分投保資訊（僅存於手機）' : '尚未填寫保單號碼／護照號碼（不寫入公開網站）',
+          action: `closeModal('modal-readiness'); navigateTab('insurance');`,
+          btn: '去填寫'
+        },
+        {
+          ok: hasKey,
+          title: 'Gemini API Key（AI 菜單＆印章）',
+          desc: hasKey ? '已設定本機金鑰（離線時仍可使用通用點餐卡）' : '尚未設定（不影響離線功能與離線轉印印章）',
+          action: `closeModal('modal-readiness'); openGeminiKeySettings();`,
+          btn: '去設定'
+        },
+        {
+          ok: Boolean(lastBackup),
+          title: '文字／JSON 備份紀錄',
+          desc: lastBackup ? `上次備份：${lastBackup.slice(0, 10)}` : '出發前建議下載一份 .json 備份檔防遺失',
+          action: `closeModal('modal-readiness'); openModal('modal-backup'); generateBackupText();`,
+          btn: '去備份'
+        },
+        {
+          ok: stampCount > 0 || customCnt > 0,
+          title: `旅遊日記集章冊（${stampCount} / 13 章・客製 ${customCnt} 枚）`,
+          desc: '旅途中可隨時匯出 13 章海報與今日明信片存相簿',
+          action: `closeModal('modal-readiness'); navigateTab('passport');`,
+          btn: '看集章'
+        }
+      ];
+      box.innerHTML = items.map((it) => `
+        <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${it.ok ? 'bg-emerald-500/10 border-emerald-400/30' : 'bg-amber-400/12 border-amber-400/35'}">
+          <div class="min-w-0 flex-1">
+            <div class="font-black text-xs sm:text-sm">${it.ok ? '✅' : '⚠️'} ${escapeHtml(it.title)}</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug mt-0.5">${escapeHtml(it.desc)}</div>
+          </div>
+          ${it.action ? `<button type="button" onclick="${escapeHtml(it.action)}" class="px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/85 text-[11px] font-black shrink-0 shadow-sm active:scale-95 transition">${escapeHtml(it.btn)}</button>` : ''}
+        </div>
+      `).join('');
     }
 
     /* 按 Esc 關閉最上層彈窗；滿版預覽印章時支援左右方向鍵切換 */
