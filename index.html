@@ -1389,8 +1389,8 @@
     html.dark button.bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.26) !important; border-color: rgba(52, 211, 153, 0.48) !important; }
     html.dark span.bg-coral\/25 { background-color: rgba(242, 148, 135, 0.28) !important; }
     html.dark .bnav-btn.active {
-      background: rgba(242, 148, 135, 0.32) !important;
-      color: #FFE4E6 !important;
+      background: #E06D5E !important;
+      color: #FFFFFF !important;
     }
     #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
     #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
@@ -1436,6 +1436,185 @@
     .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.60); }
     html.dark .dark\:bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.70); }
     .pc-sticky-bar { flex-shrink: 0; }
+
+    /* === Thinking Orbs（離線 Canvas 思考點點球） === */
+    .thinking-orb {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    .orb-btn-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      max-width: 100%;
+    }
+
+    /* === Liquid Gooey（水滴黏合選單與滑動膠囊・文字獨立置頂保持清晰） === */
+    #bottom-nav {
+      overflow: hidden;
+    }
+    .bnav-goo-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      filter: url(#goo-pill);
+    }
+    .bnav-goo-blob,
+    .bnav-goo-trail {
+      position: absolute;
+      top: 6px;
+      height: calc(100% - 12px);
+      border-radius: 9999px;
+      background: rgba(242, 148, 135, 0.30);
+      left: 0;
+      width: 64px;
+      will-change: transform, width;
+    }
+    .bnav-goo-blob {
+      transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bnav-goo-trail {
+      transition: transform 0.52s cubic-bezier(0.16, 1.05, 0.3, 1), width 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0.92;
+    }
+    html.dark .bnav-goo-blob,
+    html.dark .bnav-goo-trail {
+      background: #E06D5E;
+    }
+    #bottom-nav .bnav-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+    }
+    #bottom-nav:not(.goo-ready) .bnav-goo-layer { opacity: 0; }
+    #bottom-nav:not(.goo-ready) .bnav-btn.active { background: rgba(242, 148, 135, 0.26) !important; }
+    html.dark #bottom-nav:not(.goo-ready) .bnav-btn.active { background: rgba(242, 148, 135, 0.32) !important; }
+
+    /* 漢堡選單水滴展開效果 */
+    .nav-goo-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      filter: url(#goo-nav);
+    }
+    .nav-goo-anchor,
+    .nav-goo-drop {
+      position: fixed;
+      top: calc(0.85rem + env(safe-area-inset-top));
+      right: 1.2rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: transform 0.36s cubic-bezier(0.2, 1.25, 0.36, 1), opacity 0.24s ease, width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease;
+    }
+    html.dark .nav-goo-anchor,
+    html.dark .nav-goo-drop {
+      background: rgba(22, 30, 46, 0.94);
+    }
+    .nav-goo-anchor {
+      width: 40px;
+      height: 40px;
+      opacity: 0;
+      background: rgba(242, 148, 135, 0.28) !important;
+    }
+    html.dark .nav-goo-anchor {
+      background: rgba(242, 148, 135, 0.34) !important;
+    }
+    #main-header.menu-open { z-index: 55 !important; }
+    .nav-goo-drop {
+      width: 40px;
+      height: 40px;
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    #nav-overlay.nav-goo-open .nav-goo-anchor { opacity: 1; }
+    #nav-overlay.nav-goo-open .nav-goo-drop {
+      top: calc(4.1rem + env(safe-area-inset-top));
+      right: 0.875rem;
+      width: min(16rem, 90vw);
+      height: 22rem;
+      border-radius: 26px;
+      opacity: 0.92;
+      transform: scale(1);
+    }
+    @media (min-width: 640px) {
+      #nav-overlay.nav-goo-open .nav-goo-drop { right: 1.5rem; }
+    }
+
+    /* 膠囊群（明信片排版／印章位置／退稅稅率）滑動水滴背景 */
+    .goo-pill-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    html.dark .goo-pill-group {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .goo-pill-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      filter: url(#goo-pill);
+    }
+    .goo-pill-blob,
+    .goo-pill-trail {
+      position: absolute;
+      top: 4px;
+      height: calc(100% - 8px);
+      left: 0;
+      width: 64px;
+      border-radius: 9999px;
+      background: #F29487;
+      box-shadow: 0 4px 12px rgba(242, 148, 135, 0.32);
+      will-change: transform, width;
+    }
+    .goo-pill-blob {
+      transition: transform 0.34s cubic-bezier(0.22, 1.25, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .goo-pill-trail {
+      transition: transform 0.46s cubic-bezier(0.16, 1.05, 0.3, 1), width 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    }
+    .goo-pill-group.goo-ready .tax-rate-pill,
+    .goo-pill-group.goo-ready .pc-pill {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .goo-pill-group.goo-ready .tax-rate-pill.active,
+    .goo-pill-group.goo-ready .pc-pill.active,
+    html.dark .goo-pill-group.goo-ready .tax-rate-pill.active,
+    html.dark .goo-pill-group.goo-ready .pc-pill.active {
+      color: #FFFFFF !important;
+    }
+    .goo-pill-group.goo-hide-blob .goo-pill-blob,
+    .goo-pill-group.goo-hide-blob .goo-pill-trail {
+      opacity: 0;
+    }
+
+    body.power-save .bnav-goo-layer,
+    body.power-save .goo-pill-layer,
+    body.power-save .nav-goo-layer { filter: none !important; }
+    body.power-save .bnav-goo-trail,
+    body.power-save .goo-pill-trail,
+    body.power-save .nav-goo-layer { display: none !important; }
+    body.power-save .bnav-goo-blob,
+    body.power-save .goo-pill-blob { transition: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .bnav-goo-layer, .goo-pill-layer, .nav-goo-layer { filter: none !important; }
+      .bnav-goo-trail, .goo-pill-trail, .nav-goo-layer { display: none !important; }
+      .bnav-goo-blob, .goo-pill-blob { transition: none !important; }
+    }
     .pc-thumb-btn {
       position: relative;
       width: 62px;
@@ -1472,6 +1651,21 @@
   </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-coral/30">
+
+  <!-- 離線 SVG Liquid Gooey 水滴黏合濾鏡（文字層置於濾鏡外保持清晰） -->
+  <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:fixed;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="goo-pill">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+      <filter id="goo-nav">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+      </filter>
+    </defs>
+  </svg>
 
   <!-- 環境流動光球背景 -->
   <div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
@@ -1546,6 +1740,10 @@
   <!-- 右上角收合式漢堡選單覆蓋層（8 大分頁） -->
   <div id="nav-overlay" class="fixed inset-0 z-50 hidden" onclick="if(event.target === this) closeNavMenu()">
     <div class="fixed inset-0 bg-slate-900/20 backdrop-blur-[3px] pointer-events-none"></div>
+    <div class="nav-goo-layer" aria-hidden="true">
+      <div class="nav-goo-anchor"></div>
+      <div id="nav-goo-drop" class="nav-goo-drop"></div>
+    </div>
     <nav
       id="nav-popover"
       onclick="event.stopPropagation()"
@@ -1802,7 +2000,7 @@
 
         <!-- 掃描進度 -->
         <div id="menu-scan-status" class="hidden p-3.5 rounded-2xl bg-sky-500/15 border border-sky-400/35 text-xs font-bold text-sky-900 dark:text-sky-200 flex items-center gap-3">
-          <span class="text-2xl animate-spin inline-block shrink-0">⏳</span>
+          <canvas id="menu-scan-orb" class="thinking-orb" data-orb-state="thinking" width="32" height="32" aria-hidden="true"></canvas>
           <div class="min-w-0 flex-1 space-y-1">
             <div id="menu-scan-status-text" class="leading-relaxed">正在壓縮並解析日文菜單與無牛風險，請稍候...</div>
             <div class="w-full h-1.5 rounded-full bg-sky-900/10 dark:bg-white/10 overflow-hidden">
@@ -2602,8 +2800,11 @@
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <span class="text-xs font-bold text-slate-500 dark:text-slate-400">稅率：</span>
-            <button type="button" data-tax="10" onclick="setCalcTaxRate(10)" class="tax-rate-pill active">10% 一般／藥妝</button>
-            <button type="button" data-tax="8" onclick="setCalcTaxRate(8)" class="tax-rate-pill">8% 食品飲料</button>
+            <div id="tax-goo-group" class="goo-pill-group">
+              <div class="goo-pill-layer" aria-hidden="true"><div class="goo-pill-trail"></div><div class="goo-pill-blob"></div></div>
+              <button type="button" data-tax="10" onclick="setCalcTaxRate(10)" class="tax-rate-pill active">10% 一般／藥妝</button>
+              <button type="button" data-tax="8" onclick="setCalcTaxRate(8)" class="tax-rate-pill">8% 食品飲料</button>
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-2.5">
@@ -3054,6 +3255,10 @@
 
   <!-- 底部單手快捷導覽列 -->
   <nav id="bottom-nav" class="liquid-glass-strong shadow-2xl border border-white/60 dark:border-white/15" aria-label="底部快捷導覽">
+    <div class="bnav-goo-layer" aria-hidden="true">
+      <div id="bnav-goo-trail" class="bnav-goo-trail"></div>
+      <div id="bnav-goo-blob" class="bnav-goo-blob"></div>
+    </div>
     <button type="button" data-btab="itinerary" onclick="navigateTab('itinerary')" class="bnav-btn active">
       <span class="bnav-ico">📅</span><span>行程</span>
     </button>
@@ -3127,11 +3332,14 @@
         <!-- 4 種排版樣式 -->
         <div class="space-y-1.5">
           <div class="text-[11px] font-black text-slate-600 dark:text-slate-300">🎨 排版樣式</div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="明信片排版">
-            <button type="button" data-pclayout="polaroid" onclick="setPostcardLayout('polaroid')" class="pc-pill active">經典拍立得</button>
-            <button type="button" data-pclayout="journal" onclick="setPostcardLayout('journal')" class="pc-pill">日式手帳</button>
-            <button type="button" data-pclayout="magazine" onclick="setPostcardLayout('magazine')" class="pc-pill">雜誌海報</button>
-            <button type="button" data-pclayout="fullbleed" onclick="setPostcardLayout('fullbleed')" class="pc-pill">滿版明信片</button>
+          <div class="overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="明信片排版">
+            <div id="pc-layout-goo-group" class="goo-pill-group">
+              <div class="goo-pill-layer" aria-hidden="true"><div class="goo-pill-trail"></div><div class="goo-pill-blob"></div></div>
+              <button type="button" data-pclayout="polaroid" onclick="setPostcardLayout('polaroid')" class="pc-pill active">經典拍立得</button>
+              <button type="button" data-pclayout="journal" onclick="setPostcardLayout('journal')" class="pc-pill">日式手帳</button>
+              <button type="button" data-pclayout="magazine" onclick="setPostcardLayout('magazine')" class="pc-pill">雜誌海報</button>
+              <button type="button" data-pclayout="fullbleed" onclick="setPostcardLayout('fullbleed')" class="pc-pill">滿版明信片</button>
+            </div>
           </div>
         </div>
 
@@ -3144,12 +3352,15 @@
               <button type="button" data-pcbg="sticker" onclick="setPostcardStampBg('sticker')" class="pc-pill">淡白貼紙</button>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="印章位置">
-            <button type="button" data-pcpos="br" onclick="setPostcardStampPos('br')" class="pc-pill active">右下</button>
-            <button type="button" data-pcpos="bl" onclick="setPostcardStampPos('bl')" class="pc-pill">左下</button>
-            <button type="button" data-pcpos="tr" onclick="setPostcardStampPos('tr')" class="pc-pill">右上</button>
-            <button type="button" data-pcpos="tl" onclick="setPostcardStampPos('tl')" class="pc-pill">左上</button>
-            <button type="button" data-pcpos="none" onclick="setPostcardStampPos('none')" class="pc-pill">隱藏</button>
+          <div class="overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="印章位置">
+            <div id="pc-pos-goo-group" class="goo-pill-group">
+              <div class="goo-pill-layer" aria-hidden="true"><div class="goo-pill-trail"></div><div class="goo-pill-blob"></div></div>
+              <button type="button" data-pcpos="br" onclick="setPostcardStampPos('br')" class="pc-pill active">右下</button>
+              <button type="button" data-pcpos="bl" onclick="setPostcardStampPos('bl')" class="pc-pill">左下</button>
+              <button type="button" data-pcpos="tr" onclick="setPostcardStampPos('tr')" class="pc-pill">右上</button>
+              <button type="button" data-pcpos="tl" onclick="setPostcardStampPos('tl')" class="pc-pill">左上</button>
+              <button type="button" data-pcpos="none" onclick="setPostcardStampPos('none')" class="pc-pill">隱藏</button>
+            </div>
           </div>
           <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
             <span class="shrink-0">大小</span>
@@ -3698,6 +3909,7 @@
       renderAiUsageUI();
       renderHotelTaxiList();
       setCalcTaxRate(getCalcTaxRate());
+      requestAnimationFrame(syncAllGooeyControls);
       initPhotoDB();
       initTicketQrDB();
       initCustomStampDB();
@@ -3770,6 +3982,7 @@
 
     function onWindowResize() {
       updateCompactBarTop();
+      syncAllGooeyControls();
       if (Math.abs(window.innerWidth - lastCanvasWidth) > 2) {
         lastCanvasWidth = window.innerWidth;
         startCanvasParticles(currentDayIdx);
@@ -3878,17 +4091,23 @@
       $id('hamburger-btn').setAttribute('aria-expanded', 'true');
       $id('hamburger-icon').textContent = '✕';
       requestAnimationFrame(() => {
+        const drop = $id('nav-goo-drop');
+        if (drop && pop) drop.style.height = `${Math.min(pop.offsetHeight || 360, window.innerHeight * 0.82)}px`;
+        ov.classList.add('nav-goo-open');
+        $id('main-header')?.classList.add('menu-open');
         pop.classList.remove('opacity-0', 'scale-95');
         pop.classList.add('opacity-100', 'scale-100');
       });
     }
     function closeNavMenu() {
       const ov = $id('nav-overlay'), pop = $id('nav-popover');
+      ov.classList.remove('nav-goo-open');
+      $id('main-header')?.classList.remove('menu-open');
       pop.classList.remove('opacity-100', 'scale-100');
       pop.classList.add('opacity-0', 'scale-95');
       $id('hamburger-btn').setAttribute('aria-expanded', 'false');
       $id('hamburger-icon').textContent = '☰';
-      setTimeout(() => { ov.classList.add('hidden'); syncBodyScrollLock(); }, 220);
+      setTimeout(() => { ov.classList.add('hidden'); syncBodyScrollLock(); }, 250);
     }
 
     function highlightActiveNav(tabId) {
@@ -3904,6 +4123,7 @@
         const on = bt === tabId || (bt === 'more' && !bnavSet.has(tabId));
         btn.classList.toggle('active', on);
       });
+      requestAnimationFrame(syncBottomNavGoo);
     }
 
     function navigateTab(tabId, anchorId = '') {
@@ -3953,6 +4173,7 @@
       else if (tabId === 'tickets') renderTicketsSection();
       else if (tabId === 'recommend') renderRecommendGrid();
       else if (tabId === 'passport') { renderStampWall(); selectPassportDay(passportDayIdx); }
+      else if (tabId === 'toolkit') { requestAnimationFrame(() => syncGooPillGroup('tax-goo-group')); }
     }
 
     /* =========================================================
@@ -4707,8 +4928,8 @@
       const d = ITINERARY_DAYS[currentDayIdx];
       const b1 = $id('btn-sync-weather'), b2 = $id('hero-sync-btn');
       if (b1?.disabled) return;
-      if (b1) { b1.disabled = true; b1.textContent = '⏳ 同步中...'; }
-      if (b2) b2.textContent = '⏳ 同步中...';
+      if (b1) { b1.disabled = true; setButtonOrbLoading(b1, '同步中...', 'searching', 16); }
+      if (b2) setButtonOrbLoading(b2, '同步中...', 'searching', 16);
       try {
         const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${d.coords.lat}&longitude=${d.coords.lng}&current_weather=true&timezone=Asia/Tokyo`, 8000);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4738,8 +4959,8 @@
       } catch {
         showToast('⚠️ 即時天氣同步失敗，請確認網路連線');
       } finally {
-        if (b1) { b1.disabled = false; b1.textContent = '📡 即時天氣同步'; }
-        if (b2) b2.textContent = '📡 即時天氣同步';
+        if (b1) { b1.disabled = false; restoreButtonText(b1, '📡 即時天氣同步'); }
+        if (b2) restoreButtonText(b2, '📡 即時天氣同步');
       }
     }
 
@@ -5835,7 +6056,7 @@
 
       const dayObj = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
 
-      if (btn) { btn.disabled = true; btn.textContent = '🎨 AI 正在雕刻今日專屬印章...'; }
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, 'AI 正在雕刻今日專屬印章...', 'crafting', 20); }
       showStampStudioMsg(`正在融合 ${Math.min(photos.length, 4)} 張照片的代表元素，自動配色並交給 ${getStampModel()} 刻製無文字正方形橡皮章（約需 10–25 秒）…`);
 
       try {
@@ -5859,7 +6080,7 @@
           showToast('⚠️ 印章生成失敗，詳情見下方提示', 2800);
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 生成今日專屬橡皮章'; }
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '✨ AI 生成今日專屬橡皮章'); }
       }
     }
 
@@ -6265,9 +6486,9 @@
       const btn = $id('btn-voice-diary');
       try {
         const rec = new SR(); activeSpeechRec = rec; rec.lang = 'zh-TW';
-        rec.onstart = () => { isVoiceListening = true; btn.textContent = '⏹️ 停止聆聽'; btn.classList.replace('bg-coral', 'bg-emerald-500'); };
+        rec.onstart = () => { isVoiceListening = true; setButtonOrbLoading(btn, '聆聽中', 'listening', 16); btn.classList.replace('bg-coral', 'bg-emerald-500'); };
         rec.onresult = (e) => { const a = $id('pp-diary-input'); a.value = a.value ? `${a.value}\n${e.results[0][0].transcript}` : e.results[0][0].transcript; saveCurrentDiary(); };
-        rec.onend = () => { isVoiceListening = false; activeSpeechRec = null; btn.textContent = '🎙️ 語音輸入'; btn.classList.replace('bg-emerald-500', 'bg-coral'); };
+        rec.onend = () => { isVoiceListening = false; activeSpeechRec = null; restoreButtonText(btn, '🎙️ 語音'); btn.classList.replace('bg-emerald-500', 'bg-coral'); };
         rec.start();
       } catch { showToast('⚠️ 無法啟動麥克風'); }
     }
@@ -6407,7 +6628,7 @@
       const gUrl = getGoogleTranslateUrl(text);
       updateGoogleTransLink();
 
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 翻譯中...'; }
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '翻譯中...', 'writing', 16); }
       resBox?.classList.add('hidden');
       fbBox?.classList.add('hidden');
 
@@ -6438,7 +6659,7 @@
         } catch {}
       }
 
-      if (btn) { btn.disabled = false; btn.textContent = '🔄 翻譯成日文'; }
+      if (btn) { btn.disabled = false; restoreButtonText(btn, '🔄 翻譯成日文'); }
 
       if (jaResult) {
         currentCustomZh = text;
@@ -6469,7 +6690,7 @@
       const btn = $id('btn-fetch-rate');
       if (btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = '⏳ 同步中...';
+      setButtonOrbLoading(btn, '同步中...', 'searching', 16);
       try {
         const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/JPY', 8000);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -6483,7 +6704,7 @@
         recalcTaxFree();
         showToast(`💴 匯率同步成功：1 JPY = ${rate} TWD`);
       } catch { showToast('❌ 匯率同步失敗'); }
-      finally { btn.disabled = false; btn.textContent = '🔄 一鍵同步最新匯率'; }
+      finally { btn.disabled = false; restoreButtonText(btn, '🔄 一鍵同步最新匯率'); }
     }
     function saveCustomRate() {
       const v = parseFloat($id('calc-rate-input').value);
@@ -6499,6 +6720,7 @@
       document.querySelectorAll('.tax-rate-pill').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.tax) === r);
       });
+      requestAnimationFrame(() => syncGooPillGroup('tax-goo-group'));
       recalcTaxFree();
     }
     function recalcTaxFree() {
@@ -6786,7 +7008,7 @@
         showToast('⚠️ 請先貼上 Gemini API Key');
         return;
       }
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 測試中...'; }
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '測試中...', 'searching', 16); }
       if (msg) msg.classList.add('hidden');
       try {
         await callGeminiApi([{ text: 'Reply with OK only.' }], false);
@@ -6802,7 +7024,7 @@
         }
         showToast('❌ 連線測試失敗，請檢查金鑰或網域設定', 3200);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🧪 測試連線'; }
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '🧪 測試連線'); }
       }
     }
 
@@ -6916,6 +7138,7 @@
       const statusText = $id('menu-scan-status-text');
       const progBar = $id('menu-scan-progress-bar');
       if (statusBox) { statusBox.classList.remove('hidden'); statusBox.classList.add('flex'); }
+      startThinkingOrb($id('menu-scan-orb'), 'thinking', 32);
       if (progBar) progBar.style.width = '5%';
 
       let addedTotal = 0;
@@ -7017,7 +7240,8 @@
         }
       } finally {
         isScanningMenu = false;
-        if (statusBox) { statusBox.classList.add('hidden'); statusBox.classList.remove('flex'); }
+        stopThinkingOrb($id('menu-scan-orb'));
+      if (statusBox) { statusBox.classList.add('hidden'); statusBox.classList.remove('flex'); }
         if (progBar) progBar.style.width = '0%';
       }
     }
@@ -7749,7 +7973,7 @@
     async function exportStampPoster() {
       hapticTap();
       const btn = $id('btn-export-poster');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 產生海報中...'; }
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '產生海報中...', 'exporting', 18); }
       try {
         const W = 1080, H = 1520;
         const c = document.createElement('canvas');
@@ -7832,7 +8056,7 @@
 
         await saveOrShareCanvasPng(c, 'jp27-13day-stamp-poster.png', '2027 日本 13 日集章海報');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🖼️ 匯出 13 章海報'; }
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '🖼️ 匯出 13 章海報'); }
       }
     }
     function drawWrappedCanvasText(ctx, text, x, y, maxW, lineH, maxLines) {
@@ -8157,6 +8381,10 @@
       if (sv) sv.textContent = String(postcardStampSize);
       const sr = $id('pc-stamp-size');
       if (sr) sr.value = String(postcardStampSize);
+      requestAnimationFrame(() => {
+        syncGooPillGroup('pc-layout-goo-group');
+        syncGooPillGroup('pc-pos-goo-group');
+      });
     }
     function schedulePostcardRedraw() {
       if (postcardDrawTimer) clearTimeout(postcardDrawTimer);
@@ -8305,6 +8533,10 @@
       syncPostcardControlPills();
       renderPostcardPickerStrip();
       openModal('modal-postcard');
+      requestAnimationFrame(() => {
+        syncGooPillGroup('pc-layout-goo-group');
+        syncGooPillGroup('pc-pos-goo-group');
+      });
       bindPostcardDragHandlers();
       const cvs = $id('pc-preview-canvas');
       if (cvs) await renderPostcardToCanvas(cvs);
@@ -8315,13 +8547,13 @@
       const btn = $id('pc-save-btn');
       const cvs = $id('pc-preview-canvas');
       if (!cvs) return;
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 匯出中...'; }
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '匯出中...', 'exporting', 18); }
       try {
         await renderPostcardToCanvas(cvs);
         const d = ITINERARY_DAYS[postcardDayIdx] || ITINERARY_DAYS[0];
         await saveOrShareCanvasPng(cvs, `jp27-day${d.day}-postcard.png`, `2027 日本旅遊 Day ${d.day} 明信片`);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 儲存／分享'; }
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '💾 儲存／分享'); }
       }
     }
 
@@ -8475,6 +8707,179 @@
           ${it.action ? `<button type="button" onclick="${escapeHtml(it.action)}" class="px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/85 text-[11px] font-black shrink-0 shadow-sm active:scale-95 transition">${escapeHtml(it.btn)}</button>` : ''}
         </div>
       `).join('');
+    }
+
+    /* =========================================================
+       21. Thinking Orbs 點點球動畫引擎 & Liquid Gooey 滑動水滴膠囊
+       ========================================================= */
+    const activeOrbInstances = new Map();
+    const ORB_PALETTES = {
+      thinking:  ['#38BDF8', '#0EA5E9', '#818CF8'],
+      crafting:  ['#FFFFFF', '#FDE68A', '#FED7AA'],
+      listening: ['#FFFFFF', '#A7F3D0', '#6EE7B7'],
+      writing:   ['#FFFFFF', '#BAE6FD', '#C7D2FE'],
+      searching: ['#FFFFFF', '#7DD3FC', '#FDE68A'],
+      exporting: ['#FFFFFF', '#FDE68A', '#A7F3D0']
+    };
+    function startThinkingOrb(canvas, state = 'thinking', size = 20) {
+      if (!canvas) return;
+      stopThinkingOrb(canvas);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      canvas.style.width = `${size}px`;
+      canvas.style.height = `${size}px`;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const colors = ORB_PALETTES[state] || ORB_PALETTES.thinking;
+      const count = size >= 28 ? 14 : 9;
+      const dots = Array.from({ length: count }, (_, i) => ({
+        angle: (i / count) * Math.PI * 2,
+        phase: (i * 0.65),
+        ring: i % 2 === 0 ? 1 : 0.62,
+        color: colors[i % colors.length]
+      }));
+
+      const drawFrame = (t) => {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, size, size);
+        const cx = size / 2, cy = size / 2, R = size * 0.36;
+        dots.forEach((d, idx) => {
+          let x = cx, y = cy, r = size * 0.085, alpha = 0.85;
+          if (state === 'listening') {
+            const wave = Math.sin(t * 5.2 + d.phase);
+            const rr = R * (0.62 + 0.38 * Math.abs(wave));
+            x = cx + Math.cos(d.angle + t * 0.9) * rr;
+            y = cy + Math.sin(d.angle + t * 0.9) * rr;
+            r = size * (0.068 + 0.036 * Math.abs(wave));
+            alpha = 0.55 + 0.45 * Math.abs(wave);
+          } else if (state === 'writing') {
+            const sweep = Math.sin(t * 4.4 + idx * 0.72);
+            x = cx + ((idx / Math.max(1, count - 1)) - 0.5) * (size * 0.76);
+            y = cy + sweep * (size * 0.18);
+            r = size * (0.072 + 0.025 * (sweep * 0.5 + 0.5));
+            alpha = 0.45 + 0.55 * (sweep * 0.5 + 0.5);
+          } else if (state === 'searching') {
+            const a = d.angle + t * 3.1;
+            const rr = R * d.ring;
+            x = cx + Math.cos(a) * rr;
+            y = cy + Math.sin(a) * rr;
+            const pulse = (Math.sin(t * 4.8 - idx * 0.65) + 1) * 0.5;
+            r = size * (0.055 + 0.042 * pulse);
+            alpha = 0.35 + 0.65 * pulse;
+          } else if (state === 'crafting') {
+            const swirl = d.angle + t * 2.4 + Math.sin(t * 1.9 + d.phase) * 0.5;
+            const rr = R * (0.45 + 0.55 * ((Math.sin(t * 2.8 + d.phase) + 1) * 0.5));
+            x = cx + Math.cos(swirl) * rr;
+            y = cy + Math.sin(swirl) * rr;
+            r = size * (0.06 + 0.04 * (Math.cos(t * 3 + d.phase) * 0.5 + 0.5));
+            alpha = 0.5 + 0.5 * (Math.sin(t * 3.5 + d.phase) * 0.5 + 0.5);
+          } else if (state === 'exporting') {
+            const breath = (Math.sin(t * 3.4) + 1) * 0.5;
+            const a = d.angle + t * 2.0;
+            const rr = R * (0.52 + 0.42 * breath);
+            x = cx + Math.cos(a) * rr;
+            y = cy + Math.sin(a) * rr;
+            r = size * 0.082;
+            alpha = 0.55 + 0.45 * breath;
+          } else {
+            // thinking: 3D 球面旋轉感
+            const a = d.angle + t * 2.1;
+            const tilt = Math.sin(t * 1.5 + d.phase) * 0.65;
+            const z = Math.cos(a + tilt);
+            x = cx + Math.sin(a) * R * d.ring;
+            y = cy + Math.sin(tilt + idx * 0.5) * R * 0.68;
+            const depth = (z + 1) * 0.5;
+            r = size * (0.055 + 0.052 * depth);
+            alpha = 0.35 + 0.65 * depth;
+          }
+          ctx.globalAlpha = Math.max(0.2, Math.min(1, alpha));
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      };
+
+      const reduced = isPowerSaveEnabled() || prefersReducedMotion();
+      if (reduced) {
+        drawFrame(0.8);
+        return;
+      }
+      const startTime = performance.now();
+      const entry = { raf: 0 };
+      const tick = (now) => {
+        if (!canvas.isConnected) { activeOrbInstances.delete(canvas); return; }
+        drawFrame((now - startTime) / 1000);
+        entry.raf = requestAnimationFrame(tick);
+      };
+      activeOrbInstances.set(canvas, entry);
+      entry.raf = requestAnimationFrame(tick);
+    }
+    function stopThinkingOrb(canvas) {
+      if (!canvas) return;
+      const entry = activeOrbInstances.get(canvas);
+      if (entry && entry.raf) cancelAnimationFrame(entry.raf);
+      activeOrbInstances.delete(canvas);
+    }
+    function setButtonOrbLoading(btn, label, state = 'thinking', size = 18) {
+      if (!btn) return;
+      const prev = btn.querySelector('.thinking-orb');
+      if (prev) stopThinkingOrb(prev);
+      btn.innerHTML = `<span class="orb-btn-inner"><canvas class="thinking-orb" data-orb-state="${escapeHtml(state)}" aria-hidden="true"></canvas><span>${escapeHtml(label)}</span></span>`;
+      const cvs = btn.querySelector('.thinking-orb');
+      if (cvs) startThinkingOrb(cvs, state, size);
+    }
+    function restoreButtonText(btn, text) {
+      if (!btn) return;
+      const prev = btn.querySelector('.thinking-orb');
+      if (prev) stopThinkingOrb(prev);
+      btn.textContent = text;
+    }
+
+    /* === Liquid Gooey 滑動膠囊對位引擎 === */
+    function syncBottomNavGoo() {
+      const nav = $id('bottom-nav');
+      const blob = $id('bnav-goo-blob');
+      const trail = $id('bnav-goo-trail');
+      if (!nav || !blob || !trail) return;
+      const active = nav.querySelector('.bnav-btn.active');
+      if (!active || active.offsetWidth === 0) return;
+      const x = active.offsetLeft;
+      const w = active.offsetWidth;
+      blob.style.transform = `translateX(${x}px)`;
+      blob.style.width = `${w}px`;
+      trail.style.transform = `translateX(${x}px)`;
+      trail.style.width = `${w}px`;
+      nav.classList.add('goo-ready');
+    }
+    function syncGooPillGroup(groupId) {
+      const grp = $id(groupId);
+      if (!grp) return;
+      const blob = grp.querySelector('.goo-pill-blob');
+      const trail = grp.querySelector('.goo-pill-trail');
+      const active = grp.querySelector('.active');
+      if (!blob || !trail) return;
+      if (!active || active.offsetWidth === 0) {
+        grp.classList.add('goo-hide-blob');
+        return;
+      }
+      grp.classList.remove('goo-hide-blob');
+      const x = active.offsetLeft;
+      const w = active.offsetWidth;
+      blob.style.transform = `translateX(${x}px)`;
+      blob.style.width = `${w}px`;
+      trail.style.transform = `translateX(${x}px)`;
+      trail.style.width = `${w}px`;
+      grp.classList.add('goo-ready');
+    }
+    function syncAllGooeyControls() {
+      syncBottomNavGoo();
+      syncGooPillGroup('tax-goo-group');
+      syncGooPillGroup('pc-layout-goo-group');
+      syncGooPillGroup('pc-pos-goo-group');
     }
 
     /* 按 Esc 關閉最上層彈窗；滿版預覽印章時支援左右方向鍵切換 */
