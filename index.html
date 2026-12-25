@@ -750,7 +750,7 @@
     #modal-qr-full:not(.flex), #modal-ticket-edit:not(.flex), #modal-phrase-full:not(.flex),
     #modal-flight-hotel:not(.flex), #modal-order-card:not(.flex), #modal-event-edit:not(.flex),
     #modal-add-to-day:not(.flex), #modal-backup:not(.flex),
-    #modal-search:not(.flex), #modal-readiness:not(.flex) { display: none !important; }
+    #modal-search:not(.flex), #modal-readiness:not(.flex), #modal-postcard:not(.flex) { display: none !important; }
     #nav-overlay.hidden { display: none !important; }
 
     /* === 修正：浮動通知 #toast-box 置中位移不被 translate-y 覆蓋 === */
@@ -1348,6 +1348,48 @@
     html.dark .text-amber-900\/80 { color: rgba(253, 230, 138, 0.88); }
     #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
     #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
+    #pc-preview-canvas {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 46vh;
+      margin: 0 auto;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+    }
+    .pc-thumb-btn {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2.5px solid transparent;
+      opacity: 0.62;
+      transition: opacity 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .pc-thumb-btn.selected {
+      border-color: #F29487;
+      opacity: 1;
+      transform: scale(1.03);
+    }
+    .pc-thumb-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #F29487;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
 
   </style>
 </head>
@@ -2982,6 +3024,36 @@
       </div>
       <div id="readiness-checklist" class="space-y-2.5 text-sm"></div>
       <button type="button" onclick="renderReadinessChecks()" class="w-full py-2.5 rounded-2xl bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">🔄 重新檢查</button>
+    </div>
+  </div>
+
+  <!-- 彈窗：今日明信片多圖拼貼預覽與選圖 -->
+  <div id="modal-postcard" class="fixed inset-0 z-[82] hidden items-center justify-center p-3.5 sm:p-5 bg-slate-900/55 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-postcard')">
+    <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-md max-h-[84vh] overflow-y-auto rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-lg font-black leading-tight">📸 今日明信片預覽</h3>
+          <p id="pc-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">自動依張數拼貼・可挑選 1～4 張照片</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-postcard')" class="w-9 h-9 rounded-full liquid-glass font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/5 dark:bg-white/5 p-2.5 flex items-center justify-center">
+        <canvas id="pc-preview-canvas" width="1080" height="1350"></canvas>
+      </div>
+
+      <div id="pc-picker-wrap" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span id="pc-picker-count" class="font-black text-slate-600 dark:text-slate-300">已選 0 / 4 張（點擊照片切換）</span>
+          <button type="button" id="pc-reset-btn" onclick="selectDefaultPostcardPhotos()" class="hidden px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold active:scale-95 transition">選前 4 張</button>
+        </div>
+        <div id="pc-picker-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="closeModal('modal-postcard')" class="py-2.5 rounded-2xl liquid-glass font-bold text-sm active:scale-95 transition">關閉</button>
+        <button type="button" id="pc-save-btn" onclick="confirmSaveDayPostcard()" class="py-2.5 rounded-2xl bg-sky-500 text-white font-black text-sm shadow active:scale-95 transition">💾 儲存／分享</button>
+      </div>
     </div>
   </div>
 
@@ -7656,96 +7728,242 @@
       }
       if (line && lines < maxLines) ctx.fillText(line, x, y + lines * lineH);
     }
-    async function exportDayPostcard() {
-      hapticTap();
-      const btn = $id('btn-export-postcard');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 產生明信片...'; }
-      try {
-        const dayIdx = passportDayIdx;
-        const d = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
-        const photos = await getPassportDayPhotos(dayIdx);
-        const diary = safeGetStr('jp27-diary-' + dayIdx, '').trim();
-        const photoImg = photos.length ? await loadImageForCanvas(photos[0].dataUrl) : null;
-        const stampImg = customStampUrls[dayIdx] ? await loadImageForCanvas(customStampUrls[dayIdx]) : null;
+    let postcardDayIdx = 0;
+    let postcardPhotos = [];
+    let postcardSelectedIds = [];
+    let postcardStampImg = null;
+    const postcardImgCache = new Map();
 
-        const W = 1080, H = 1350;
-        const c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        const ctx = c.getContext('2d');
+    function drawCoverInRoundedRect(ctx, img, x, y, w, h, r) {
+      ctx.save();
+      drawRoundedRectPath(ctx, x, y, w, h, r);
+      ctx.clip();
+      const s = Math.max(w / img.width, h / img.height);
+      const sw = w / s, sh = h / s;
+      ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+      ctx.restore();
+    }
 
-        // 拍立得白紙質感底
-        ctx.fillStyle = '#FFFDF8';
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = 'rgba(242, 148, 135, 0.35)';
-        ctx.lineWidth = 4;
-        drawRoundedRectPath(ctx, 28, 28, W - 56, H - 56, 26);
-        ctx.stroke();
-
-        // 照片區域（cover 等比例裁切）
-        const px = 64, py = 64, pw = W - 128, ph = 780;
+    function drawPostcardPhotoCollage(ctx, imgs, px, py, pw, ph) {
+      const n = imgs.length;
+      if (!n) {
         ctx.save();
         drawRoundedRectPath(ctx, px, py, pw, ph, 22);
         ctx.clip();
-        if (photoImg) {
-          const s = Math.max(pw / photoImg.width, ph / photoImg.height);
-          const sw = pw / s, sh = ph / s;
-          ctx.drawImage(photoImg, (photoImg.width - sw) / 2, (photoImg.height - sh) / 2, sw, sh, px, py, pw, ph);
-        } else {
-          const pbg = ctx.createLinearGradient(px, py, px + pw, py + ph);
-          pbg.addColorStop(0, '#FDEEE5');
-          pbg.addColorStop(1, '#DCEEFB');
-          ctx.fillStyle = pbg;
-          ctx.fillRect(px, py, pw, ph);
-          ctx.fillStyle = '#64748B';
-          ctx.textAlign = 'center';
-          ctx.font = '800 34px sans-serif';
-          ctx.fillText('尚未上傳照片・可先蓋印章留念', W / 2, py + ph / 2);
-        }
+        const pbg = ctx.createLinearGradient(px, py, px + pw, py + ph);
+        pbg.addColorStop(0, '#FDEEE5');
+        pbg.addColorStop(1, '#DCEEFB');
+        ctx.fillStyle = pbg;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        ctx.font = '800 34px sans-serif';
+        ctx.fillText('尚未上傳照片・可先蓋印章留念', px + pw / 2, py + ph / 2);
         ctx.restore();
-
-        // 疊上微微傾斜的正方形印章（右下角）
-        const stSize = 270;
-        const stX = W - 64 - stSize / 2 - 12;
-        const stY = py + ph - 18;
-        ctx.save();
-        ctx.translate(stX, stY);
-        ctx.rotate(-0.06);
-        ctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 10;
-        drawRoundedRectPath(ctx, -stSize / 2 - 10, -stSize / 2 - 10, stSize + 20, stSize + 20, 26);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        if (stampImg) {
-          ctx.drawImage(stampImg, -stSize / 2, -stSize / 2, stSize, stSize);
+        return;
+      }
+      const gap = 12;
+      if (n === 1) {
+        drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, ph, 22);
+        return;
+      }
+      if (n === 2) {
+        const avgRatio = ((imgs[0].width / (imgs[0].height || 1)) + (imgs[1].width / (imgs[1].height || 1))) / 2;
+        if (avgRatio > 1.15) {
+          // 橫圖：上下拼貼
+          const hh = (ph - gap) / 2;
+          drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, hh, 18);
+          drawCoverInRoundedRect(ctx, imgs[1], px, py + hh + gap, pw, hh, 18);
         } else {
-          ctx.textAlign = 'center';
-          ctx.font = '128px sans-serif';
-          ctx.fillText(d.stampEmoji || '🗾', 0, 46);
+          // 直圖或方圖：左右拼貼
+          const ww = (pw - gap) / 2;
+          drawCoverInRoundedRect(ctx, imgs[0], px, py, ww, ph, 18);
+          drawCoverInRoundedRect(ctx, imgs[1], px + ww + gap, py, ww, ph, 18);
         }
-        ctx.restore();
+        return;
+      }
+      if (n === 3) {
+        // 雜誌感拼貼：左大圖 + 右上下雙圖
+        const leftW = Math.round((pw - gap) * 0.56);
+        const rightW = pw - gap - leftW;
+        const rightH = (ph - gap) / 2;
+        drawCoverInRoundedRect(ctx, imgs[0], px, py, leftW, ph, 18);
+        drawCoverInRoundedRect(ctx, imgs[1], px + leftW + gap, py, rightW, rightH, 16);
+        drawCoverInRoundedRect(ctx, imgs[2], px + leftW + gap, py + rightH + gap, rightW, rightH, 16);
+        return;
+      }
+      // 4 張：2x2 均衡拼貼
+      const cw = (pw - gap) / 2;
+      const ch = (ph - gap) / 2;
+      drawCoverInRoundedRect(ctx, imgs[0], px, py, cw, ch, 16);
+      drawCoverInRoundedRect(ctx, imgs[1], px + cw + gap, py, cw, ch, 16);
+      drawCoverInRoundedRect(ctx, imgs[2], px, py + ch + gap, cw, ch, 16);
+      drawCoverInRoundedRect(ctx, imgs[3], px + cw + gap, py + ch + gap, cw, ch, 16);
+    }
 
-        // 下方資訊與小日記
-        ctx.fillStyle = '#EA7E56';
-        ctx.textAlign = 'left';
-        ctx.font = '900 30px sans-serif';
-        ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 72, 922);
-        ctx.fillStyle = '#1E293B';
-        ctx.font = '900 38px sans-serif';
-        drawWrappedCanvasText(ctx, `${d.city}｜${d.title}`, 72, 982, 620, 50, 2);
+    async function renderPostcardToCanvas(canvas) {
+      const d = ITINERARY_DAYS[postcardDayIdx] || ITINERARY_DAYS[0];
+      const diary = safeGetStr('jp27-diary-' + postcardDayIdx, '').trim();
+      const chosen = postcardSelectedIds
+        .map((id) => postcardPhotos.find((p) => p.id === id))
+        .filter(Boolean)
+        .slice(0, 4);
 
-        ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(72, 1084); ctx.lineTo(W - 72, 1084); ctx.stroke();
+      const imgs = [];
+      for (const p of chosen) {
+        let im = postcardImgCache.get(p.id);
+        if (!im) {
+          im = await loadImageForCanvas(p.dataUrl);
+          if (im) postcardImgCache.set(p.id, im);
+        }
+        if (im) imgs.push(im);
+      }
 
-        ctx.fillStyle = '#334155';
-        ctx.font = '600 30px sans-serif';
-        drawWrappedCanvasText(ctx, diary || '2027 日本 13 日勇闖冒險・這一天值得好好收藏。', 72, 1142, W - 144, 48, 3);
+      const W = 1080, H = 1350;
+      if (canvas.width !== W) canvas.width = W;
+      if (canvas.height !== H) canvas.height = H;
+      const ctx = canvas.getContext('2d');
 
-        await saveOrShareCanvasPng(c, `jp27-day${d.day}-postcard.png`, `2027 日本旅遊 Day ${d.day} 明信片`);
+      // 拍立得白紙質感底
+      ctx.fillStyle = '#FFFDF8';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(242, 148, 135, 0.35)';
+      ctx.lineWidth = 4;
+      drawRoundedRectPath(ctx, 28, 28, W - 56, H - 56, 26);
+      ctx.stroke();
+
+      // 多圖拼貼照片區
+      const px = 64, py = 64, pw = W - 128, ph = 780;
+      drawPostcardPhotoCollage(ctx, imgs, px, py, pw, ph);
+
+      // 疊上微微傾斜的正方形印章（右下角；多圖時微縮避讓照片內容）
+      const stSize = imgs.length >= 3 ? 228 : 258;
+      const stX = W - 62 - stSize / 2;
+      const stY = py + ph + (imgs.length >= 3 ? 54 : 18);
+      ctx.save();
+      ctx.translate(stX, stY);
+      ctx.rotate(-0.055);
+      ctx.fillStyle = 'rgba(255, 253, 248, 0.97)';
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+      drawRoundedRectPath(ctx, -stSize / 2 - 10, -stSize / 2 - 10, stSize + 20, stSize + 20, 24);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      if (postcardStampImg) {
+        ctx.drawImage(postcardStampImg, -stSize / 2, -stSize / 2, stSize, stSize);
+      } else {
+        ctx.textAlign = 'center';
+        ctx.font = imgs.length >= 3 ? '108px sans-serif' : '124px sans-serif';
+        ctx.fillText(d.stampEmoji || '🗾', 0, imgs.length >= 3 ? 38 : 44);
+      }
+      ctx.restore();
+
+      // 下方資訊與小日記
+      ctx.fillStyle = '#EA7E56';
+      ctx.textAlign = 'left';
+      ctx.font = '900 30px sans-serif';
+      ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 72, 922);
+      ctx.fillStyle = '#1E293B';
+      ctx.font = '900 38px sans-serif';
+      drawWrappedCanvasText(ctx, `${d.city}｜${d.title}`, 72, 982, W - 144 - stSize - 32, 50, 2);
+
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(72, 1084); ctx.lineTo(W - 72, 1084); ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 30px sans-serif';
+      drawWrappedCanvasText(ctx, diary || '2027 日本 13 日勇闖冒險・這一天值得好好收藏。', 72, 1142, W - 144, 48, 3);
+    }
+
+    function renderPostcardPickerStrip() {
+      const wrap = $id('pc-picker-wrap');
+      const strip = $id('pc-picker-strip');
+      const cntEl = $id('pc-picker-count');
+      const rstBtn = $id('pc-reset-btn');
+      if (!wrap || !strip) return;
+      if (postcardPhotos.length < 2) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      if (rstBtn) rstBtn.classList.toggle('hidden', postcardPhotos.length <= 4);
+      if (cntEl) cntEl.textContent = `已選 ${postcardSelectedIds.length} / 4 張（點擊照片切換順序）`;
+      strip.innerHTML = postcardPhotos.map((p) => {
+        const order = postcardSelectedIds.indexOf(p.id);
+        const sel = order !== -1;
+        return `
+          <button type="button" onclick="togglePostcardPhoto('${escapeJs(p.id)}')" aria-label="切換明信片照片" class="pc-thumb-btn ${sel ? 'selected' : ''}">
+            <img src="${escapeHtml(safeImgSrc(p.dataUrl))}" alt="明信片可選照片" class="w-full h-full object-cover" />
+            ${sel ? `<span class="pc-thumb-badge">${order + 1}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function togglePostcardPhoto(photoId) {
+      hapticTap();
+      const idx = postcardSelectedIds.indexOf(photoId);
+      if (idx !== -1) {
+        if (postcardSelectedIds.length <= 1) {
+          showToast('明信片至少保留 1 張照片喔（想改換其他張可先選新的）', 2000);
+          return;
+        }
+        postcardSelectedIds.splice(idx, 1);
+      } else {
+        if (postcardSelectedIds.length >= 4) {
+          showToast('最多同時拼貼 4 張照片，可先取消其中 1 張', 2000);
+          return;
+        }
+        postcardSelectedIds.push(photoId);
+      }
+      renderPostcardPickerStrip();
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) await renderPostcardToCanvas(cvs);
+    }
+
+    async function selectDefaultPostcardPhotos() {
+      hapticTap();
+      postcardSelectedIds = postcardPhotos.slice(0, 4).map((p) => p.id);
+      renderPostcardPickerStrip();
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) await renderPostcardToCanvas(cvs);
+    }
+
+    async function exportDayPostcard() {
+      hapticTap();
+      postcardDayIdx = passportDayIdx;
+      const d = ITINERARY_DAYS[postcardDayIdx] || ITINERARY_DAYS[0];
+      postcardImgCache.clear();
+      postcardPhotos = await getPassportDayPhotos(postcardDayIdx);
+      postcardSelectedIds = postcardPhotos.slice(0, 4).map((p) => p.id);
+      postcardStampImg = customStampUrls[postcardDayIdx] ? await loadImageForCanvas(customStampUrls[postcardDayIdx]) : null;
+
+      const sub = $id('pc-subtitle');
+      if (sub) {
+        sub.textContent = postcardPhotos.length >= 2
+          ? `Day ${d.day}・共 ${postcardPhotos.length} 張照片，已自動拼貼（可自選 1～4 張）`
+          : `Day ${d.day}・${d.shortDate} ${d.city}`;
+      }
+      renderPostcardPickerStrip();
+      openModal('modal-postcard');
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) await renderPostcardToCanvas(cvs);
+    }
+
+    async function confirmSaveDayPostcard() {
+      hapticTap();
+      const btn = $id('pc-save-btn');
+      const cvs = $id('pc-preview-canvas');
+      if (!cvs) return;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 匯出中...'; }
+      try {
+        await renderPostcardToCanvas(cvs);
+        const d = ITINERARY_DAYS[postcardDayIdx] || ITINERARY_DAYS[0];
+        await saveOrShareCanvasPng(cvs, `jp27-day${d.day}-postcard.png`, `2027 日本旅遊 Day ${d.day} 明信片`);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '📸 匯出今日明信片'; }
+        if (btn) { btn.disabled = false; btn.textContent = '💾 儲存／分享'; }
       }
     }
 
