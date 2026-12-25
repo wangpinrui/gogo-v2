@@ -919,10 +919,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 240px;
-      height: 240px;
+      width: min(76vw, 300px);
+      height: min(76vw, 300px);
+      max-width: 100%;
     }
-    #stamp-anim-overlay.show .stamp-stage {
+    #stamp-anim-overlay.show:not(.is-locked) .stamp-stage {
       animation: stampShake 0.34s ease-out 0.28s both;
     }
     .stamp-shockwave {
@@ -936,20 +937,23 @@
     #stamp-anim-overlay.is-complete .stamp-shockwave {
       border-color: rgba(251, 191, 36, 0.95);
     }
-    #stamp-anim-overlay.show .stamp-shockwave {
+    #stamp-anim-overlay.is-locked .stamp-shockwave {
+      display: none;
+    }
+    #stamp-anim-overlay.show:not(.is-locked) .stamp-shockwave {
       animation: stampRing 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.29s forwards;
     }
     .stamp-shockwave-2 {
       border-width: 2px;
       inset: 6px;
     }
-    #stamp-anim-overlay.show .stamp-shockwave-2 {
+    #stamp-anim-overlay.show:not(.is-locked) .stamp-shockwave-2 {
       animation: stampRing 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
     }
     .stamp-emblem {
       position: relative;
-      width: 214px;
-      height: 214px;
+      width: min(72vw, 276px);
+      height: min(72vw, 276px);
       border-radius: 9999px;
       background: radial-gradient(circle, rgba(255, 253, 245, 0.97) 0%, rgba(255, 241, 235, 0.95) 100%);
       border: 6px solid #D93829;
@@ -962,8 +966,9 @@
       gap: 4px;
       text-align: center;
       padding: 16px;
-      transform: scale(0.95) rotate(-8deg);
+      transform: scale(0.95) rotate(var(--stamp-tilt, -3deg));
       will-change: transform, opacity;
+      cursor: pointer;
     }
     #stamp-anim-overlay.is-complete .stamp-emblem {
       border-color: #D97706;
@@ -971,7 +976,21 @@
       background: radial-gradient(circle, rgba(255, 253, 240, 0.99) 0%, rgba(254, 243, 199, 0.97) 100%);
       box-shadow: 0 22px 58px rgba(251, 191, 36, 0.45), inset 0 0 0 5px #FFFDF5, inset 0 0 0 8px rgba(217, 119, 6, 0.85);
     }
-    #stamp-anim-overlay.show .stamp-emblem {
+    #stamp-anim-overlay.is-locked .stamp-emblem {
+      border: 4px dashed rgba(148, 163, 184, 0.78);
+      background: rgba(255, 255, 255, 0.88);
+      color: #475569;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+      border-radius: 28px;
+      transform: scale(1) rotate(0deg);
+      cursor: default;
+    }
+    html.dark #stamp-anim-overlay.is-locked .stamp-emblem {
+      background: rgba(30, 41, 59, 0.92);
+      color: #CBD5E1;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+    #stamp-anim-overlay.show:not(.is-locked) .stamp-emblem {
       animation: stampSlam 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .stamp-emblem-top {
@@ -989,7 +1008,7 @@
       letter-spacing: 0.08em;
     }
     .stamp-emblem-emoji {
-      font-size: 4.2rem;
+      font-size: 4.6rem;
       line-height: 1.05;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.14));
     }
@@ -1018,10 +1037,14 @@
     #stamp-anim-overlay.is-complete .stamp-chop {
       background: #D97706;
     }
+    #stamp-anim-overlay.is-locked .stamp-emblem-top,
+    #stamp-anim-overlay.is-locked .stamp-chop {
+      display: none !important;
+    }
     /* === 專屬橡皮印章（AI / 離線轉印）正方形滿版樣式 === */
     #stamp-anim-overlay.has-custom-stamp .stamp-stage {
-      width: 304px;
-      height: 304px;
+      width: min(88vw, 376px);
+      height: min(88vw, 376px);
     }
     #stamp-anim-overlay.has-custom-stamp .stamp-shockwave {
       inset: 6px;
@@ -1032,13 +1055,13 @@
       border-radius: 34px;
     }
     #stamp-anim-overlay.has-custom-stamp .stamp-emblem {
-      width: 292px;
-      height: 292px;
-      border-radius: 26px;
+      width: min(86vw, 364px);
+      height: min(86vw, 364px);
+      border-radius: 28px;
       padding: 6px;
       border: none;
-      background: radial-gradient(circle, rgba(255, 253, 245, 0.98) 0%, rgba(255, 247, 237, 0.96) 86%, rgba(255, 247, 237, 0.9) 100%);
-      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.42);
+      background: radial-gradient(circle, rgba(255, 253, 245, 0.98) 0%, rgba(255, 247, 237, 0.96) 86%, rgba(255, 247, 237, 0.92) 100%);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.46);
     }
     #stamp-anim-overlay.has-custom-stamp .stamp-emblem-top,
     #stamp-anim-overlay.has-custom-stamp .stamp-emblem-day,
@@ -1052,13 +1075,91 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      border-radius: 18px;
+      border-radius: 20px;
       mix-blend-mode: multiply;
       filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
+      user-select: none;
+      -webkit-user-drag: none;
     }
     #stamp-anim-overlay.has-custom-stamp .sa-custom-img {
       display: block;
     }
+    .sa-close-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 5;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .sa-close-btn:active { transform: scale(0.92); }
+    .sa-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 0.25rem;
+      z-index: 4;
+    }
+    .sa-nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .sa-nav-btn:active:not(:disabled) { transform: scale(0.92); background: rgba(255, 255, 255, 0.34); }
+    .sa-nav-btn:disabled { opacity: 0.32; pointer-events: none; }
+    .sa-nav-pill {
+      min-width: 128px;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    }
+    .sa-locked-cta {
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: #F29487;
+      box-shadow: 0 8px 22px rgba(242, 148, 135, 0.42);
+      transition: transform 0.15s ease;
+    }
+    .sa-locked-cta:active { transform: scale(0.95); }
     .stamp-wall-tile-custom {
       padding: 4px 3px 3px;
       gap: 2px;
@@ -1111,14 +1212,17 @@
       opacity: 0;
       transform: translateY(14px);
     }
-    #stamp-anim-overlay.show .stamp-caption {
+    #stamp-anim-overlay.is-preview .stamp-caption {
+      display: none;
+    }
+    #stamp-anim-overlay.show:not(.is-preview) .stamp-caption {
       animation: stampCaptionIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
     }
     @keyframes stampSlam {
-      0% { opacity: 0; transform: scale(2.8) translateY(-80px) rotate(-26deg); }
-      48% { opacity: 1; transform: scale(0.91) translateY(4px) rotate(-5deg); }
-      72% { opacity: 1; transform: scale(1.05) translateY(-2px) rotate(-10deg); }
-      100% { opacity: 1; transform: scale(1) translateY(0) rotate(-8deg); }
+      0% { opacity: 0; transform: scale(2.4) translateY(-56px) rotate(calc(var(--stamp-tilt, -3deg) - 18deg)); }
+      48% { opacity: 1; transform: scale(0.92) translateY(4px) rotate(calc(var(--stamp-tilt, -3deg) + 3deg)); }
+      72% { opacity: 1; transform: scale(1.04) translateY(-2px) rotate(calc(var(--stamp-tilt, -3deg) - 2deg)); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(var(--stamp-tilt, -3deg)); }
     }
     @keyframes stampRing {
       0% { opacity: 0.92; transform: scale(0.86); }
@@ -1149,7 +1253,7 @@
       #stamp-anim-overlay .stamp-caption {
         animation: none !important;
         opacity: 1 !important;
-        transform: rotate(-8deg) !important;
+        transform: rotate(var(--stamp-tilt, 0deg)) !important;
       }
       #stamp-anim-overlay .stamp-stage,
       #stamp-anim-overlay .stamp-shockwave {
@@ -1979,7 +2083,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">🛂 13 天旅遊日記集章冊</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">上傳照片後可讓 AI 自動抓重點刻出專屬橡皮章（或滿 3 張解鎖預設印章），集滿 13 章放紙吹雪！</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">上傳照片後可讓 AI 自動抓重點刻出無文字專屬橡皮章，輕點已解鎖印章可滿版預覽並左右切換各天，集滿 13 章放紙吹雪！</p>
           </div>
           <span id="passport-progress" class="px-3.5 py-2 rounded-2xl bg-coral/20 text-rose-800 dark:text-rose-200 font-black text-sm">0 / 13 章</span>
         </div>
@@ -2021,7 +2125,7 @@
         <!-- AI 專屬橡皮印章工作室（Nano Banana 3 自動抓重點 + 離線轉印保底） -->
         <div class="p-4 rounded-2xl bg-gradient-to-br from-rose-300/25 to-amber-300/20 border border-coral/30 space-y-3">
           <div class="flex items-center gap-3">
-            <button type="button" id="cs-preview-btn" onclick="previewActiveCustomStamp()" title="點擊看全螢幕蓋章動畫" class="custom-stamp-preview-box active:scale-95 transition">
+            <button type="button" id="cs-preview-btn" onclick="previewActiveCustomStamp()" title="點擊看全螢幕滿版預覽" class="custom-stamp-preview-box active:scale-95 transition">
               <span id="cs-preview-emoji" class="text-3xl leading-none">🗾</span>
               <img id="cs-preview-img" src="" alt="今日專屬印章" class="hidden" />
             </button>
@@ -2031,7 +2135,7 @@
                 <span id="cs-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/75 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300">尚未生成</span>
               </div>
               <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                AI 會從這一天上傳的照片（最多融合前 4 張）各抓一個代表元素，自動搭配印泥顏色，組合成一枚滿版正方形日式紀念章。
+                AI 會從這一天上傳的照片（最多融合前 4 張）各抓一個代表元素，自動搭配印泥顏色，組合成一枚無文字的滿版正方形日式紀念章。
               </p>
             </div>
           </div>
@@ -2647,12 +2751,13 @@
     </div>
   </div>
 
-  <!-- 全螢幕護照蓋章動畫覆蓋層（純 HTML/CSS + Canvas） -->
-  <div id="stamp-anim-overlay" role="dialog" aria-modal="true" aria-label="護照蓋章動畫" onclick="hideStampAnimation()">
+  <!-- 全螢幕護照蓋章動畫與滿版印章預覽層（純 HTML/CSS + Canvas） -->
+  <div id="stamp-anim-overlay" role="dialog" aria-modal="true" aria-label="護照印章預覽與蓋章動畫" onclick="hideStampAnimation()">
+    <button type="button" class="sa-close-btn" aria-label="關閉預覽" onclick="event.stopPropagation(); hideStampAnimation()">✕</button>
     <div class="stamp-stage">
       <div class="stamp-shockwave"></div>
       <div class="stamp-shockwave stamp-shockwave-2"></div>
-      <div class="stamp-emblem">
+      <div class="stamp-emblem" onclick="event.stopPropagation(); replayActiveStampSlam()" title="輕點印章重播蓋章動畫">
         <div class="stamp-emblem-top">2027 日本 13 日</div>
         <div id="sa-day" class="stamp-emblem-day">DAY 1</div>
         <div id="sa-emoji" class="stamp-emblem-emoji">🗾</div>
@@ -2664,7 +2769,12 @@
     <div class="stamp-caption space-y-1">
       <div id="sa-title" class="text-xl sm:text-2xl font-black tracking-wide">🈴 解鎖專屬印章！</div>
       <div id="sa-sub" class="text-sm font-bold" style="opacity:0.9">已收集 1 / 13 章</div>
-      <div class="text-[11px] pt-1" style="opacity:0.75">輕點畫面任意處關閉</div>
+    </div>
+    <button type="button" id="sa-locked-cta" class="hidden sa-locked-cta" onclick="event.stopPropagation(); jumpToLockedStampUpload()">📷 前往這一天上傳照片</button>
+    <div class="sa-nav-bar" onclick="event.stopPropagation()">
+      <button type="button" id="sa-prev-btn" class="sa-nav-btn" aria-label="前一天印章" onclick="stepStampPreview(-1)">‹</button>
+      <div id="sa-nav-pill" class="sa-nav-pill">DAY 1 · 1/13</div>
+      <button type="button" id="sa-next-btn" class="sa-nav-btn" aria-label="後一天印章" onclick="stepStampPreview(1)">›</button>
     </div>
   </div>
 
@@ -5168,7 +5278,7 @@
       if (!customStampUrls[passportDayIdx] && !stamps[passportDayIdx]) {
         return showToast('先上傳照片生成專屬印章，或滿 3 張按「蓋上今日印章」喔！', 2400);
       }
-      playStampAnimation(passportDayIdx, total, 'replay');
+      playStampAnimation(passportDayIdx, total, 'preview');
     }
     function getPassportDayPhotos(dayIdx) {
       return new Promise((resolve) => {
@@ -5184,7 +5294,7 @@
       });
     }
 
-    async function callGeminiImageStampApi(photos, dayObj, diarySnippet) {
+    async function callGeminiImageStampApi(photos) {
       const key = getGeminiKey();
       if (!key) throw new Error('NO_KEY');
       const model = getStampModel();
@@ -5209,18 +5319,17 @@
       const motifInstruction = n >= 2
         ? [
             `There are EXACTLY ${n} travel photos labeled ${photoListLabel}.`,
-            `You MUST extract ONE distinct, clearly recognizable iconic motif from EACH of the ${n} photos (${photoListLabel}) and harmoniously combine ALL ${n} motifs into ONE unified SQUARE Japanese vintage commemorative rubber stamp (goshuin / station eki-stamp style).`,
+            `You MUST extract ONE distinct, clearly recognizable iconic visual motif from EACH of the ${n} photos (${photoListLabel}) and harmoniously combine ALL ${n} motifs into ONE unified SQUARE Japanese vintage commemorative rubber stamp (pure illustration style, no typography).`,
             `CRITICAL: Do NOT pick only one photo and ignore the others! Every single photo (${photoListLabel}) MUST be represented in the stamp artwork.`,
-            `Composition layout: fill the generous square frame edge-to-edge like an authentic artisan Japanese travel collage stamp — weave all ${n} simplified motifs cleanly across balanced overlapping planes or corners inside the square (main landmark/architecture prominent, secondary scenery/vehicle/building clearly separated, food/objects/animals/small details neatly anchored in foreground or corner vignettes) with crisp negative space so every single element reads distinctly without looking cluttered.`
+            `Composition layout: fill the generous square frame edge-to-edge like an authentic artisan Japanese travel collage carving — weave all ${n} simplified motifs cleanly across balanced overlapping planes or corners inside the square (main landmark/architecture prominent, secondary scenery/vehicle/building clearly separated, food/objects/animals/small details neatly anchored in foreground or corner vignettes) with crisp negative space so every single element reads distinctly without looking cluttered.`
           ].join(' ')
-        : 'Look at this Japan travel photo (Photo 1), identify its single most iconic, charming highlight (landmark, food, animal, vehicle, or scene), and design ONE bold SQUARE Japanese vintage commemorative rubber stamp (goshuin / station eki-stamp style) showcasing that highlight filling the square frame.';
+        : 'Look at this Japan travel photo (Photo 1), identify its single most iconic, charming visual highlight (landmark, food, animal, vehicle, or scene), and design ONE bold SQUARE Japanese vintage commemorative rubber stamp (pure illustration style, no typography) showcasing that highlight filling the entire square frame.';
 
       const prompt = [
         motifInstruction,
         'Canvas fill & proportions: the slightly-rounded double SQUARE stamp border MUST fill approximately 92–96% of the 1:1 canvas edge-to-edge with only a very tight, even 2–4% transparent outer margin on each side. Do NOT shrink the stamp into a small center badge or leave excessive empty outer margin.',
-        'Ink color: freely choose the most fitting traditional Japanese commemorative stamp ink color based on the photos, subjects, season, and day mood (such as classic vermilion red, aizome indigo blue, Kyoto matcha green, deep plum burgundy, warm sepia brown, or slate charcoal — either one cohesive ink color or a tasteful subtle dual-tone ink pairing if it enhances legibility), with slightly distressed hand-pressed rubber stamp texture, unified carved linocut/woodblock line weight, and bold silhouette clarity.',
-        `Frame & crisp, accurately spelled legible text integrated inside the slightly-rounded double square border: top horizontal band "DAY ${dayObj.day} · ${dayObj.shortDate}", bottom horizontal band "${dayObj.city}".`,
-        `Day theme context: ${dayObj.title}.` + (diarySnippet ? ` Traveler note: ${diarySnippet.slice(0, 120)}.` : ''),
+        'Ink color: freely choose the most fitting traditional Japanese commemorative stamp ink color based on the photos and subjects (such as classic vermilion red, aizome indigo blue, Kyoto matcha green, deep plum burgundy, warm sepia brown, or slate charcoal — either one cohesive ink color or a tasteful subtle dual-tone ink pairing if it enhances legibility), with slightly distressed hand-pressed rubber stamp texture, unified carved linocut/woodblock line weight, and bold silhouette clarity.',
+        'STRICT NO-TEXT RULE: Pure pictorial artwork ONLY inside the clean slightly-rounded double square border. Absolutely NO text, NO letters, NO numbers, NO dates, NO Chinese/Japanese/English characters, NO city names, NO titles, NO labels, NO corner chops or tiny seal marks, NO text ribbons/banners, and NO watermarks anywhere inside or outside the stamp. Let the fused illustration fill the entire interior edge-to-edge.',
         'Keep the square stamp upright, centered, bold, balanced, and easily recognizable at both full screen and small thumbnail sizes, with crisp silhouette edges, zero white outline, zero outer glow, zero drop shadow, and no stray marks outside the square stamp border.'
       ].join(' ');
 
@@ -5307,13 +5416,12 @@
       }
 
       const dayObj = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
-      const diaryText = safeGetStr('jp27-diary-' + dayIdx, '').trim();
 
       if (btn) { btn.disabled = true; btn.textContent = '🎨 AI 正在雕刻今日專屬印章...'; }
-      showStampStudioMsg(`正在融合 ${Math.min(photos.length, 4)} 張照片的代表元素，自動配色並交給 ${getStampModel()} 刻製正方形橡皮章（約需 10–25 秒）…`);
+      showStampStudioMsg(`正在融合 ${Math.min(photos.length, 4)} 張照片的代表元素，自動配色並交給 ${getStampModel()} 刻製無文字正方形橡皮章（約需 10–25 秒）…`);
 
       try {
-        const blob = await callGeminiImageStampApi(photos, dayObj, diaryText);
+        const blob = await callGeminiImageStampApi(photos);
         saveCustomStampBlob(dayIdx, blob, 'ai', 'auto', (persisted, had, total) => {
           showStampStudioMsg(persisted
             ? `✨ Day ${dayObj.day} 專屬 AI 正方形橡皮章已完成並存於本機！`
@@ -5351,7 +5459,7 @@
       ctx.closePath();
     }
 
-    /* 離線保底：純前端 Canvas 將當日第一張照片轉成自動配色正方形做舊橡皮章 */
+    /* 離線保底：純前端 Canvas 將當日第一張照片轉成無文字、自動配色正方形做舊橡皮章 */
     async function generateOfflineRubberStamp() {
       hapticTap();
       const dayIdx = passportDayIdx;
@@ -5365,10 +5473,9 @@
         const c = document.createElement('canvas');
         c.width = size; c.height = size;
         const ctx = c.getContext('2d');
-        const cx = size / 2;
 
-        // 中央滿版圓角矩形裁切照片（等比例 cover 裁切，避免變形）
-        const pxX = 50, pxY = 96, pw = 412, ph = 320;
+        // 滿版無文字圓角正方形裁切照片（等比例 cover 裁切，避免變形）
+        const pxX = 42, pxY = 42, pw = size - 84, ph = size - 84;
         const tmp = document.createElement('canvas');
         tmp.width = pw; tmp.height = ph;
         const tctx = tmp.getContext('2d');
@@ -5400,38 +5507,22 @@
         tctx.putImageData(imData, 0, 0);
 
         ctx.save();
-        drawRoundedRectPath(ctx, pxX, pxY, pw, ph, 16);
+        drawRoundedRectPath(ctx, pxX, pxY, pw, ph, 18);
         ctx.clip();
         ctx.drawImage(tmp, pxX, pxY);
         ctx.restore();
 
-        // 緊貼邊緣的雙框圓角正方形紀念章邊框（低留白）
+        // 緊貼邊緣的雙框圓角正方形紀念章邊框（無文字、低留白）
         ctx.strokeStyle = hex;
         ctx.lineWidth = 14;
         drawRoundedRectPath(ctx, 12, 12, size - 24, size - 24, 34);
         ctx.stroke();
         ctx.lineWidth = 4;
-        drawRoundedRectPath(ctx, 30, 30, size - 60, size - 60, 22);
+        drawRoundedRectPath(ctx, 28, 28, size - 56, size - 56, 24);
         ctx.stroke();
         ctx.lineWidth = 5;
-        drawRoundedRectPath(ctx, pxX, pxY, pw, ph, 16);
+        drawRoundedRectPath(ctx, pxX, pxY, pw, ph, 18);
         ctx.stroke();
-
-        // 上下資訊文字（過長自動微縮字級避免壓框）
-        ctx.fillStyle = hex;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const drawFitText = (txt, yPos) => {
-          let fs = 30;
-          ctx.font = `900 ${fs}px sans-serif`;
-          while (fs > 20 && ctx.measureText(txt).width > 392) {
-            fs -= 2;
-            ctx.font = `900 ${fs}px sans-serif`;
-          }
-          ctx.fillText(txt, cx, yPos);
-        };
-        drawFitText(`DAY ${d.day} · ${d.shortDate}`, 65);
-        drawFitText(d.city, size - 65);
 
         // 輕微做舊白點（模擬手蓋漏墨）
         ctx.globalCompositeOperation = 'destination-out';
@@ -5446,14 +5537,25 @@
           if (!blob) return showToast('⚠️ 離線轉印失敗');
           saveCustomStampBlob(dayIdx, blob, 'offline', inkInfo.key, (persisted, had, total) => {
             showStampStudioMsg(persisted
-              ? `🎨 已離線刻出 Day ${d.day} 正方形${inkInfo.label}橡皮章並存於本機！`
-              : `🎨 已離線產生 Day ${d.day} 正方形橡皮章（暫存模式）。`);
+              ? `🎨 已離線刻出 Day ${d.day} 無文字正方形${inkInfo.label}橡皮章並存於本機！`
+              : `🎨 已離線產生 Day ${d.day} 無文字正方形橡皮章（暫存模式）。`);
             playStampAnimation(dayIdx, total, total === 13 && !had ? 'complete' : 'new');
           });
         }, 'image/png');
       };
       img.onerror = () => showToast('⚠️ 無法讀取照片');
       img.src = photos[0].dataUrl;
+    }
+
+    function onStampWallTileClick(dayIdx) {
+      hapticTap();
+      selectPassportDay(dayIdx);
+      const stamps = safeGetObj('jp27-stamps', {});
+      const unlocked = Boolean(stamps[dayIdx]) || Boolean(customStampUrls[dayIdx]);
+      if (unlocked) {
+        const total = Object.keys(stamps).filter((k) => stamps[k]).length;
+        playStampAnimation(dayIdx, total, 'preview');
+      }
     }
 
     function renderStampWall() {
@@ -5469,7 +5571,7 @@
               : `<span class="text-2xl leading-none">${d.stampEmoji}</span>`)
           : `<span class="text-2xl leading-none">🔒</span>`;
         return `
-          <button type="button" onclick="selectPassportDay(${i})" aria-label="Day ${d.day} ${unlocked ? '已蓋章' : '待解鎖'}" class="aspect-square rounded-2xl flex flex-col items-center justify-center transition-all border-2 ${hasCustom ? 'stamp-wall-tile-custom' : 'p-1.5 gap-0.5'} ${unlocked ? 'bg-coral/25 border-coral text-rose-900 dark:text-rose-100' : 'bg-white/45 dark:bg-slate-800/45 border-dashed border-slate-400/50 text-slate-500'} ${i === passportDayIdx ? 'ring-2 ring-sky-500 scale-105' : ''}">
+          <button type="button" onclick="onStampWallTileClick(${i})" aria-label="Day ${d.day} ${unlocked ? '已蓋章，點擊滿版預覽' : '待解鎖'}" class="aspect-square rounded-2xl flex flex-col items-center justify-center transition-all border-2 ${hasCustom ? 'stamp-wall-tile-custom' : 'p-1.5 gap-0.5'} ${unlocked ? 'bg-coral/25 border-coral text-rose-900 dark:text-rose-100' : 'bg-white/45 dark:bg-slate-800/45 border-dashed border-slate-400/50 text-slate-500'} ${i === passportDayIdx ? 'ring-2 ring-sky-500 scale-105' : ''}">
             <span class="text-[10px] font-black leading-none shrink-0">D${d.day}</span>
             ${centerHtml}
             ${hasCustom ? '' : `<span class="text-[10px] font-bold leading-none">${unlocked ? '已蓋章' : '待解鎖'}</span>`}
@@ -5558,11 +5660,45 @@
       loadPhotosForPassportDay(passportDayIdx);
     }
     let stampAnimTimer = null;
+    let activeStampPreviewIdx = 0;
+    let stampSwipeStartX = 0;
+    let stampSwipeStartY = 0;
+
+    function randomStampTiltDeg() {
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      return (sign * (1.2 + Math.random() * 3.0)).toFixed(1);
+    }
     function hideStampAnimation() {
       if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
       const ov = $id('stamp-anim-overlay');
-      if (ov) { ov.classList.remove('show', 'is-complete', 'has-custom-stamp'); }
+      if (ov) { ov.classList.remove('show', 'is-complete', 'has-custom-stamp', 'is-preview', 'is-locked'); }
       syncBodyScrollLock();
+    }
+    function stepStampPreview(delta) {
+      const nextIdx = activeStampPreviewIdx + delta;
+      if (nextIdx < 0 || nextIdx >= ITINERARY_DAYS.length) return;
+      hapticTap();
+      selectPassportDay(nextIdx);
+      const stamps = safeGetObj('jp27-stamps', {});
+      const total = Object.keys(stamps).filter((k) => stamps[k]).length;
+      playStampAnimation(nextIdx, total, 'preview');
+    }
+    function replayActiveStampSlam() {
+      const stamps = safeGetObj('jp27-stamps', {});
+      const isUnlocked = Boolean(stamps[activeStampPreviewIdx]) || Boolean(customStampUrls[activeStampPreviewIdx]);
+      if (!isUnlocked) return;
+      hapticTap();
+      const total = Object.keys(stamps).filter((k) => stamps[k]).length;
+      playStampAnimation(activeStampPreviewIdx, total, 'preview');
+    }
+    function jumpToLockedStampUpload() {
+      hapticTap();
+      const targetIdx = activeStampPreviewIdx;
+      hideStampAnimation();
+      selectPassportDay(targetIdx);
+      setTimeout(() => {
+        $id('pp-active-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
     }
     function playStampAnimation(dayIdx, total, status) {
       const ov = $id('stamp-anim-overlay');
@@ -5570,13 +5706,31 @@
       if (!ov) return;
       if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
 
+      activeStampPreviewIdx = dayIdx;
+      const stamps = safeGetObj('jp27-stamps', {});
       const customUrl = customStampUrls[dayIdx] || '';
+      const isUnlocked = Boolean(stamps[dayIdx]) || Boolean(customUrl);
+      const isLockedView = status === 'preview' && !isUnlocked;
+
       const customImg = $id('sa-custom-img');
-      if (customImg) customImg.src = customUrl;
+      if (customImg) customImg.src = isLockedView ? '' : customUrl;
       $id('sa-day').textContent = `DAY ${d.day}`;
-      $id('sa-emoji').textContent = d.stampEmoji || '🗾';
-      $id('sa-meta').textContent = `${d.shortDate}・${d.city}`;
+      $id('sa-emoji').textContent = isLockedView ? '🔒' : (d.stampEmoji || '🗾');
+      $id('sa-meta').textContent = isLockedView ? '尚未解鎖' : `${d.shortDate}・${d.city}`;
       $id('sa-chop').textContent = status === 'complete' ? '祝' : '済';
+
+      const pill = $id('sa-nav-pill');
+      if (pill) pill.textContent = `DAY ${d.day} · ${d.shortDate}`;
+      const prevBtn = $id('sa-prev-btn');
+      const nextBtn = $id('sa-next-btn');
+      if (prevBtn) prevBtn.disabled = dayIdx <= 0;
+      if (nextBtn) nextBtn.disabled = dayIdx >= ITINERARY_DAYS.length - 1;
+      const lockedCta = $id('sa-locked-cta');
+      if (lockedCta) {
+        lockedCta.classList.toggle('hidden', !isLockedView);
+        lockedCta.textContent = `📷 前往 Day ${d.day} 上傳照片`;
+      }
+
       if (status === 'complete') {
         $id('sa-title').textContent = '🎉 恭喜集滿 13 天護照印章！';
         $id('sa-sub').textContent = '13 / 13 章・滿載回憶圓滿達陣 ✨';
@@ -5588,22 +5742,47 @@
         $id('sa-sub').textContent = `已收集 ${total} / 13 章`;
       }
 
-      // 強制重播 CSS 動畫（即使連點也能每次重頭蓋下）
-      ov.classList.remove('show', 'is-complete', 'has-custom-stamp');
+      ov.style.setProperty('--stamp-tilt', isLockedView ? '0deg' : `${randomStampTiltDeg()}deg`);
+      // 強制重播 CSS 動畫（即使連點或切換前後天也能每次重頭蓋下）
+      ov.classList.remove('show', 'is-complete', 'has-custom-stamp', 'is-preview', 'is-locked');
       void ov.offsetWidth;
-      if (customUrl) ov.classList.add('has-custom-stamp');
-      if (status === 'complete') ov.classList.add('is-complete');
+      if (isLockedView) {
+        ov.classList.add('is-preview', 'is-locked');
+      } else {
+        if (customUrl) ov.classList.add('has-custom-stamp');
+        if (status === 'complete') ov.classList.add('is-complete');
+        if (status === 'preview') ov.classList.add('is-preview');
+      }
       ov.classList.add('show');
       document.body.classList.add('modal-open');
 
-      if (!isPowerSaveEnabled() && !prefersReducedMotion()) {
+      if (!isLockedView && status !== 'preview' && !isPowerSaveEnabled() && !prefersReducedMotion()) {
         const pieceCount = status === 'complete' ? 190 : (status === 'new' ? 95 : 40);
         setTimeout(() => launchConfetti(pieceCount), 290);
       }
 
-      const holdMs = status === 'complete' ? 3200 : 2300;
-      stampAnimTimer = setTimeout(hideStampAnimation, holdMs);
+      if (status !== 'preview') {
+        const holdMs = status === 'complete' ? 3800 : 2800;
+        stampAnimTimer = setTimeout(hideStampAnimation, holdMs);
+      }
     }
+    (() => {
+      const ov = $id('stamp-anim-overlay');
+      if (!ov) return;
+      ov.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        stampSwipeStartX = e.touches[0].clientX;
+        stampSwipeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      ov.addEventListener('touchend', (e) => {
+        if (!ov.classList.contains('show') || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - stampSwipeStartX;
+        const dy = e.changedTouches[0].clientY - stampSwipeStartY;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          stepStampPreview(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
 
     function unlockDayStamp() {
       hapticTap();
@@ -6862,11 +7041,15 @@
       }
     }
 
-    /* 按 Esc 關閉最上層彈窗 */
+    /* 按 Esc 關閉最上層彈窗；滿版預覽印章時支援左右方向鍵切換 */
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
       const stampOv = $id('stamp-anim-overlay');
-      if (stampOv && stampOv.classList.contains('show')) { hideStampAnimation(); return; }
+      if (stampOv && stampOv.classList.contains('show')) {
+        if (e.key === 'Escape') { hideStampAnimation(); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepStampPreview(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepStampPreview(1); return; }
+      }
+      if (e.key !== 'Escape') return;
       const open = Array.from(document.querySelectorAll('[id^="modal-"].flex'));
       if (open.length) closeModal(open[open.length - 1].id);
     });
