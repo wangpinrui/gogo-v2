@@ -1018,6 +1018,89 @@
     #stamp-anim-overlay.is-complete .stamp-chop {
       background: #D97706;
     }
+    /* === 專屬橡皮印章（AI / 離線轉印）顯示樣式 === */
+    #stamp-anim-overlay.has-custom-stamp .stamp-emblem {
+      width: 248px;
+      height: 248px;
+      padding: 10px;
+      border: none;
+      background: radial-gradient(circle, rgba(255, 253, 245, 0.96) 0%, rgba(255, 247, 237, 0.94) 68%, rgba(255, 247, 237, 0.0) 100%);
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.42);
+    }
+    #stamp-anim-overlay.has-custom-stamp .stamp-emblem-top,
+    #stamp-anim-overlay.has-custom-stamp .stamp-emblem-day,
+    #stamp-anim-overlay.has-custom-stamp .stamp-emblem-emoji,
+    #stamp-anim-overlay.has-custom-stamp .stamp-emblem-meta,
+    #stamp-anim-overlay.has-custom-stamp .stamp-chop {
+      display: none !important;
+    }
+    #stamp-anim-overlay .sa-custom-img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
+    }
+    #stamp-anim-overlay.has-custom-stamp .sa-custom-img {
+      display: block;
+    }
+    #stamp-anim-overlay.has-custom-stamp .stamp-stage {
+      width: 264px;
+      height: 264px;
+    }
+    .custom-stamp-wall-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      transform: rotate(-4deg);
+      mix-blend-mode: multiply;
+    }
+    html.dark .custom-stamp-wall-img {
+      mix-blend-mode: normal;
+      background: rgba(255, 253, 245, 0.9);
+      border-radius: 9999px;
+      padding: 2px;
+    }
+    .custom-stamp-preview-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFFDF5 0%, #FFF5EC 100%);
+      border: 2px dashed rgba(217, 56, 41, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .custom-stamp-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .ink-pill {
+      padding: 6px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      background: rgba(255, 255, 255, 0.72);
+      color: #334155;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    html.dark .ink-pill {
+      background: rgba(30, 41, 59, 0.72);
+      color: #E2E8F0;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .ink-pill.active {
+      border-color: #D93829;
+      box-shadow: 0 0 0 2px rgba(217, 56, 41, 0.25);
+      transform: scale(1.03);
+    }
     .stamp-caption {
       text-align: center;
       color: #FFFFFF;
@@ -1893,7 +1976,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">🛂 13 天旅遊日記集章冊</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">每天上傳滿 3 張照片即可解鎖專屬印章，集滿 13 個章觸發物理紙吹雪彩蛋！</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">上傳照片後可讓 AI 自動抓重點刻出專屬橡皮章（或滿 3 張解鎖預設印章），集滿 13 章放紙吹雪！</p>
           </div>
           <span id="passport-progress" class="px-3.5 py-2 rounded-2xl bg-coral/20 text-rose-800 dark:text-rose-200 font-black text-sm">0 / 13 章</span>
         </div>
@@ -1901,7 +1984,7 @@
         <div id="db-warning-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-900 dark:text-amber-200 text-xs font-bold leading-relaxed"></div>
 
         <div id="passport-complete-banner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-coral/30 via-amber-300/30 to-skyglass/30 border border-coral/40 text-center space-y-2">
-          <div class="text-xl font-black">🎉 全勤達成！13 天日本護照全部蓋滿！🎉</div>
+          <div class="text-xl font-black">🎉 全勤達成！13 天旅遊集章冊全部蓋滿！🎉</div>
           <button type="button" onclick="launchConfetti()" class="px-4 py-1.5 rounded-full bg-coral text-white text-xs font-bold shadow">🎊 再放一次紙吹雪</button>
         </div>
 
@@ -1932,15 +2015,75 @@
 
         <div id="pp-photo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 min-h-[110px] p-3 rounded-2xl bg-slate-900/5 dark:bg-white/5"></div>
 
-        <div class="space-y-2.5 pt-2 border-t border-white/40 dark:border-white/10">
-          <div class="flex items-center justify-between gap-2">
-            <label for="pp-diary-input" class="font-bold text-base">📝 今日小日記</label>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btn-voice-diary" onclick="startVoiceDiary()" class="px-3.5 py-2 rounded-xl bg-coral text-white text-xs font-bold shadow active:scale-95 transition">
-                🎙️ 語音輸入
+        <!-- AI 專屬橡皮印章工作室（Nano Banana 3 自動抓重點 + 離線轉印保底） -->
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-rose-300/25 to-amber-300/20 border border-coral/30 space-y-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="cs-preview-btn" onclick="previewActiveCustomStamp()" title="點擊看全螢幕蓋章動畫" class="custom-stamp-preview-box active:scale-95 transition">
+              <span id="cs-preview-emoji" class="text-3xl leading-none">🗾</span>
+              <img id="cs-preview-img" src="" alt="今日專屬印章" class="hidden" />
+            </button>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-black text-sm">🪄 今日專屬橡皮印章</span>
+                <span id="cs-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/75 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300">尚未生成</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                AI 會自動讀這一天上傳的照片（最多取前 4 張）＋城市與日記重點，刻出一枚獨一無二的日式紀念章。
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="印泥顏色">
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mr-0.5">印泥：</span>
+            <button type="button" data-ink="red" onclick="setStampInkColor('red')" class="ink-pill active">🔴 朱紅</button>
+            <button type="button" data-ink="indigo" onclick="setStampInkColor('indigo')" class="ink-pill">🔵 靛藍</button>
+            <button type="button" data-ink="green" onclick="setStampInkColor('green')" class="ink-pill">🟢 抹茶</button>
+            <button type="button" data-ink="auto" onclick="setStampInkColor('auto')" class="ink-pill">🎲 驚喜</button>
+          </div>
+
+          <button type="button" id="btn-ai-stamp" onclick="generateAiCustomStamp()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-coral to-persimmon text-white font-black text-sm shadow-md active:scale-95 transition">
+            ✨ AI 生成今日專屬橡皮章
+          </button>
+
+          <div id="cs-msg" class="hidden text-[11px] font-bold leading-relaxed p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/75 border border-white/60 dark:border-white/10"></div>
+
+          <details class="rounded-xl bg-white/50 dark:bg-slate-800/50 border border-white/60 dark:border-white/10 overflow-hidden">
+            <summary class="px-3 py-2 text-[11px] font-black text-slate-600 dark:text-slate-300 flex items-center justify-between cursor-pointer select-none">
+              <span>⚙️ 進階：模型選擇・離線轉印・還原預設</span>
+              <span class="summary-chevron text-[10px] transition-transform duration-300">▼</span>
+            </summary>
+            <div class="px-3 pb-3 pt-2 border-t border-white/40 dark:border-white/10 space-y-2 text-[11px]">
+              <div class="space-y-1">
+                <label for="cs-model-select" class="block font-bold text-slate-500">生圖模型（共用「AI 拍菜單」的 API Key）</label>
+                <select id="cs-model-select" onchange="saveStampModel()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/90 dark:bg-slate-900/80 border border-slate-300/60 dark:border-white/15 focus:outline-none">
+                  <option value="gemini-nano-banana-3">gemini-nano-banana-3（最新・原生去背透明 PNG）</option>
+                  <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1（高效率前代）</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="generateOfflineRubberStamp()" class="py-2 px-2.5 rounded-xl bg-sky-500/15 text-sky-900 dark:text-sky-200 font-black active:scale-95 transition">
+                  🎨 離線照片轉印
+                </button>
+                <button type="button" onclick="removeCustomStampForActiveDay()" class="py-2 px-2.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 font-black active:scale-95 transition">
+                  🔄 還原預設章
+                </button>
+              </div>
+              <button type="button" onclick="openGeminiKeySettings()" class="w-full py-2 px-2.5 rounded-xl liquid-glass font-bold text-slate-700 dark:text-slate-200 active:scale-95 transition">
+                🔑 前往設定 / 測試 Gemini API Key
               </button>
-              <button type="button" onclick="saveCurrentDiary()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold shadow active:scale-95 transition">
-                💾 儲存日記
+            </div>
+          </details>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-white/40 dark:border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="pp-diary-input" class="font-bold text-base whitespace-nowrap">📝 今日小日記</label>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btn-voice-diary" onclick="startVoiceDiary()" class="whitespace-nowrap px-3 py-2 rounded-xl bg-coral text-white text-xs font-bold shadow active:scale-95 transition">
+                🎙️ 語音
+              </button>
+              <button type="button" onclick="saveCurrentDiary()" class="whitespace-nowrap px-3 py-2 rounded-xl bg-sky-500 text-white text-xs font-bold shadow active:scale-95 transition">
+                💾 儲存
               </button>
             </div>
           </div>
@@ -2500,7 +2643,7 @@
         <h3 class="text-xl font-black">💾 備份與還原</h3>
         <button type="button" onclick="closeModal('modal-backup')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
       </div>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">備份包含行程、設定、清單、票券編號與文字紀錄；高畫質票券 QR 圖片與護照照片改存於本機 IndexedDB（避免撐爆容量），不包含在文字備份內。</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">備份包含行程、設定、清單、票券編號與文字紀錄；高畫質票券 QR 圖片、護照照片與專屬橡皮印章改存於本機 IndexedDB（避免撐爆容量），不包含在文字備份內。</p>
       <textarea id="backup-json-area" rows="6" placeholder="點擊下方「產生並複製」或貼上先前的備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm">📋 產生並複製</button>
@@ -2518,6 +2661,7 @@
         <div class="stamp-emblem-top">2027 日本 13 日</div>
         <div id="sa-day" class="stamp-emblem-day">DAY 1</div>
         <div id="sa-emoji" class="stamp-emblem-emoji">🗾</div>
+        <img id="sa-custom-img" class="sa-custom-img" src="" alt="專屬橡皮印章" />
         <div id="sa-meta" class="stamp-emblem-meta">1/13・名古屋</div>
         <div id="sa-chop" class="stamp-chop">済</div>
       </div>
@@ -2975,6 +3119,11 @@
     let photoDB = null;
     let dbFallbackMode = false;
     let memoryPhotoStore = [];
+    let customStampDB = null;
+    let customStampFallback = false;
+    const customStampUrls = {};
+    const customStampMeta = {};
+    const DEFAULT_STAMP_MODEL = 'gemini-nano-banana-3';
     let revealObserver = null;
     let compactBarVisible = false;
     let scrollTicking = false;
@@ -3037,6 +3186,7 @@
       window.addEventListener('resize', onWindowResize, { passive: true });
       initPhotoDB();
       initTicketQrDB();
+      initCustomStampDB();
     }
 
     function isPowerSaveEnabled() {
@@ -4832,16 +4982,456 @@
       loadPhotosForPassportDay(passportDayIdx);
     }
     function openDayInPassport(dayIdx) { passportDayIdx = dayIdx; navigateTab('passport'); }
+    /* === 專屬橡皮印章 IndexedDB（jp27stamps_v1）+ AI / 離線雙模式 === */
+    const STAMP_INK_PRESETS = {
+      red: { label: '朱紅', hex: '#C83226', prompt: 'classic vermilion red ink (#C83226)' },
+      indigo: { label: '靛藍', hex: '#1D4E89', prompt: 'traditional Japanese aizome indigo blue ink (#1D4E89)' },
+      green: { label: '抹茶', hex: '#2F6F4E', prompt: 'deep Kyoto matcha forest green ink (#2F6F4E)' },
+      auto: { label: '驚喜', hex: '#C83226', prompt: 'a single traditional Japanese eki-stamp ink color that best fits the photo mood (vermilion red, aizome indigo, matcha green, or warm plum purple)' }
+    };
+
+    function getStampInk() {
+      const k = safeGetStr('jp27-stamp-ink', 'red');
+      return STAMP_INK_PRESETS[k] ? k : 'red';
+    }
+    function getStampModel() {
+      return safeGetStr('jp27-stamp-model', DEFAULT_STAMP_MODEL) || DEFAULT_STAMP_MODEL;
+    }
+    function saveStampModel() {
+      const val = $id('cs-model-select')?.value || DEFAULT_STAMP_MODEL;
+      safeSetStr('jp27-stamp-model', val);
+      showToast(`🤖 印章模型已切換：${val}`, 1600);
+    }
+    function setStampInkColor(key) {
+      if (!STAMP_INK_PRESETS[key]) return;
+      hapticTap();
+      safeSetStr('jp27-stamp-ink', key);
+      syncStampStudioUI();
+    }
+    function showStampStudioMsg(text, isError = false) {
+      const el = $id('cs-msg');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden', 'text-rose-700', 'dark:text-rose-300', 'text-emerald-800', 'dark:text-emerald-200');
+      el.classList.add(isError ? 'text-rose-700' : 'text-emerald-800', isError ? 'dark:text-rose-300' : 'dark:text-emerald-200');
+    }
+    function openGeminiKeySettings() {
+      hapticTap();
+      navigateTab('menu');
+      setTimeout(() => {
+        const inp = $id('ai-api-key-input');
+        const det = inp?.closest('details');
+        if (det) det.open = true;
+        inp?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp?.focus();
+      }, 280);
+    }
+    function setCachedCustomStampUrl(dayIdx, blob, meta) {
+      if (customStampUrls[dayIdx]) {
+        try { URL.revokeObjectURL(customStampUrls[dayIdx]); } catch {}
+      }
+      customStampUrls[dayIdx] = URL.createObjectURL(blob);
+      customStampMeta[dayIdx] = meta || { source: 'ai' };
+      return customStampUrls[dayIdx];
+    }
+    function initCustomStampDB() {
+      if (!window.indexedDB) { customStampFallback = true; return; }
+      let settled = false;
+      const tid = setTimeout(() => { if (!settled) { settled = true; customStampFallback = true; } }, 4000);
+      try {
+        const req = indexedDB.open('jp27stamps_v1', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('stamps')) db.createObjectStore('stamps', { keyPath: 'day' });
+        };
+        req.onsuccess = (e) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(tid);
+          customStampDB = e.target.result;
+          loadAllCustomStampsFromDB();
+        };
+        req.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(tid);
+          customStampFallback = true;
+        };
+      } catch {
+        settled = true;
+        clearTimeout(tid);
+        customStampFallback = true;
+      }
+    }
+    function loadAllCustomStampsFromDB() {
+      if (!customStampDB) return;
+      try {
+        const req = customStampDB.transaction('stamps', 'readonly').objectStore('stamps').getAll();
+        req.onsuccess = () => {
+          const rows = Array.isArray(req.result) ? req.result : [];
+          rows.forEach((row) => {
+            if (row && typeof row.day === 'number' && row.blob instanceof Blob) {
+              setCachedCustomStampUrl(row.day, row.blob, { source: row.source || 'ai', ink: row.ink || 'red' });
+            }
+          });
+          renderStampWall();
+          syncStampStudioUI();
+        };
+      } catch {}
+    }
+    function saveCustomStampBlob(dayIdx, blob, source, ink, onDone) {
+      setCachedCustomStampUrl(dayIdx, blob, { source, ink });
+      const stamps = safeGetObj('jp27-stamps', {});
+      const had = Boolean(stamps[dayIdx]);
+      stamps[dayIdx] = true;
+      safeSetObj('jp27-stamps', stamps);
+      const total = Object.keys(stamps).filter((k) => stamps[k]).length;
+
+      const finish = (persisted) => {
+        renderStampWall();
+        syncStampStudioUI();
+        if (onDone) onDone(persisted, had, total);
+      };
+      if (customStampDB && !customStampFallback) {
+        try {
+          const tx = customStampDB.transaction('stamps', 'readwrite');
+          tx.objectStore('stamps').put({ day: dayIdx, blob, source, ink, updatedAt: Date.now() });
+          tx.oncomplete = () => finish(true);
+          tx.onerror = () => finish(false);
+          return;
+        } catch {}
+      }
+      finish(false);
+    }
+    function removeCustomStampForActiveDay() {
+      hapticTap();
+      const dayIdx = passportDayIdx;
+      if (!customStampUrls[dayIdx]) return showToast('這一天目前就是預設 Emoji 印章喔', 1800);
+      try { URL.revokeObjectURL(customStampUrls[dayIdx]); } catch {}
+      delete customStampUrls[dayIdx];
+      delete customStampMeta[dayIdx];
+      const refresh = () => {
+        renderStampWall();
+        syncStampStudioUI();
+        showToast('🔄 已還原預設 Emoji 印章', 1800);
+      };
+      if (customStampDB && !customStampFallback) {
+        try {
+          const tx = customStampDB.transaction('stamps', 'readwrite');
+          tx.objectStore('stamps').delete(dayIdx);
+          tx.oncomplete = refresh;
+          tx.onerror = refresh;
+          return;
+        } catch {}
+      }
+      refresh();
+    }
+    function syncStampStudioUI() {
+      const ink = getStampInk();
+      document.querySelectorAll('.ink-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.ink === ink);
+      });
+      const sel = $id('cs-model-select');
+      if (sel) sel.value = getStampModel();
+
+      const d = ITINERARY_DAYS[passportDayIdx] || ITINERARY_DAYS[0];
+      const customUrl = customStampUrls[passportDayIdx];
+      const imgEl = $id('cs-preview-img');
+      const emoEl = $id('cs-preview-emoji');
+      const badge = $id('cs-status-badge');
+      if (imgEl && emoEl) {
+        if (customUrl) {
+          imgEl.src = customUrl;
+          imgEl.classList.remove('hidden');
+          emoEl.classList.add('hidden');
+        } else {
+          imgEl.src = '';
+          imgEl.classList.add('hidden');
+          emoEl.textContent = d.stampEmoji || '🗾';
+          emoEl.classList.remove('hidden');
+        }
+      }
+      if (badge) {
+        if (customUrl) {
+          const srcLabel = customStampMeta[passportDayIdx]?.source === 'offline' ? '離線轉印' : 'AI 專屬章';
+          badge.textContent = `✅ ${srcLabel}`;
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-800 dark:text-emerald-200';
+        } else {
+          badge.textContent = '預設 Emoji';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-black bg-white/75 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300';
+        }
+      }
+    }
+    function previewActiveCustomStamp() {
+      hapticTap();
+      const stamps = safeGetObj('jp27-stamps', {});
+      const total = Object.keys(stamps).filter((k) => stamps[k]).length;
+      if (!customStampUrls[passportDayIdx] && !stamps[passportDayIdx]) {
+        return showToast('先上傳照片生成專屬印章，或滿 3 張按「蓋上今日印章」喔！', 2400);
+      }
+      playStampAnimation(passportDayIdx, total, 'replay');
+    }
+    function getPassportDayPhotos(dayIdx) {
+      return new Promise((resolve) => {
+        if (photoDB && !dbFallbackMode) {
+          try {
+            const req = photoDB.transaction('photos', 'readonly').objectStore('photos').getAll();
+            req.onsuccess = (e) => resolve((e.target.result || []).filter((p) => p.day === dayIdx && safeImgSrc(p.dataUrl)));
+            req.onerror = () => resolve(memoryPhotoStore.filter((p) => p.day === dayIdx && safeImgSrc(p.dataUrl)));
+            return;
+          } catch {}
+        }
+        resolve(memoryPhotoStore.filter((p) => p.day === dayIdx && safeImgSrc(p.dataUrl)));
+      });
+    }
+
+    async function callGeminiImageStampApi(photos, dayObj, diarySnippet, inkKey) {
+      const key = getGeminiKey();
+      if (!key) throw new Error('NO_KEY');
+      const model = getStampModel();
+      const inkInfo = STAMP_INK_PRESETS[inkKey] || STAMP_INK_PRESETS.red;
+
+      const imageParts = photos.slice(0, 4).map((p) => {
+        const parts = String(p.dataUrl).split(',');
+        const mimeMatch = /^data:(image\/[a-zA-Z0-9.+-]+);base64$/.exec(parts[0] || '');
+        if (!mimeMatch || !parts[1]) return null;
+        return { inlineData: { mimeType: mimeMatch[1], data: parts[1] } };
+      }).filter(Boolean);
+      if (!imageParts.length) throw new Error('沒有可用的照片資料');
+
+      const prompt = [
+        'Look at these travel photos from Japan and identify the single most iconic, memorable, charming highlight (landmark, food, animal, vehicle, or scene).',
+        'Design ONE circular Japanese vintage eki-stamp (rubber souvenir travel stamp) inspired by that highlight.',
+        `Ink color: ONLY ${inkInfo.prompt}, distressed slightly like hand-pressed rubber stamp ink with crisp carved linocut/woodblock lines and bold silhouette clarity.`,
+        `Frame & minimal legible text inside the double circular stamp border: top arc "DAY ${dayObj.day} · ${dayObj.shortDate}", bottom arc "${dayObj.city}".`,
+        `Day theme context: ${dayObj.title}.` + (diarySnippet ? ` Traveler note: ${diarySnippet.slice(0, 120)}.` : ''),
+        'Keep the composition centered, clean, balanced, recognizable even as a small 44px icon, with crisp silhouette edges, zero white outline, zero outer glow, zero drop shadow, and no extra clutter outside the round stamp ring.'
+      ].join(' ');
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const makeBody = (useTransparent) => {
+        const imageConfig = { aspectRatio: '1:1', imageSize: '1K' };
+        if (useTransparent) imageConfig.background = 'TRANSPARENT';
+        return {
+          contents: [{ role: 'user', parts: [...imageParts, { text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['IMAGE'],
+            imageConfig
+          }
+        };
+      };
+
+      const sendOnce = async (useTransparent) => {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 60000);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(makeBody(useTransparent)),
+            signal: ctrl.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          return { res, data };
+        } finally {
+          clearTimeout(tid);
+        }
+      };
+
+      const preferTransparent = model === 'gemini-nano-banana-3';
+      let result;
+      try {
+        result = await sendOnce(preferTransparent);
+        if (!result.res.ok && result.res.status === 400 && preferTransparent) {
+          const emsg = String(result.data?.error?.message || '');
+          if (/background|imageConfig|TRANSPARENT/i.test(emsg)) {
+            result = await sendOnce(false);
+          }
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error('生圖逾時（超過 60 秒），請確認網路訊號或改用「離線照片轉印」');
+        throw err;
+      }
+
+      if (!result.res.ok) {
+        const status = result.res.status;
+        const msg = result.data?.error?.message || `HTTP ${status}`;
+        if (status === 402 || /billing|prepay|credit|quota/i.test(msg)) {
+          throw new Error(`API 額度／預付帳單尚未啟用（${msg}）。可先到 AI Studio 完成儲值，或展開進階改用免費的「🎨 離線照片轉印」！`);
+        }
+        throw new Error(msg);
+      }
+
+      const parts = result.data?.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        const idata = part.inlineData || part.inline_data;
+        const mime = idata?.mimeType || idata?.mime_type || 'image/png';
+        if (idata?.data && /^image\//i.test(mime)) {
+          const blob = dataUrlToBlob(`data:${mime};base64,${idata.data}`);
+          if (blob) return blob;
+        }
+      }
+      throw new Error('模型未回傳印章圖片，請換張清晰照片重試或使用「離線照片轉印」');
+    }
+
+    async function generateAiCustomStamp() {
+      hapticTap();
+      const dayIdx = passportDayIdx;
+      const btn = $id('btn-ai-stamp');
+      if (btn?.disabled) return;
+
+      const photos = await getPassportDayPhotos(dayIdx);
+      if (!photos.length) {
+        showStampStudioMsg('📷 請先為這一天上傳至少 1 張照片，AI 才能抓出重點刻出印章喔！', true);
+        return showToast('📷 請先上傳至少 1 張今日照片');
+      }
+      if (!getGeminiKey()) {
+        showStampStudioMsg('🔑 尚未設定 Gemini API Key。請展開上方「進階」點「前往設定 API Key」，或改用免費的「🎨 離線照片轉印」。', true);
+        return showToast('🔑 請先設定 Gemini API Key', 2600);
+      }
+
+      const inkKey = getStampInk();
+      const dayObj = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
+      const diaryText = safeGetStr('jp27-diary-' + dayIdx, '').trim();
+
+      if (btn) { btn.disabled = true; btn.textContent = '🎨 AI 正在雕刻今日專屬印章...'; }
+      showStampStudioMsg(`正在分析 ${Math.min(photos.length, 4)} 張照片並交給 ${getStampModel()} 刻製專屬橡皮章（約需 8–20 秒）…`);
+
+      try {
+        const blob = await callGeminiImageStampApi(photos, dayObj, diaryText, inkKey);
+        saveCustomStampBlob(dayIdx, blob, 'ai', inkKey, (persisted, had, total) => {
+          showStampStudioMsg(persisted
+            ? `✨ Day ${dayObj.day} 專屬 AI 橡皮章已完成並存於本機！`
+            : `✨ Day ${dayObj.day} 專屬 AI 橡皮章已完成（目前為暫存模式）。`);
+          if (passportDayIdx === dayIdx) {
+            playStampAnimation(dayIdx, total, total === 13 && !had ? 'complete' : 'new');
+          } else {
+            showToast(`✨ Day ${dayObj.day} 專屬印章已完成！`);
+          }
+        });
+      } catch (err) {
+        if (err.message === 'NO_KEY') {
+          showStampStudioMsg('🔑 請先到「AI 拍菜單」設定 Gemini API Key，或使用下方「離線照片轉印」。', true);
+        } else {
+          showStampStudioMsg(`❌ ${err.message}`, true);
+          showToast('⚠️ 印章生成失敗，詳情見下方提示', 2800);
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 生成今日專屬橡皮章'; }
+      }
+    }
+
+    /* 離線保底：純前端 Canvas 將當日第一張照片轉成朱紅／靛藍／抹茶做舊橡皮章 */
+    async function generateOfflineRubberStamp() {
+      hapticTap();
+      const dayIdx = passportDayIdx;
+      const photos = await getPassportDayPhotos(dayIdx);
+      if (!photos.length) return showToast('📷 請先上傳至少 1 張照片才能轉印橡皮章');
+
+      const inkKey = getStampInk();
+      const resolvedKey = inkKey === 'auto' ? 'red' : inkKey;
+      const hex = STAMP_INK_PRESETS[resolvedKey].hex;
+      const rInk = parseInt(hex.slice(1, 3), 16);
+      const gInk = parseInt(hex.slice(3, 5), 16);
+      const bInk = parseInt(hex.slice(5, 7), 16);
+      const d = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
+
+      const img = new Image();
+      img.onload = () => {
+        const size = 512;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        const cx = size / 2, cy = size / 2;
+
+        // 繪製中央圓形裁切照片並轉高對比單色印泥質感
+        const pSize = 330;
+        const tmp = document.createElement('canvas');
+        tmp.width = pSize; tmp.height = pSize;
+        const tctx = tmp.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        tctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, pSize, pSize);
+        const imData = tctx.getImageData(0, 0, pSize, pSize);
+        const px = imData.data;
+        for (let i = 0; i < px.length; i += 4) {
+          const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          // S 曲線高對比 + 模擬橡皮章細微印泥斑駁
+          const speckle = (Math.random() - 0.5) * 28;
+          const v = lum + speckle;
+          if (v > 168) {
+            px[i + 3] = 0;
+          } else {
+            const strength = Math.max(0.28, Math.min(1, (175 - v) / 115));
+            px[i] = rInk; px[i + 1] = gInk; px[i + 2] = bInk;
+            px[i + 3] = Math.round(strength * 238);
+          }
+        }
+        tctx.putImageData(imData, 0, 0);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 165, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(tmp, cx - pSize / 2, cy - pSize / 2);
+        ctx.restore();
+
+        // 雙圈日式車站紀念章邊框
+        ctx.strokeStyle = hex;
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(cx, cy, 232, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy, 212, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(cx, cy, 168, 0, Math.PI * 2); ctx.stroke();
+
+        // 上下資訊文字
+        ctx.fillStyle = hex;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 28px sans-serif';
+        ctx.fillText(`DAY ${d.day} · ${d.shortDate}`, cx, 62);
+        ctx.font = '900 28px sans-serif';
+        ctx.fillText(d.city, cx, size - 62);
+
+        // 輕微做舊白點（模擬手蓋漏墨）
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 420; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.random() * size, Math.random() * size, Math.random() * 1.9 + 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
+
+        c.toBlob((blob) => {
+          if (!blob) return showToast('⚠️ 離線轉印失敗');
+          saveCustomStampBlob(dayIdx, blob, 'offline', resolvedKey, (persisted, had, total) => {
+            showStampStudioMsg(persisted
+              ? `🎨 已離線刻出 Day ${d.day} ${STAMP_INK_PRESETS[resolvedKey].label}橡皮章並存於本機！`
+              : `🎨 已離線產生 Day ${d.day} 橡皮章（暫存模式）。`);
+            playStampAnimation(dayIdx, total, total === 13 && !had ? 'complete' : 'new');
+          });
+        }, 'image/png');
+      };
+      img.onerror = () => showToast('⚠️ 無法讀取照片');
+      img.src = photos[0].dataUrl;
+    }
+
     function renderStampWall() {
       const stamps = safeGetObj('jp27-stamps', {});
       let count = 0;
       $id('stamp-wall').innerHTML = ITINERARY_DAYS.map((d, i) => {
         const unlocked = Boolean(stamps[i]); if (unlocked) count++;
+        const customUrl = customStampUrls[i];
+        const centerHtml = unlocked
+          ? (customUrl
+              ? `<img src="${escapeHtml(customUrl)}" alt="D${d.day} 專屬印章" class="custom-stamp-wall-img" />`
+              : `<span class="text-2xl leading-none">${d.stampEmoji}</span>`)
+          : `<span class="text-2xl leading-none">🔒</span>`;
         return `
-          <button type="button" onclick="selectPassportDay(${i})" class="aspect-square rounded-2xl p-2 flex flex-col items-center justify-center gap-0.5 transition-all border-2 ${unlocked ? 'bg-coral/25 border-coral text-rose-900 dark:text-rose-100' : 'bg-white/45 dark:bg-slate-800/45 border-dashed border-slate-400/50 text-slate-500'} ${i === passportDayIdx ? 'ring-2 ring-sky-500 scale-105' : ''}">
-            <span class="text-[10px] font-black">D${d.day}</span>
-            <span class="text-2xl leading-none">${unlocked ? d.stampEmoji : '🔒'}</span>
-            <span class="text-[10px] font-bold">${unlocked ? '已蓋章' : '待解鎖'}</span>
+          <button type="button" onclick="selectPassportDay(${i})" class="aspect-square rounded-2xl p-1.5 flex flex-col items-center justify-center gap-0.5 transition-all border-2 ${unlocked ? 'bg-coral/25 border-coral text-rose-900 dark:text-rose-100' : 'bg-white/45 dark:bg-slate-800/45 border-dashed border-slate-400/50 text-slate-500'} ${i === passportDayIdx ? 'ring-2 ring-sky-500 scale-105' : ''}">
+            <span class="text-[10px] font-black leading-none">D${d.day}</span>
+            ${centerHtml}
+            <span class="text-[10px] font-bold leading-none">${unlocked ? '已蓋章' : '待解鎖'}</span>
           </button>
         `;
       }).join('');
@@ -4853,7 +5443,10 @@
       const d = ITINERARY_DAYS[dayIdx];
       $id('pp-active-title').textContent = `Day ${d.day}｜${d.date} ${d.title}`;
       $id('pp-diary-input').value = safeGetStr('jp27-diary-' + dayIdx, '');
+      const msgEl = $id('cs-msg');
+      if (msgEl) msgEl.classList.add('hidden');
       renderStampWall();
+      syncStampStudioUI();
       loadPhotosForPassportDay(dayIdx);
     }
     function handlePhotoUpload(inputEl) {
@@ -4927,7 +5520,7 @@
     function hideStampAnimation() {
       if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
       const ov = $id('stamp-anim-overlay');
-      if (ov) { ov.classList.remove('show', 'is-complete'); }
+      if (ov) { ov.classList.remove('show', 'is-complete', 'has-custom-stamp'); }
       syncBodyScrollLock();
     }
     function playStampAnimation(dayIdx, total, status) {
@@ -4936,6 +5529,9 @@
       if (!ov) return;
       if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
 
+      const customUrl = customStampUrls[dayIdx] || '';
+      const customImg = $id('sa-custom-img');
+      if (customImg) customImg.src = customUrl;
       $id('sa-day').textContent = `DAY ${d.day}`;
       $id('sa-emoji').textContent = d.stampEmoji || '🗾';
       $id('sa-meta').textContent = `${d.shortDate}・${d.city}`;
@@ -4952,8 +5548,9 @@
       }
 
       // 強制重播 CSS 動畫（即使連點也能每次重頭蓋下）
-      ov.classList.remove('show', 'is-complete');
+      ov.classList.remove('show', 'is-complete', 'has-custom-stamp');
       void ov.offsetWidth;
+      if (customUrl) ov.classList.add('has-custom-stamp');
       if (status === 'complete') ov.classList.add('is-complete');
       ov.classList.add('show');
       document.body.classList.add('modal-open');
