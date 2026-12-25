@@ -1,0 +1,26 @@
+{
+  "name": "2027 日本 13 日勇闖冒險",
+  "short_name": "2027日本13日",
+  "description": "2027 日本 13 日行程、AI 拍菜單、票券 QR 碼、保險理賠與旅遊護照離線小幫手",
+  "lang": "zh-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F29487",
+  "background_color": "#FFFDF8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

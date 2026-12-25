@@ -1,12 +1,15 @@
-const CACHE_NAME = 'jp27-adventure-v16';
+const CACHE_NAME = 'jp27-adventure-v17';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
   './index.html'
 ];
-// 次要資源：快取失敗也不影響 Service Worker 安裝
+// 次要資源：快取失敗也不影響 Service Worker 安裝（改用輕量圖示，省下約 830 KB）
 const OPTIONAL_SHELL = [
-  './icon.JPEG'
+  './manifest.webmanifest',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.webp'
 ];
 
 // HTML 優先抓網路，超過此時間（毫秒）就先用快取，避免弱網假連線卡住

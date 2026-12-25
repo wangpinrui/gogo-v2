@@ -10,16 +10,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="2027日本13日" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#F29487" />
+  <meta name="theme-color" id="meta-theme-color" content="#F29487" />
+  <link rel="manifest" href="./manifest.webmanifest" />
 
   <!-- 內嵌 SVG Data URI 圖示 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F29487'/%3E%3Cstop offset='100%25' stop-color='%237CC4E8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='30' fill='url(%23g)'/%3E%3Ccircle cx='92' cy='36' r='16' fill='%23F6C85F'/%3E%3Cpath d='M16 104 L64 38 L112 104 Z' fill='%231E293B' opacity='0.88'/%3E%3Cpath d='M48 60 L64 38 L80 60 L71 56 L64 63 L57 56 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.JPEG" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
 
   <!-- Google Fonts：Huninn 粉圓體 & Zen Maru Gothic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
 
   <style>
     /* =========================================================
@@ -65,10 +67,19 @@
     }
 
     body {
-      background: linear-gradient(145deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 52%, var(--bg-grad-3) 100%);
-      background-attachment: fixed;
+      background: var(--bg-grad-1);
       min-height: 100vh;
+      min-height: 100dvh;
       padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+    /* 以固定偽元素繪製漸層背景，避免 iOS Safari background-attachment: fixed 滑動抖動 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background: linear-gradient(145deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 52%, var(--bg-grad-3) 100%);
     }
 
     /* 2 個靜態柔和環境光球 (以放射漸層取代高耗電 blur 動畫) */
@@ -810,6 +821,72 @@
     /* 三色漸層：from → via → to（護照集滿橫幅） */
     .bg-gradient-to-r.via-amber-300\/30 {
       background-image: linear-gradient(to right, var(--tw-gradient-from, transparent), var(--tw-gradient-via, transparent), var(--tw-gradient-to, transparent));
+    }
+
+
+    /* === 手機端操作與 iOS/Android 體驗優化 === */
+    button, a, summary, [role="button"] {
+      touch-action: manipulation;
+    }
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    /* 開啟彈窗或選單時鎖定背景頁面捲動 */
+    body.modal-open {
+      overflow: hidden;
+    }
+    /* 所有彈窗適配瀏海／Home Indicator 安全區，並防止捲動穿透 */
+    [id^="modal-"] {
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      overscroll-behavior: contain;
+    }
+    [id^="modal-"] > div {
+      max-height: calc(100vh - 2rem);
+      max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    /* 浮動通知避開 iPhone 底部橫條 */
+    #toast-box {
+      bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
+    }
+    /* 防止 iOS Safari 點擊小字體輸入框時強制自動放大整個畫面 */
+    @media (max-width: 640px) {
+      input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: max(16px, 1rem) !important;
+      }
+      /* 擴大微小刪除鈕的可點擊熱區 */
+      .tap-expand {
+        position: relative;
+      }
+      .tap-expand::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+    }
+    /* 漢堡選單在手機螢幕與鍵盤彈出時適配動態高度 */
+    #nav-popover {
+      max-height: calc(100vh - 5.5rem);
+      max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* 橫向捲動容器中的膠囊按鈕保留舒適高度 */
+    #day-selector button,
+    #time-day-selector button,
+    #ticket-filter-bar button,
+    #menu-risk-filters button,
+    #rec-region-tabs button,
+    #phrase-inline-tabs button {
+      min-height: 36px;
     }
 
   </style>
@@ -1716,7 +1793,7 @@
         <div class="flex gap-2">
           <input
             type="text"
-            id="shop-add-input"
+            id="shop-add-input" enterkeyhint="done"
             placeholder="輸入想買的藥妝、甜點、扭蛋..."
             onkeydown="if(event.key==='Enter') addShopItem()"
             class="flex-1 min-w-0 rounded-2xl px-4 py-2.5 bg-white/75 dark:bg-slate-800/75 border border-white/60 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 text-sm"
@@ -1739,7 +1816,7 @@
             <button type="button" onclick="clearCustomTrans()" class="text-xs font-bold text-slate-400 hover:text-rose-500 transition">🗑️ 清空</button>
           </div>
           <textarea
-            id="custom-trans-input"
+            id="custom-trans-input" enterkeyhint="send"
             rows="2"
             placeholder="輸入想說的中文，例如：請問這班公車有到清水寺嗎？"
             oninput="updateGoogleTransLink()"
@@ -2010,7 +2087,7 @@
         <div class="p-3.5 rounded-2xl liquid-glass space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-black text-persimmon">去程｜2027/01/13 (三)</span>
-            <button type="button" onclick="copyFlightCode('JL8670')" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15">📋 複製 JL8670</button>
+            <button type="button" onclick="copyFlightCode('JL8670')" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-500/15 active:scale-95">📋 複製 JL8670</button>
           </div>
           <div class="font-bold">日航 JL8670｜桃園 T2 15:50 ➔ 中部國際機場 19:25 (2h 35m)</div>
           <div class="flex flex-wrap gap-1.5">
@@ -2024,7 +2101,7 @@
         <div class="p-3.5 rounded-2xl liquid-glass space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-black text-sky-600 dark:text-sky-300">國內線｜2027/01/24 (日)</span>
-            <button type="button" onclick="copyFlightCode('NU001')" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15">📋 複製 NU001</button>
+            <button type="button" onclick="copyFlightCode('NU001')" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-500/15 active:scale-95">📋 複製 NU001</button>
           </div>
           <div class="font-bold">日航 NU001｜關西國際機場 08:20 ➔ 那霸機場 10:55 (2h 35m)</div>
           <div class="flex flex-wrap gap-1.5">
@@ -2037,7 +2114,7 @@
         <div class="p-3.5 rounded-2xl liquid-glass space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-black text-emerald-600 dark:text-emerald-300">回程｜2027/01/25 (一)</span>
-            <button type="button" onclick="copyFlightCode('NU301')" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-500/15">📋 複製 NU301</button>
+            <button type="button" onclick="copyFlightCode('NU301')" class="text-[11px] font-bold px-3 py-1.5 rounded-full bg-slate-500/15 active:scale-95">📋 複製 NU301</button>
           </div>
           <div class="font-bold">日航 NU301｜那霸機場 08:30 ➔ 桃園 T2 09:15 (1h 45m)</div>
           <div class="flex flex-wrap gap-1.5">
@@ -2876,9 +2953,17 @@
       if ($id('nav-overlay').classList.contains('hidden')) openNavMenu();
       else closeNavMenu();
     }
+    function syncBodyScrollLock() {
+      const hasModal = Boolean(document.querySelector('[id^="modal-"].flex'));
+      const navEl = $id('nav-overlay');
+      const hasNav = Boolean(navEl && !navEl.classList.contains('hidden'));
+      document.body.classList.toggle('modal-open', hasModal || hasNav);
+    }
+
     function openNavMenu() {
       const ov = $id('nav-overlay'), pop = $id('nav-popover');
       ov.classList.remove('hidden');
+      syncBodyScrollLock();
       $id('hamburger-btn').setAttribute('aria-expanded', 'true');
       $id('hamburger-icon').textContent = '✕';
       requestAnimationFrame(() => {
@@ -2892,7 +2977,7 @@
       pop.classList.add('opacity-0', 'scale-95');
       $id('hamburger-btn').setAttribute('aria-expanded', 'false');
       $id('hamburger-icon').textContent = '☰';
-      setTimeout(() => ov.classList.add('hidden'), 220);
+      setTimeout(() => { ov.classList.add('hidden'); syncBodyScrollLock(); }, 220);
     }
 
     function highlightActiveNav(tabId) {
@@ -3332,7 +3417,7 @@
           <div class="mb-3 p-3 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black text-sky-800 dark:text-sky-200">📡 即時航班動態追蹤（${escapeHtml(ev.flightCode || '')}）</span>
-              ${ev.flightCode ? `<button type="button" onclick="copyFlightCode('${escapeJs(ev.flightCode)}')" class="px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-800/70 text-[11px] font-bold">📋 複製班號</button>` : ''}
+              ${ev.flightCode ? `<button type="button" onclick="copyFlightCode('${escapeJs(ev.flightCode)}')" class="px-3 py-1.5 rounded-full bg-white/70 dark:bg-slate-800/70 text-[11px] font-bold active:scale-95">📋 複製班號</button>` : ''}
             </div>
             <div class="flex flex-wrap gap-2">
               ${ev.flightLinks.map((fl) => `<a href="${fl.url}" target="_blank" rel="noopener noreferrer" class="native-ext-link px-3 py-1.5 rounded-xl ${fl.style} text-xs font-bold shadow-sm hover:brightness-105">${fl.label}</a>`).join('')}
@@ -4075,7 +4160,7 @@
 
               ${safeImgSrc(t.qr) ? `<button type="button" onclick="openQrModal('${escapeJs(t.id)}')" class="w-full p-2.5 rounded-2xl bg-white border border-slate-200 flex flex-col items-center gap-1"><img src="${escapeHtml(safeImgSrc(t.qr))}" alt="QR" class="max-h-32 w-auto object-contain" /><span class="text-[11px] font-black text-sky-600">🔍 點擊白底全螢幕掃描</span></button>` : ''}
 
-              ${t.code ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/60 dark:bg-slate-800/60 text-xs"><span class="font-mono font-black truncate">${escapeHtml(t.code)}</span><button type="button" onclick="copyFlightCode('${escapeJs(t.code)}')" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-900 font-black shrink-0">複製</button></div>` : ''}
+              ${t.code ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/60 dark:bg-slate-800/60 text-xs"><span class="font-mono font-black truncate">${escapeHtml(t.code)}</span><button type="button" onclick="copyFlightCode('${escapeJs(t.code)}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-black shrink-0 active:scale-95">複製</button></div>` : ''}
 
               ${t.note ? `<div class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">📝 ${escapeHtml(t.note)}</div>` : ''}
             </div>
@@ -4390,7 +4475,7 @@
         $id('pp-unlock-btn').classList.toggle('opacity-50', photos.length < 3);
         $id('pp-photo-grid').innerHTML = photos.length === 0
           ? '<div class="col-span-full flex flex-col items-center justify-center py-6 text-slate-400 text-xs gap-1"><span class="text-3xl">📸</span><span>這一天還沒有照片，快上傳 3 張解鎖印章吧！</span></div>'
-          : photos.map((p) => `<div class="relative rounded-2xl overflow-hidden shadow-sm"><img src="${escapeHtml(safeImgSrc(p.dataUrl))}" alt="旅遊回憶" class="w-full h-32 object-cover" /><button type="button" onclick="deletePassportPhoto('${escapeJs(p.id)}')" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-rose-600/90 text-white text-xs font-black">✕</button></div>`).join('');
+          : photos.map((p) => `<div class="relative rounded-2xl overflow-hidden shadow-sm"><img src="${escapeHtml(safeImgSrc(p.dataUrl))}" alt="旅遊回憶" class="w-full h-32 object-cover" /><button type="button" onclick="deletePassportPhoto('${escapeJs(p.id)}')" class="tap-expand absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-rose-600/90 text-white text-xs font-black active:scale-90">✕</button></div>`).join('');
       };
       if (photoDB && !dbFallbackMode) {
         try {
@@ -4719,6 +4804,8 @@
       const isDark = document.documentElement.classList.contains('dark');
       $id('theme-toggle-emoji').textContent = isDark ? '☀️' : '🌙';
       $id('theme-toggle-label').textContent = isDark ? '點擊切回明亮玻璃' : '點擊切換夜間護眼';
+      const meta = $id('meta-theme-color');
+      if (meta) meta.setAttribute('content', isDark ? '#0F172A' : '#F29487');
     }
     function toggleFontSize() {
       hapticTap();
@@ -4727,8 +4814,8 @@
       requestAnimationFrame(updateCompactBarTop);
       showToast(isLg ? '🔤 已放大字體' : '🔤 已恢復標準字體', 1600);
     }
-    function openModal(id) { hapticTap(); const el = $id(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
-    function closeModal(id) { const el = $id(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
+    function openModal(id) { hapticTap(); const el = $id(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); syncBodyScrollLock(); } }
+    function closeModal(id) { const el = $id(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); syncBodyScrollLock(); } }
     async function copyFlightCode(code) { hapticTap(); const ok = await copyToClipboardSafe(code); showToast(ok ? `📋 已複製：${code}` : `✈️ ${code}`); }
 
     async function generateBackupText(copyNow = false) {
@@ -5228,7 +5315,7 @@
                 : `<div class="w-full h-full flex items-center justify-center text-xs font-black text-slate-500">P${idx + 1}</div>`
               }
               <span class="absolute bottom-0 inset-x-0 bg-slate-900/70 text-white text-[9px] font-black text-center leading-tight py-0.5">P${idx + 1}·${p.count ?? ''}</span>
-              <button type="button" onclick="removeScannedPage('${escapeJs(p.id)}')" title="移除此頁" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600/95 text-white text-[10px] font-black flex items-center justify-center leading-none shadow">✕</button>
+              <button type="button" onclick="removeScannedPage('${escapeJs(p.id)}')" title="移除此頁" class="tap-expand absolute top-0.5 right-0.5 w-7 h-7 rounded-full bg-rose-600/95 text-white text-xs font-black flex items-center justify-center leading-none shadow active:scale-90">✕</button>
             </div>
           `).join('');
         }
@@ -5309,7 +5396,7 @@
                      <span class="w-6 text-center font-black text-sm ${qty > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-400'}">${qty}</span>
                      <button type="button" onclick="adjustMenuQty('${escapeJs(it.id)}', 1)" class="w-9 h-9 rounded-xl bg-coral text-white font-black text-base flex items-center justify-center shadow active:scale-90 transition">＋</button>`
                 }
-                ${isManual ? `<button type="button" onclick="deleteManualDish('${escapeJs(it.id)}')" class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-bold">✕</button>` : ''}
+                ${isManual ? `<button type="button" onclick="deleteManualDish('${escapeJs(it.id)}')" class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-bold active:scale-90">✕</button>` : ''}
               </div>
             </article>
           `;
@@ -5446,7 +5533,7 @@
       const box = $id('quick-qty-btns');
       if (!box) return;
       box.innerHTML = [1, 2, 3, 4, 5].map((n) => `
-        <button type="button" onclick="setQuickPointQty(${n})" class="w-8 h-8 rounded-xl text-xs font-black transition ${quickPointQty === n ? 'bg-coral text-white shadow' : 'liquid-glass'}">${n}</button>
+        <button type="button" onclick="setQuickPointQty(${n})" class="w-9 h-9 rounded-xl text-xs font-black transition ${quickPointQty === n ? 'bg-coral text-white shadow' : 'liquid-glass'}">${n}</button>
       `).join('');
       if ($id('quick-qty-label')) $id('quick-qty-label').textContent = String(quickPointQty);
     }
