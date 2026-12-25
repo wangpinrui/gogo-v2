@@ -863,7 +863,7 @@
         font-size: max(16px, 1rem) !important;
       }
       /* 擴大微小刪除鈕的可點擊熱區 */
-      .tap-expand {
+      .tap-expand:not(.absolute) {
         position: relative;
       }
       .tap-expand::after {
@@ -887,6 +887,188 @@
     #rec-region-tabs button,
     #phrase-inline-tabs button {
       min-height: 36px;
+    }
+
+
+    /* === 全螢幕護照蓋章動畫（純 CSS + Canvas，免外掛、離線可用） === */
+    #stamp-anim-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at center, rgba(255, 250, 240, 0.32) 0%, rgba(15, 23, 42, 0.68) 72%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #stamp-anim-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    #stamp-anim-overlay.is-complete {
+      background: radial-gradient(circle at center, rgba(254, 240, 138, 0.38) 0%, rgba(15, 23, 42, 0.72) 72%);
+    }
+    .stamp-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 240px;
+      height: 240px;
+    }
+    #stamp-anim-overlay.show .stamp-stage {
+      animation: stampShake 0.34s ease-out 0.28s both;
+    }
+    .stamp-shockwave {
+      position: absolute;
+      inset: 12px;
+      border-radius: 9999px;
+      border: 4px solid rgba(217, 56, 41, 0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #stamp-anim-overlay.is-complete .stamp-shockwave {
+      border-color: rgba(251, 191, 36, 0.95);
+    }
+    #stamp-anim-overlay.show .stamp-shockwave {
+      animation: stampRing 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.29s forwards;
+    }
+    .stamp-shockwave-2 {
+      border-width: 2px;
+      inset: 6px;
+    }
+    #stamp-anim-overlay.show .stamp-shockwave-2 {
+      animation: stampRing 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+    }
+    .stamp-emblem {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 253, 245, 0.97) 0%, rgba(255, 241, 235, 0.95) 100%);
+      border: 6px solid #D93829;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36), inset 0 0 0 5px #FFFDF5, inset 0 0 0 8px rgba(217, 56, 41, 0.82);
+      color: #B91C1C;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      padding: 16px;
+      transform: scale(0.95) rotate(-8deg);
+      will-change: transform, opacity;
+    }
+    #stamp-anim-overlay.is-complete .stamp-emblem {
+      border-color: #D97706;
+      color: #B45309;
+      background: radial-gradient(circle, rgba(255, 253, 240, 0.99) 0%, rgba(254, 243, 199, 0.97) 100%);
+      box-shadow: 0 22px 58px rgba(251, 191, 36, 0.45), inset 0 0 0 5px #FFFDF5, inset 0 0 0 8px rgba(217, 119, 6, 0.85);
+    }
+    #stamp-anim-overlay.show .stamp-emblem {
+      animation: stampSlam 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stamp-emblem-top {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      opacity: 0.88;
+    }
+    .stamp-emblem-day {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      border: 1.5px solid currentColor;
+      letter-spacing: 0.08em;
+    }
+    .stamp-emblem-emoji {
+      font-size: 4.2rem;
+      line-height: 1.05;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.14));
+    }
+    .stamp-emblem-meta {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+    .stamp-chop {
+      position: absolute;
+      right: 12px;
+      bottom: 22px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #D93829;
+      color: #FFFDF5;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(12deg);
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.45);
+    }
+    #stamp-anim-overlay.is-complete .stamp-chop {
+      background: #D97706;
+    }
+    .stamp-caption {
+      text-align: center;
+      color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    #stamp-anim-overlay.show .stamp-caption {
+      animation: stampCaptionIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+    }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.8) translateY(-80px) rotate(-26deg); }
+      48% { opacity: 1; transform: scale(0.91) translateY(4px) rotate(-5deg); }
+      72% { opacity: 1; transform: scale(1.05) translateY(-2px) rotate(-10deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(-8deg); }
+    }
+    @keyframes stampRing {
+      0% { opacity: 0.92; transform: scale(0.86); }
+      100% { opacity: 0; transform: scale(1.68); }
+    }
+    @keyframes stampShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 4px); }
+      45% { transform: translate(5px, -3px); }
+      70% { transform: translate(-3px, 2px); }
+    }
+    @keyframes stampCaptionIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    body.power-save #stamp-anim-overlay .stamp-emblem,
+    body.power-save #stamp-anim-overlay .stamp-caption {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    body.power-save #stamp-anim-overlay .stamp-stage,
+    body.power-save #stamp-anim-overlay .stamp-shockwave {
+      animation: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #stamp-anim-overlay .stamp-emblem,
+      #stamp-anim-overlay .stamp-caption {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: rotate(-8deg) !important;
+      }
+      #stamp-anim-overlay .stamp-stage,
+      #stamp-anim-overlay .stamp-shockwave {
+        animation: none !important;
+      }
     }
 
   </style>
@@ -2324,6 +2506,26 @@
         <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm">📋 產生並複製</button>
         <button type="button" onclick="restoreBackupText()" class="py-3 rounded-2xl bg-coral text-white font-bold text-sm">♻️ 套用還原</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 全螢幕護照蓋章動畫覆蓋層（純 HTML/CSS + Canvas） -->
+  <div id="stamp-anim-overlay" role="dialog" aria-modal="true" aria-label="護照蓋章動畫" onclick="hideStampAnimation()">
+    <div class="stamp-stage">
+      <div class="stamp-shockwave"></div>
+      <div class="stamp-shockwave stamp-shockwave-2"></div>
+      <div class="stamp-emblem">
+        <div class="stamp-emblem-top">2027 日本 13 日</div>
+        <div id="sa-day" class="stamp-emblem-day">DAY 1</div>
+        <div id="sa-emoji" class="stamp-emblem-emoji">🗾</div>
+        <div id="sa-meta" class="stamp-emblem-meta">1/13・名古屋</div>
+        <div id="sa-chop" class="stamp-chop">済</div>
+      </div>
+    </div>
+    <div class="stamp-caption space-y-1">
+      <div id="sa-title" class="text-xl sm:text-2xl font-black tracking-wide">🈴 解鎖專屬印章！</div>
+      <div id="sa-sub" class="text-sm font-bold" style="opacity:0.9">已收集 1 / 13 章</div>
+      <div class="text-[11px] pt-1" style="opacity:0.75">輕點畫面任意處關閉</div>
     </div>
   </div>
 
@@ -4696,7 +4898,7 @@
         $id('pp-unlock-btn').classList.toggle('opacity-50', photos.length < 3);
         $id('pp-photo-grid').innerHTML = photos.length === 0
           ? '<div class="col-span-full flex flex-col items-center justify-center py-6 text-slate-400 text-xs gap-1"><span class="text-3xl">📸</span><span>這一天還沒有照片，快上傳 3 張解鎖印章吧！</span></div>'
-          : photos.map((p) => `<div class="relative rounded-2xl overflow-hidden shadow-sm"><img src="${escapeHtml(safeImgSrc(p.dataUrl))}" alt="旅遊回憶" class="w-full h-32 object-cover" /><button type="button" onclick="deletePassportPhoto('${escapeJs(p.id)}')" class="tap-expand absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-rose-600/90 text-white text-xs font-black active:scale-90">✕</button></div>`).join('');
+          : photos.map((p) => `<div class="relative rounded-2xl overflow-hidden shadow-sm"><img src="${escapeHtml(safeImgSrc(p.dataUrl))}" alt="旅遊回憶" class="w-full h-32 object-cover" /><button type="button" onclick="deletePassportPhoto('${escapeJs(p.id)}')" class="tap-expand absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-rose-600/90 text-white text-xs font-black flex items-center justify-center leading-none shadow active:scale-90">✕</button></div>`).join('');
       };
       if (photoDB && !dbFallbackMode) {
         try {
@@ -4721,6 +4923,50 @@
       memoryPhotoStore = memoryPhotoStore.filter((p) => p.id !== photoId);
       loadPhotosForPassportDay(passportDayIdx);
     }
+    let stampAnimTimer = null;
+    function hideStampAnimation() {
+      if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
+      const ov = $id('stamp-anim-overlay');
+      if (ov) { ov.classList.remove('show', 'is-complete'); }
+      syncBodyScrollLock();
+    }
+    function playStampAnimation(dayIdx, total, status) {
+      const ov = $id('stamp-anim-overlay');
+      const d = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
+      if (!ov) return;
+      if (stampAnimTimer) { clearTimeout(stampAnimTimer); stampAnimTimer = null; }
+
+      $id('sa-day').textContent = `DAY ${d.day}`;
+      $id('sa-emoji').textContent = d.stampEmoji || '🗾';
+      $id('sa-meta').textContent = `${d.shortDate}・${d.city}`;
+      $id('sa-chop').textContent = status === 'complete' ? '祝' : '済';
+      if (status === 'complete') {
+        $id('sa-title').textContent = '🎉 恭喜集滿 13 天護照印章！';
+        $id('sa-sub').textContent = '13 / 13 章・滿載回憶圓滿達陣 ✨';
+      } else if (status === 'new') {
+        $id('sa-title').textContent = `🈴 成功解鎖 Day ${d.day} 專屬印章！`;
+        $id('sa-sub').textContent = `已收集 ${total} / 13 章`;
+      } else {
+        $id('sa-title').textContent = `✨ Day ${d.day} 印章重溫`;
+        $id('sa-sub').textContent = `已收集 ${total} / 13 章`;
+      }
+
+      // 強制重播 CSS 動畫（即使連點也能每次重頭蓋下）
+      ov.classList.remove('show', 'is-complete');
+      void ov.offsetWidth;
+      if (status === 'complete') ov.classList.add('is-complete');
+      ov.classList.add('show');
+      document.body.classList.add('modal-open');
+
+      if (!isPowerSaveEnabled() && !prefersReducedMotion()) {
+        const pieceCount = status === 'complete' ? 190 : (status === 'new' ? 95 : 40);
+        setTimeout(() => launchConfetti(pieceCount), 290);
+      }
+
+      const holdMs = status === 'complete' ? 3200 : 2300;
+      stampAnimTimer = setTimeout(hideStampAnimation, holdMs);
+    }
+
     function unlockDayStamp() {
       hapticTap();
       const count = parseInt($id('pp-photo-count').textContent, 10) || 0;
@@ -4731,14 +4977,18 @@
       safeSetObj('jp27-stamps', stamps);
       renderStampWall();
       const total = Object.keys(stamps).filter((k) => stamps[k]).length;
-      if (total === 13) { launchConfetti(180); showToast('🎉 恭喜集滿 13 天全部護照印章！！', 4000); }
-      else if (!had) { launchConfetti(50); showToast(`🈴 成功解鎖 Day ${passportDayIdx + 1} 專屬印章！`); }
-      else showToast(`Day ${passportDayIdx + 1} 印章已經蓋好囉！`);
+      if (total === 13 && !had) {
+        playStampAnimation(passportDayIdx, total, 'complete');
+      } else if (!had) {
+        playStampAnimation(passportDayIdx, total, 'new');
+      } else {
+        playStampAnimation(passportDayIdx, total, 'replay');
+      }
     }
 
     function launchConfetti(pieceCount = 160) {
       const cvs = document.createElement('canvas');
-      cvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100;';
+      cvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:105;';
       document.body.appendChild(cvs);
       const ctx = cvs.getContext('2d');
       cvs.width = window.innerWidth; cvs.height = window.innerHeight;
@@ -5977,6 +6227,8 @@
     /* 按 Esc 關閉最上層彈窗 */
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      const stampOv = $id('stamp-anim-overlay');
+      if (stampOv && stampOv.classList.contains('show')) { hideStampAnimation(); return; }
       const open = Array.from(document.querySelectorAll('[id^="modal-"].flex'));
       if (open.length) closeModal(open[open.length - 1].id);
     });
