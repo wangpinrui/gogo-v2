@@ -28,6 +28,7 @@
        蘋果流動玻璃 (Liquid Glass) 核心樣式與動態關鍵影格
        ========================================================= */
     :root {
+      color-scheme: light;
       --bg-grad-1: #FFFDF8;
       --bg-grad-2: #F4F8FC;
       --bg-grad-3: #FDF3F0;
@@ -41,6 +42,7 @@
     }
 
     html.dark {
+      color-scheme: dark;
       --bg-grad-1: #0F172A;
       --bg-grad-2: #161E31;
       --bg-grad-3: #1E182B;
@@ -783,8 +785,21 @@
       box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
     }
     html.dark #compact-hero-bar > button {
-      background: rgba(15, 23, 42, 0.97) !important;
-      box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      background-color: #0F172A !important;
+      background-image: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98)) !important;
+      color: #F1F5F9 !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    html.dark #compact-day-badge {
+      background-color: #F29487 !important;
+      color: #FFFFFF !important;
+    }
+    html.dark #compact-title {
+      color: #F8FAFC !important;
+    }
+    html.dark #compact-temp {
+      color: #FCD34D !important;
     }
 
 
@@ -1356,15 +1371,27 @@
     html.dark .ins-badge-emerald { background: rgba(16, 185, 129, 0.26) !important; color: #D1FAE5 !important; border-color: rgba(52, 211, 153, 0.48) !important; }
     html.dark .ins-badge-sky { background: rgba(14, 165, 233, 0.26) !important; color: #E0F2FE !important; border-color: rgba(56, 189, 248, 0.48) !important; }
     html.dark .ins-badge-amber { background: rgba(251, 191, 36, 0.24) !important; color: #FEF3C7 !important; border-color: rgba(251, 191, 36, 0.5) !important; }
-    html.dark #tab-insurance .text-emerald-800,
-    html.dark #tab-insurance .text-emerald-900 { color: #A7F3D0 !important; }
-    html.dark #tab-insurance .text-sky-800,
-    html.dark #tab-insurance .text-sky-900 { color: #BAE6FD !important; }
-    html.dark #tab-insurance .text-amber-800,
-    html.dark #tab-insurance .text-amber-900 { color: #FDE68A !important; }
-    html.dark #tab-insurance .text-rose-800,
-    html.dark #tab-insurance .text-red-800 { color: #FECDD3 !important; }
-    html.dark #tab-insurance .text-slate-500 { color: #CBD5E1 !important; }
+    /* === 全站夜間模式高對比強化（避開刻意的白底點餐／QR／問路大字卡） === */
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900) { color: #A7F3D0 !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) :is(.text-sky-600, .text-sky-700, .text-sky-800, .text-sky-900) { color: #BAE6FD !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) :is(.text-amber-700, .text-amber-800, .text-amber-900) { color: #FDE68A !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900) { color: #FECDD3 !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) :is(.text-red-600, .text-red-700, .text-red-800) { color: #FECACA !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) .text-indigo-800 { color: #C7D2FE !important; }
+    html.dark :is(main, #nav-popover, #toast-box, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) .text-purple-800 { color: #E9D5FF !important; }
+    html.dark :is(main, #nav-popover, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) .text-slate-500 { color: #CBD5E1 !important; }
+    html.dark :is(main, #nav-popover, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) .text-slate-600 { color: #E2E8F0 !important; }
+    html.dark :is(main, #nav-popover, #modal-ticket-edit, #modal-flight-hotel, #modal-event-edit, #modal-add-to-day, #modal-backup, #modal-search, #modal-readiness, #modal-postcard) .text-slate-700 { color: #F1F5F9 !important; }
+    /* 實心彩色按鈕在夜間模式強制保持白字高對比 */
+    html.dark :is(a, button, span).text-white { color: #FFFFFF !important; }
+    html.dark .bg-amber-400.text-slate-900 { color: #0F172A !important; }
+    /* 常用淺底標籤／按鈕（如「日文問路」「已自訂」）在夜間模式略加深邊框強化層次 */
+    html.dark button.bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.26) !important; border-color: rgba(52, 211, 153, 0.48) !important; }
+    html.dark span.bg-coral\/25 { background-color: rgba(242, 148, 135, 0.28) !important; }
+    html.dark .bnav-btn.active {
+      background: rgba(242, 148, 135, 0.32) !important;
+      color: #FFE4E6 !important;
+    }
     #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
     #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
     #pc-preview-canvas {
