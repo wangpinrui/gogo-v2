@@ -1344,8 +1344,27 @@
     .text-amber-900\/80 { color: rgba(120, 53, 15, 0.8); }
     .from-sky-300\/25 { --tw-gradient-from: rgba(125, 211, 252, 0.25); --tw-gradient-to: rgba(125, 211, 252, 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
     .to-emerald-300\/20 { --tw-gradient-to: rgba(110, 231, 183, 0.2); }
-    html.dark .text-emerald-700\/80 { color: rgba(110, 231, 183, 0.85); }
-    html.dark .text-amber-900\/80 { color: rgba(253, 230, 138, 0.88); }
+    html.dark .text-emerald-700\/80,
+    html.dark .dark\:text-emerald-300\/80 { color: rgba(110, 231, 183, 0.92); }
+    html.dark .text-amber-900\/80,
+    html.dark .dark\:text-amber-200\/80 { color: rgba(253, 230, 138, 0.92); }
+    html.dark .dark\:bg-slate-800\/50 { background-color: rgba(30, 41, 59, 0.50); }
+    /* 保單與各頁狀態標籤：深色模式高對比強化，避免字色融進底色 */
+    .ins-badge-emerald { background: rgba(16, 185, 129, 0.18); color: #065F46; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .ins-badge-sky { background: rgba(14, 165, 233, 0.18); color: #0C4A6E; border: 1px solid rgba(14, 165, 233, 0.3); }
+    .ins-badge-amber { background: rgba(251, 191, 36, 0.24); color: #78350F; border: 1px solid rgba(251, 191, 36, 0.4); }
+    html.dark .ins-badge-emerald { background: rgba(16, 185, 129, 0.26) !important; color: #D1FAE5 !important; border-color: rgba(52, 211, 153, 0.48) !important; }
+    html.dark .ins-badge-sky { background: rgba(14, 165, 233, 0.26) !important; color: #E0F2FE !important; border-color: rgba(56, 189, 248, 0.48) !important; }
+    html.dark .ins-badge-amber { background: rgba(251, 191, 36, 0.24) !important; color: #FEF3C7 !important; border-color: rgba(251, 191, 36, 0.5) !important; }
+    html.dark #tab-insurance .text-emerald-800,
+    html.dark #tab-insurance .text-emerald-900 { color: #A7F3D0 !important; }
+    html.dark #tab-insurance .text-sky-800,
+    html.dark #tab-insurance .text-sky-900 { color: #BAE6FD !important; }
+    html.dark #tab-insurance .text-amber-800,
+    html.dark #tab-insurance .text-amber-900 { color: #FDE68A !important; }
+    html.dark #tab-insurance .text-rose-800,
+    html.dark #tab-insurance .text-red-800 { color: #FECDD3 !important; }
+    html.dark #tab-insurance .text-slate-500 { color: #CBD5E1 !important; }
     #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
     #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
     #pc-preview-canvas {
@@ -1353,11 +1372,43 @@
       width: auto;
       height: auto;
       max-width: 100%;
-      max-height: 46vh;
+      max-height: 42vh;
       margin: 0 auto;
       border-radius: 16px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+      touch-action: none;
+      cursor: grab;
     }
+    #pc-preview-canvas:active { cursor: grabbing; }
+    .pc-pill {
+      padding: 6px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1.5px solid rgba(148, 163, 184, 0.36);
+      background: rgba(255, 255, 255, 0.72);
+      color: #475569;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    html.dark .pc-pill {
+      background: rgba(30, 41, 59, 0.76);
+      color: #E2E8F0;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .pc-pill.active,
+    html.dark .pc-pill.active {
+      background: #F29487;
+      border-color: #F29487;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(242, 148, 135, 0.34);
+    }
+    .max-h-\[88vh\] { max-height: 88vh; }
+    .min-h-0 { min-height: 0px; }
+    .text-right { text-align: right; }
+    .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.60); }
+    html.dark .dark\:bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.70); }
+    .pc-sticky-bar { flex-shrink: 0; }
     .pc-thumb-btn {
       position: relative;
       width: 62px;
@@ -1847,9 +1898,9 @@
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0 space-y-1.5">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs font-black">已投保・正式保單</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-900 dark:text-sky-200 text-xs font-bold">600萬・醫療加值／申根適用 6.0</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 text-amber-900 dark:text-amber-200 text-xs font-bold">NT$2,076／人</span>
+              <span class="px-2.5 py-0.5 rounded-full ins-badge-emerald text-xs font-black">已投保・正式保單</span>
+              <span class="px-2.5 py-0.5 rounded-full ins-badge-sky text-xs font-bold">600萬・醫療加值／申根適用 6.0</span>
+              <span class="px-2.5 py-0.5 rounded-full ins-badge-amber text-xs font-bold">NT$2,076／人</span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">🛡️ 富邦產險旅綜險與理賠專區</h2>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -3027,30 +3078,78 @@
     </div>
   </div>
 
-  <!-- 彈窗：今日明信片多圖拼貼預覽與選圖 -->
-  <div id="modal-postcard" class="fixed inset-0 z-[82] hidden items-center justify-center p-3.5 sm:p-5 bg-slate-900/55 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-postcard')">
-    <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-md max-h-[84vh] overflow-y-auto rounded-3xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between gap-2">
+  <!-- 彈窗：今日明信片多圖拼貼預覽與自由排版 -->
+  <div id="modal-postcard" class="fixed inset-0 z-[82] hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-postcard')">
+    <div onclick="event.stopPropagation()" class="liquid-glass-strong relative z-10 pointer-events-auto w-full max-w-md max-h-[88vh] flex flex-col rounded-3xl overflow-hidden">
+      <!-- 固定頂列 -->
+      <div class="pc-sticky-bar flex items-center justify-between gap-2 px-4 pt-4 pb-2.5 border-b border-white/30 dark:border-white/10">
         <div class="min-w-0">
-          <h3 class="text-lg font-black leading-tight">📸 今日明信片預覽</h3>
-          <p id="pc-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">自動依張數拼貼・可挑選 1～4 張照片</p>
+          <h3 class="text-base sm:text-lg font-black leading-tight">📸 今日明信片排版</h3>
+          <p id="pc-subtitle" class="text-[11px] text-slate-500 dark:text-slate-300 truncate">可拖曳印章・自選排版與文字</p>
         </div>
         <button type="button" onclick="closeModal('modal-postcard')" class="w-9 h-9 rounded-full liquid-glass font-bold shrink-0">✕</button>
       </div>
 
-      <div class="rounded-2xl bg-slate-900/5 dark:bg-white/5 p-2.5 flex items-center justify-center">
-        <canvas id="pc-preview-canvas" width="1080" height="1350"></canvas>
-      </div>
-
-      <div id="pc-picker-wrap" class="hidden space-y-1.5">
-        <div class="flex items-center justify-between gap-2 text-[11px]">
-          <span id="pc-picker-count" class="font-black text-slate-600 dark:text-slate-300">已選 0 / 4 張（點擊照片切換）</span>
-          <button type="button" id="pc-reset-btn" onclick="selectDefaultPostcardPhotos()" class="hidden px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold active:scale-95 transition">選前 4 張</button>
+      <!-- 中間可捲動編輯區 -->
+      <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
+        <div class="rounded-2xl bg-slate-900/5 dark:bg-white/5 p-2 flex flex-col items-center gap-1.5">
+          <canvas id="pc-preview-canvas" width="1080" height="1350"></canvas>
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-300">👆 可直接點／拖曳明信片移動印章位置</div>
         </div>
-        <div id="pc-picker-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
+
+        <!-- 4 種排版樣式 -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-black text-slate-600 dark:text-slate-300">🎨 排版樣式</div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="明信片排版">
+            <button type="button" data-pclayout="polaroid" onclick="setPostcardLayout('polaroid')" class="pc-pill active">經典拍立得</button>
+            <button type="button" data-pclayout="journal" onclick="setPostcardLayout('journal')" class="pc-pill">日式手帳</button>
+            <button type="button" data-pclayout="magazine" onclick="setPostcardLayout('magazine')" class="pc-pill">雜誌海報</button>
+            <button type="button" data-pclayout="fullbleed" onclick="setPostcardLayout('fullbleed')" class="pc-pill">滿版明信片</button>
+          </div>
+        </div>
+
+        <!-- 印章位置、透明底 & 大小 -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-[11px] font-black text-slate-600 dark:text-slate-300">💮 印章設定</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-pcbg="transparent" onclick="setPostcardStampBg('transparent')" class="pc-pill active">透明手蓋</button>
+              <button type="button" data-pcbg="sticker" onclick="setPostcardStampBg('sticker')" class="pc-pill">淡白貼紙</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="印章位置">
+            <button type="button" data-pcpos="br" onclick="setPostcardStampPos('br')" class="pc-pill active">右下</button>
+            <button type="button" data-pcpos="bl" onclick="setPostcardStampPos('bl')" class="pc-pill">左下</button>
+            <button type="button" data-pcpos="tr" onclick="setPostcardStampPos('tr')" class="pc-pill">右上</button>
+            <button type="button" data-pcpos="tl" onclick="setPostcardStampPos('tl')" class="pc-pill">左上</button>
+            <button type="button" data-pcpos="none" onclick="setPostcardStampPos('none')" class="pc-pill">隱藏</button>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <span class="shrink-0">大小</span>
+            <input type="range" id="pc-stamp-size" min="150" max="320" step="10" value="230" oninput="onPostcardSizeInput(this.value)" class="flex-1 accent-rose-500" />
+            <span id="pc-stamp-size-val" class="w-9 text-right shrink-0">230</span>
+          </div>
+        </div>
+
+        <!-- 自訂明信片文字 -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-black text-slate-600 dark:text-slate-300">✍️ 自訂文字（僅影響匯出的明信片）</div>
+          <input type="text" id="pc-title-input" placeholder="標題文字（可留空隱藏）" oninput="schedulePostcardRedraw()" class="w-full rounded-xl px-3 py-2 text-xs font-bold bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <textarea id="pc-diary-input" rows="2" placeholder="輸入想印在明信片上的小日記或短句..." oninput="schedulePostcardRedraw()" class="w-full rounded-xl px-3 py-2 text-xs bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
+        </div>
+
+        <!-- 多圖挑選器 -->
+        <div id="pc-picker-wrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span id="pc-picker-count" class="font-black text-slate-600 dark:text-slate-300">已選 0 / 4 張（點擊照片切換順序）</span>
+            <button type="button" id="pc-reset-btn" onclick="selectDefaultPostcardPhotos()" class="hidden px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 font-bold active:scale-95 transition">選前 4 張</button>
+          </div>
+          <div id="pc-picker-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
+      <!-- 固定底列（確保 iPhone 隨時按得到儲存鈕） -->
+      <div class="pc-sticky-bar grid grid-cols-2 gap-2.5 px-4 py-3 border-t border-white/30 dark:border-white/10 bg-white/50 dark:bg-slate-900/70">
         <button type="button" onclick="closeModal('modal-postcard')" class="py-2.5 rounded-2xl liquid-glass font-bold text-sm active:scale-95 transition">關閉</button>
         <button type="button" id="pc-save-btn" onclick="confirmSaveDayPostcard()" class="py-2.5 rounded-2xl bg-sky-500 text-white font-black text-sm shadow active:scale-95 transition">💾 儲存／分享</button>
       </div>
@@ -7732,11 +7831,19 @@
     let postcardPhotos = [];
     let postcardSelectedIds = [];
     let postcardStampImg = null;
+    let postcardLayout = 'polaroid';      // polaroid | journal | magazine | fullbleed
+    let postcardStampBg = 'transparent';  // transparent | sticker
+    let postcardStampPos = 'br';          // br | bl | tr | tl | none | custom
+    let postcardStampNorm = { x: 0.80, y: 0.64 };
+    let postcardStampSize = 230;
+    let postcardDrawTimer = null;
+    let postcardDragging = false;
     const postcardImgCache = new Map();
 
     function drawCoverInRoundedRect(ctx, img, x, y, w, h, r) {
       ctx.save();
-      drawRoundedRectPath(ctx, x, y, w, h, r);
+      if (r > 0) drawRoundedRectPath(ctx, x, y, w, h, r);
+      else { ctx.beginPath(); ctx.rect(x, y, w, h); }
       ctx.clip();
       const s = Math.max(w / img.width, h / img.height);
       const sw = w / s, sh = h / s;
@@ -7744,11 +7851,12 @@
       ctx.restore();
     }
 
-    function drawPostcardPhotoCollage(ctx, imgs, px, py, pw, ph) {
+    function drawPostcardPhotoCollage(ctx, imgs, px, py, pw, ph, outerR = 22) {
       const n = imgs.length;
       if (!n) {
         ctx.save();
-        drawRoundedRectPath(ctx, px, py, pw, ph, 22);
+        if (outerR > 0) drawRoundedRectPath(ctx, px, py, pw, ph, outerR);
+        else { ctx.beginPath(); ctx.rect(px, py, pw, ph); }
         ctx.clip();
         const pbg = ctx.createLinearGradient(px, py, px + pw, py + ph);
         pbg.addColorStop(0, '#FDEEE5');
@@ -7762,48 +7870,106 @@
         ctx.restore();
         return;
       }
-      const gap = 12;
+      const gap = outerR === 0 ? 8 : 12;
+      const ir = outerR === 0 ? 0 : 16;
       if (n === 1) {
-        drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, ph, 22);
+        drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, ph, outerR);
         return;
       }
       if (n === 2) {
         const avgRatio = ((imgs[0].width / (imgs[0].height || 1)) + (imgs[1].width / (imgs[1].height || 1))) / 2;
         if (avgRatio > 1.15) {
-          // 橫圖：上下拼貼
           const hh = (ph - gap) / 2;
-          drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, hh, 18);
-          drawCoverInRoundedRect(ctx, imgs[1], px, py + hh + gap, pw, hh, 18);
+          drawCoverInRoundedRect(ctx, imgs[0], px, py, pw, hh, ir);
+          drawCoverInRoundedRect(ctx, imgs[1], px, py + hh + gap, pw, hh, ir);
         } else {
-          // 直圖或方圖：左右拼貼
           const ww = (pw - gap) / 2;
-          drawCoverInRoundedRect(ctx, imgs[0], px, py, ww, ph, 18);
-          drawCoverInRoundedRect(ctx, imgs[1], px + ww + gap, py, ww, ph, 18);
+          drawCoverInRoundedRect(ctx, imgs[0], px, py, ww, ph, ir);
+          drawCoverInRoundedRect(ctx, imgs[1], px + ww + gap, py, ww, ph, ir);
         }
         return;
       }
       if (n === 3) {
-        // 雜誌感拼貼：左大圖 + 右上下雙圖
         const leftW = Math.round((pw - gap) * 0.56);
         const rightW = pw - gap - leftW;
         const rightH = (ph - gap) / 2;
-        drawCoverInRoundedRect(ctx, imgs[0], px, py, leftW, ph, 18);
-        drawCoverInRoundedRect(ctx, imgs[1], px + leftW + gap, py, rightW, rightH, 16);
-        drawCoverInRoundedRect(ctx, imgs[2], px + leftW + gap, py + rightH + gap, rightW, rightH, 16);
+        drawCoverInRoundedRect(ctx, imgs[0], px, py, leftW, ph, ir);
+        drawCoverInRoundedRect(ctx, imgs[1], px + leftW + gap, py, rightW, rightH, ir);
+        drawCoverInRoundedRect(ctx, imgs[2], px + leftW + gap, py + rightH + gap, rightW, rightH, ir);
         return;
       }
-      // 4 張：2x2 均衡拼貼
       const cw = (pw - gap) / 2;
       const ch = (ph - gap) / 2;
-      drawCoverInRoundedRect(ctx, imgs[0], px, py, cw, ch, 16);
-      drawCoverInRoundedRect(ctx, imgs[1], px + cw + gap, py, cw, ch, 16);
-      drawCoverInRoundedRect(ctx, imgs[2], px, py + ch + gap, cw, ch, 16);
-      drawCoverInRoundedRect(ctx, imgs[3], px + cw + gap, py + ch + gap, cw, ch, 16);
+      drawCoverInRoundedRect(ctx, imgs[0], px, py, cw, ch, ir);
+      drawCoverInRoundedRect(ctx, imgs[1], px + cw + gap, py, cw, ch, ir);
+      drawCoverInRoundedRect(ctx, imgs[2], px, py + ch + gap, cw, ch, ir);
+      drawCoverInRoundedRect(ctx, imgs[3], px + cw + gap, py + ch + gap, cw, ch, ir);
+    }
+
+    function getStampCoordsForPreset(preset, layout, W, H, stSize) {
+      const pad = 74 + stSize / 2;
+      if (preset === 'tl') return { x: pad, y: layout === 'magazine' ? 290 + stSize / 2 : pad };
+      if (preset === 'tr') return { x: W - pad, y: layout === 'magazine' ? 290 + stSize / 2 : pad };
+      if (preset === 'bl') return { x: pad, y: layout === 'fullbleed' ? H - 300 : 880 };
+      if (preset === 'br') {
+        if (layout === 'fullbleed') return { x: W - pad, y: H - 300 };
+        if (layout === 'magazine') return { x: W - pad, y: 1090 };
+        return { x: W - 62 - stSize / 2, y: 890 };
+      }
+      return { x: postcardStampNorm.x * W, y: postcardStampNorm.y * H };
+    }
+
+    function drawPostcardStamp(ctx, W, H, d) {
+      if (postcardStampPos === 'none') return;
+      const stSize = postcardStampSize;
+      const coords = postcardStampPos === 'custom'
+        ? { x: postcardStampNorm.x * W, y: postcardStampNorm.y * H }
+        : getStampCoordsForPreset(postcardStampPos, postcardLayout, W, H, stSize);
+
+      ctx.save();
+      ctx.translate(coords.x, coords.y);
+      ctx.rotate(-0.055);
+
+      if (postcardStampBg === 'sticker') {
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.94)';
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRectPath(ctx, -stSize / 2 - 10, -stSize / 2 - 10, stSize + 20, stSize + 20, 24);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        if (postcardStampImg) {
+          ctx.drawImage(postcardStampImg, -stSize / 2, -stSize / 2, stSize, stSize);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `${Math.round(stSize * 0.52)}px sans-serif`;
+          ctx.fillText(d.stampEmoji || '🗾', 0, stSize * 0.04);
+        }
+      } else {
+        // 透明手蓋模式：無白底方框！自訂章用 multiply 讓純白背景變透明，像真蓋在明信片上
+        if (postcardStampImg) {
+          ctx.globalAlpha = 0.9;
+          ctx.globalCompositeOperation = postcardLayout === 'fullbleed' ? 'source-over' : 'multiply';
+          ctx.drawImage(postcardStampImg, -stSize / 2, -stSize / 2, stSize, stSize);
+        } else {
+          ctx.globalAlpha = 0.94;
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.25)';
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 4;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `${Math.round(stSize * 0.6)}px sans-serif`;
+          ctx.fillText(d.stampEmoji || '🗾', 0, stSize * 0.04);
+        }
+      }
+      ctx.restore();
     }
 
     async function renderPostcardToCanvas(canvas) {
       const d = ITINERARY_DAYS[postcardDayIdx] || ITINERARY_DAYS[0];
-      const diary = safeGetStr('jp27-diary-' + postcardDayIdx, '').trim();
+      const titleText = ($id('pc-title-input')?.value ?? `${d.city}｜${d.title}`).trim();
+      const diaryText = ($id('pc-diary-input')?.value ?? '').trim();
       const chosen = postcardSelectedIds
         .map((id) => postcardPhotos.find((p) => p.id === id))
         .filter(Boolean)
@@ -7824,7 +7990,109 @@
       if (canvas.height !== H) canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // 拍立得白紙質感底
+      if (postcardLayout === 'fullbleed') {
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, 0, W, H);
+        drawPostcardPhotoCollage(ctx, imgs, 0, 0, W, H, 0);
+        const scrim = ctx.createLinearGradient(0, H * 0.56, 0, H);
+        scrim.addColorStop(0, 'rgba(15, 23, 42, 0)');
+        scrim.addColorStop(0.5, 'rgba(15, 23, 42, 0.52)');
+        scrim.addColorStop(1, 'rgba(15, 23, 42, 0.84)');
+        ctx.fillStyle = scrim;
+        ctx.fillRect(0, H * 0.56, W, H * 0.44);
+
+        ctx.fillStyle = '#FCD34D';
+        ctx.textAlign = 'left';
+        ctx.font = '900 30px sans-serif';
+        ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 72, 1020);
+        if (titleText) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '900 42px sans-serif';
+          drawWrappedCanvasText(ctx, titleText, 72, 1084, W - 144, 54, 2);
+        }
+        if (diaryText) {
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.94)';
+          ctx.font = '600 30px sans-serif';
+          drawWrappedCanvasText(ctx, diaryText, 72, titleText ? 1200 : 1090, W - 144, 46, 3);
+        }
+        drawPostcardStamp(ctx, W, H, d);
+        return;
+      }
+
+      if (postcardLayout === 'magazine') {
+        ctx.fillStyle = '#FAF6F0';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#EA7E56';
+        ctx.fillRect(64, 58, 96, 8);
+        ctx.textAlign = 'left';
+        ctx.font = '900 28px sans-serif';
+        ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 64, 114);
+        if (titleText) {
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '900 44px sans-serif';
+          drawWrappedCanvasText(ctx, titleText, 64, 174, W - 128, 54, 2);
+        }
+        drawPostcardPhotoCollage(ctx, imgs, 64, 272, W - 128, 780, 14);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(64, 1094); ctx.lineTo(W - 64, 1094); ctx.stroke();
+        if (diaryText) {
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 30px sans-serif';
+          drawWrappedCanvasText(ctx, diaryText, 64, 1152, W - 128, 48, 3);
+        }
+        drawPostcardStamp(ctx, W, H, d);
+        return;
+      }
+
+      if (postcardLayout === 'journal') {
+        ctx.fillStyle = '#FCF5E5';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(180, 130, 90, 0.12)';
+        ctx.lineWidth = 1.5;
+        for (let gx = 48; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+        for (let gy = 48; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(120, 72, 40, 0.14)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRectPath(ctx, 56, 72, W - 112, 772, 20);
+        ctx.fill();
+        ctx.restore();
+        drawPostcardPhotoCollage(ctx, imgs, 76, 92, W - 152, 732, 14);
+        ctx.save();
+        ctx.translate(W / 2, 72);
+        ctx.rotate(-0.025);
+        ctx.fillStyle = 'rgba(242, 148, 135, 0.62)';
+        ctx.fillRect(-130, -24, 260, 44);
+        ctx.restore();
+
+        ctx.fillStyle = '#C2410C';
+        ctx.textAlign = 'left';
+        ctx.font = '900 30px sans-serif';
+        ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 76, 916);
+        if (titleText) {
+          ctx.fillStyle = '#292524';
+          ctx.font = '900 38px sans-serif';
+          drawWrappedCanvasText(ctx, titleText, 76, 976, W - 152, 50, 2);
+        }
+        ctx.strokeStyle = 'rgba(180, 130, 90, 0.35)';
+        ctx.lineWidth = 2;
+        for (let ly = 1126; ly <= 1254; ly += 54) {
+          ctx.beginPath(); ctx.moveTo(76, ly); ctx.lineTo(W - 76, ly); ctx.stroke();
+        }
+        if (diaryText) {
+          ctx.fillStyle = '#44403C';
+          ctx.font = '600 30px sans-serif';
+          drawWrappedCanvasText(ctx, diaryText, 76, 1114, W - 152, 54, 3);
+        }
+        drawPostcardStamp(ctx, W, H, d);
+        return;
+      }
+
+      // polaroid
       ctx.fillStyle = '#FFFDF8';
       ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = 'rgba(242, 148, 135, 0.35)';
@@ -7832,49 +8100,105 @@
       drawRoundedRectPath(ctx, 28, 28, W - 56, H - 56, 26);
       ctx.stroke();
 
-      // 多圖拼貼照片區
-      const px = 64, py = 64, pw = W - 128, ph = 780;
-      drawPostcardPhotoCollage(ctx, imgs, px, py, pw, ph);
+      drawPostcardPhotoCollage(ctx, imgs, 64, 64, W - 128, 780, 22);
 
-      // 疊上微微傾斜的正方形印章（右下角；多圖時微縮避讓照片內容）
-      const stSize = imgs.length >= 3 ? 228 : 258;
-      const stX = W - 62 - stSize / 2;
-      const stY = py + ph + (imgs.length >= 3 ? 54 : 18);
-      ctx.save();
-      ctx.translate(stX, stY);
-      ctx.rotate(-0.055);
-      ctx.fillStyle = 'rgba(255, 253, 248, 0.97)';
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.2)';
-      ctx.shadowBlur = 22;
-      ctx.shadowOffsetY = 8;
-      drawRoundedRectPath(ctx, -stSize / 2 - 10, -stSize / 2 - 10, stSize + 20, stSize + 20, 24);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      if (postcardStampImg) {
-        ctx.drawImage(postcardStampImg, -stSize / 2, -stSize / 2, stSize, stSize);
-      } else {
-        ctx.textAlign = 'center';
-        ctx.font = imgs.length >= 3 ? '108px sans-serif' : '124px sans-serif';
-        ctx.fillText(d.stampEmoji || '🗾', 0, imgs.length >= 3 ? 38 : 44);
-      }
-      ctx.restore();
-
-      // 下方資訊與小日記
       ctx.fillStyle = '#EA7E56';
       ctx.textAlign = 'left';
       ctx.font = '900 30px sans-serif';
       ctx.fillText(`DAY ${d.day}  ·  ${d.date}`, 72, 922);
-      ctx.fillStyle = '#1E293B';
-      ctx.font = '900 38px sans-serif';
-      drawWrappedCanvasText(ctx, `${d.city}｜${d.title}`, 72, 982, W - 144 - stSize - 32, 50, 2);
-
+      if (titleText) {
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '900 38px sans-serif';
+        drawWrappedCanvasText(ctx, titleText, 72, 982, W - 144, 50, 2);
+      }
       ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(72, 1084); ctx.lineTo(W - 72, 1084); ctx.stroke();
+      if (diaryText) {
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 30px sans-serif';
+        drawWrappedCanvasText(ctx, diaryText, 72, 1142, W - 144, 48, 3);
+      }
+      drawPostcardStamp(ctx, W, H, d);
+    }
 
-      ctx.fillStyle = '#334155';
-      ctx.font = '600 30px sans-serif';
-      drawWrappedCanvasText(ctx, diary || '2027 日本 13 日勇闖冒險・這一天值得好好收藏。', 72, 1142, W - 144, 48, 3);
+    function syncPostcardControlPills() {
+      document.querySelectorAll('[data-pclayout]').forEach((b) => b.classList.toggle('active', b.dataset.pclayout === postcardLayout));
+      document.querySelectorAll('[data-pcbg]').forEach((b) => b.classList.toggle('active', b.dataset.pcbg === postcardStampBg));
+      document.querySelectorAll('[data-pcpos]').forEach((b) => b.classList.toggle('active', b.dataset.pcpos === postcardStampPos));
+      const sv = $id('pc-stamp-size-val');
+      if (sv) sv.textContent = String(postcardStampSize);
+      const sr = $id('pc-stamp-size');
+      if (sr) sr.value = String(postcardStampSize);
+    }
+    function schedulePostcardRedraw() {
+      if (postcardDrawTimer) clearTimeout(postcardDrawTimer);
+      postcardDrawTimer = setTimeout(() => {
+        const cvs = $id('pc-preview-canvas');
+        if (cvs) renderPostcardToCanvas(cvs);
+      }, 60);
+    }
+    function setPostcardLayout(layout) {
+      hapticTap();
+      postcardLayout = layout;
+      if (postcardStampPos === 'custom') postcardStampPos = 'br';
+      syncPostcardControlPills();
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) renderPostcardToCanvas(cvs);
+    }
+    function setPostcardStampBg(mode) {
+      hapticTap();
+      postcardStampBg = mode === 'sticker' ? 'sticker' : 'transparent';
+      syncPostcardControlPills();
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) renderPostcardToCanvas(cvs);
+    }
+    function setPostcardStampPos(pos) {
+      hapticTap();
+      postcardStampPos = pos;
+      if (pos !== 'none' && pos !== 'custom') {
+        const c = getStampCoordsForPreset(pos, postcardLayout, 1080, 1350, postcardStampSize);
+        postcardStampNorm = { x: c.x / 1080, y: c.y / 1350 };
+      }
+      syncPostcardControlPills();
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) renderPostcardToCanvas(cvs);
+    }
+    function onPostcardSizeInput(val) {
+      postcardStampSize = Math.max(150, Math.min(320, Number(val) || 230));
+      const sv = $id('pc-stamp-size-val');
+      if (sv) sv.textContent = String(postcardStampSize);
+      const cvs = $id('pc-preview-canvas');
+      if (cvs) renderPostcardToCanvas(cvs);
+    }
+
+    function bindPostcardDragHandlers() {
+      const cvs = $id('pc-preview-canvas');
+      if (!cvs || cvs.dataset.dragBound === '1') return;
+      cvs.dataset.dragBound = '1';
+      const moveFromEvent = (e) => {
+        if (postcardStampPos === 'none') return;
+        const rect = cvs.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(0.08, Math.min(0.92, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0.06, Math.min(0.94, (e.clientY - rect.top) / rect.height));
+        postcardStampNorm = { x: nx, y: ny };
+        postcardStampPos = 'custom';
+        syncPostcardControlPills();
+        renderPostcardToCanvas(cvs);
+      };
+      cvs.addEventListener('pointerdown', (e) => {
+        postcardDragging = true;
+        try { cvs.setPointerCapture(e.pointerId); } catch {}
+        moveFromEvent(e);
+      });
+      cvs.addEventListener('pointermove', (e) => {
+        if (!postcardDragging) return;
+        moveFromEvent(e);
+      });
+      const endDrag = () => { postcardDragging = false; };
+      cvs.addEventListener('pointerup', endDrag);
+      cvs.addEventListener('pointercancel', endDrag);
     }
 
     function renderPostcardPickerStrip() {
@@ -7939,15 +8263,22 @@
       postcardPhotos = await getPassportDayPhotos(postcardDayIdx);
       postcardSelectedIds = postcardPhotos.slice(0, 4).map((p) => p.id);
       postcardStampImg = customStampUrls[postcardDayIdx] ? await loadImageForCanvas(customStampUrls[postcardDayIdx]) : null;
+      postcardStampBg = 'transparent';
+      if (postcardStampPos === 'custom') postcardStampPos = 'br';
+      postcardStampSize = postcardPhotos.length >= 3 ? 220 : 250;
 
+      if ($id('pc-title-input')) $id('pc-title-input').value = `${d.city}｜${d.title}`;
+      if ($id('pc-diary-input')) $id('pc-diary-input').value = safeGetStr('jp27-diary-' + postcardDayIdx, '').trim() || '2027 日本 13 日勇闖冒險・這一天值得好好收藏。';
       const sub = $id('pc-subtitle');
       if (sub) {
         sub.textContent = postcardPhotos.length >= 2
-          ? `Day ${d.day}・共 ${postcardPhotos.length} 張照片，已自動拼貼（可自選 1～4 張）`
+          ? `Day ${d.day}・共 ${postcardPhotos.length} 張照片，已自動拼貼（可拖曳印章＆自訂文字）`
           : `Day ${d.day}・${d.shortDate} ${d.city}`;
       }
+      syncPostcardControlPills();
       renderPostcardPickerStrip();
       openModal('modal-postcard');
+      bindPostcardDragHandlers();
       const cvs = $id('pc-preview-canvas');
       if (cvs) await renderPostcardToCanvas(cvs);
     }
