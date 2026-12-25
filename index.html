@@ -2028,7 +2028,7 @@
                 <span id="cs-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/75 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300">尚未生成</span>
               </div>
               <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                AI 會自動讀這一天上傳的照片（最多取前 4 張）＋城市與日記重點，刻出一枚獨一無二的日式紀念章。
+                AI 會從這一天上傳的照片（最多融合前 4 張）各抓一個代表元素，組合成一枚獨一無二的日式紀念章。
               </p>
             </div>
           </div>
@@ -5199,13 +5199,30 @@
       }).filter(Boolean);
       if (!imageParts.length) throw new Error('沒有可用的照片資料');
 
+      // 替每張照片加上明確編號標籤，提升多圖融合時對每一張元素的注意力
+      const labeledImageParts = [];
+      imageParts.forEach((imgPart, idx) => {
+        labeledImageParts.push({ text: `Photo ${idx + 1}:` });
+        labeledImageParts.push(imgPart);
+      });
+
+      const n = imageParts.length;
+      const photoListLabel = Array.from({ length: n }, (_, i) => `Photo ${i + 1}`).join(', ');
+      const motifInstruction = n >= 2
+        ? [
+            `There are EXACTLY ${n} travel photos labeled ${photoListLabel}.`,
+            `You MUST extract ONE distinct, clearly recognizable iconic motif from EACH of the ${n} photos (${photoListLabel}) and harmoniously combine ALL ${n} motifs into ONE unified circular Japanese vintage eki-stamp (souvenir rubber stamp).`,
+            `CRITICAL: Do NOT pick only one photo and ignore the others! Every single photo (${photoListLabel}) MUST be represented in the stamp artwork.`,
+            `Composition layout: weave all ${n} simplified motifs together like an authentic artisan Japanese station commemorative collage stamp — place the main landmark/architecture in the upper or background layer, secondary scenery/vehicle/building in the mid-ground, and food/objects/animals/small details neatly in the foreground or flanking curved arcs with clean negative space and subtle overlapping vignettes (or balanced split-emblem composition) so every single element reads distinctly without looking cluttered.`
+          ].join(' ')
+        : 'Look at this Japan travel photo (Photo 1), identify its single most iconic, charming highlight (landmark, food, animal, vehicle, or scene), and design ONE circular Japanese vintage eki-stamp (souvenir rubber stamp) centered on that highlight.';
+
       const prompt = [
-        'Look at these travel photos from Japan and identify the single most iconic, memorable, charming highlight (landmark, food, animal, vehicle, or scene).',
-        'Design ONE circular Japanese vintage eki-stamp (rubber souvenir travel stamp) inspired by that highlight.',
-        `Ink color: ONLY ${inkInfo.prompt}, distressed slightly like hand-pressed rubber stamp ink with crisp carved linocut/woodblock lines and bold silhouette clarity.`,
-        `Frame & minimal legible text inside the double circular stamp border: top arc "DAY ${dayObj.day} · ${dayObj.shortDate}", bottom arc "${dayObj.city}".`,
+        motifInstruction,
+        `Ink color: ONLY ${inkInfo.prompt}, slightly distressed like hand-pressed rubber stamp ink with unified crisp carved linocut/woodblock line weight and bold silhouette clarity.`,
+        `Frame & crisp, accurately spelled legible text inside the double circular stamp border: top arc "DAY ${dayObj.day} · ${dayObj.shortDate}", bottom arc "${dayObj.city}".`,
         `Day theme context: ${dayObj.title}.` + (diarySnippet ? ` Traveler note: ${diarySnippet.slice(0, 120)}.` : ''),
-        'Keep the composition centered, clean, balanced, recognizable even as a small 44px icon, with crisp silhouette edges, zero white outline, zero outer glow, zero drop shadow, and no extra clutter outside the round stamp ring.'
+        'Keep the circular stamp centered, balanced, rich yet clean, recognizable at both full screen and small icon sizes, with crisp silhouette edges, zero white outline, zero outer glow, zero drop shadow, and no extra marks outside the round stamp ring.'
       ].join(' ');
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -5213,7 +5230,7 @@
         const imageConfig = { aspectRatio: '1:1', imageSize: '1K' };
         if (useTransparent) imageConfig.background = 'TRANSPARENT';
         return {
-          contents: [{ role: 'user', parts: [...imageParts, { text: prompt }] }],
+          contents: [{ role: 'user', parts: [...labeledImageParts, { text: prompt }] }],
           generationConfig: {
             responseModalities: ['IMAGE'],
             imageConfig
@@ -5295,7 +5312,7 @@
       const diaryText = safeGetStr('jp27-diary-' + dayIdx, '').trim();
 
       if (btn) { btn.disabled = true; btn.textContent = '🎨 AI 正在雕刻今日專屬印章...'; }
-      showStampStudioMsg(`正在分析 ${Math.min(photos.length, 4)} 張照片並交給 ${getStampModel()} 刻製專屬橡皮章（約需 8–20 秒）…`);
+      showStampStudioMsg(`正在融合 ${Math.min(photos.length, 4)} 張照片的代表元素，交給 ${getStampModel()} 刻製專屬橡皮章（約需 10–25 秒）…`);
 
       try {
         const blob = await callGeminiImageStampApi(photos, dayObj, diaryText, inkKey);
