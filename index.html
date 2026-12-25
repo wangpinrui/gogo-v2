@@ -2318,6 +2318,7 @@
         <h3 class="text-xl font-black">💾 備份與還原</h3>
         <button type="button" onclick="closeModal('modal-backup')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
       </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">備份包含行程、設定、清單、票券編號與文字紀錄；高畫質票券 QR 圖片與護照照片改存於本機 IndexedDB（避免撐爆容量），不包含在文字備份內。</p>
       <textarea id="backup-json-area" rows="6" placeholder="點擊下方「產生並複製」或貼上先前的備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm">📋 產生並複製</button>
@@ -2760,7 +2761,11 @@
     let currentDayIdx = 0;
     let passportDayIdx = 0;
     let ticketFilter = '全部';
-    let pendingTicketQr = '';
+    let pendingTicketQrBlob = null;
+    let pendingTicketQrPreview = '';
+    let ticketQrDB = null;
+    let ticketQrFallback = false;
+    const ticketQrUrls = {};
     let recRegionFilter = '全部';
     let recTagFilter = '全部情境';
     let liveWeatherOverride = null;
@@ -2829,6 +2834,7 @@
       window.addEventListener('scroll', onWindowScroll, { passive: true });
       window.addEventListener('resize', onWindowResize, { passive: true });
       initPhotoDB();
+      initTicketQrDB();
     }
 
     function isPowerSaveEnabled() {
@@ -3968,41 +3974,201 @@
       navigateTab('tickets');
     }
 
+    /* === 票券 QR 圖片改存獨立 IndexedDB（jp27ticketqr_v1）：不佔 5MB localStorage、保留高畫質 === */
+    function dataUrlToBlob(dataUrl) {
+      try {
+        const parts = String(dataUrl).split(',');
+        if (parts.length !== 2) return null;
+        const mimeMatch = /^data:(image\/[a-zA-Z0-9.+-]+);base64$/.exec(parts[0]);
+        if (!mimeMatch) return null;
+        const bin = atob(parts[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mimeMatch[1] });
+      } catch {
+        return null;
+      }
+    }
+
+    function setCachedTicketQrUrl(id, blob) {
+      if (ticketQrUrls[id]) {
+        try { URL.revokeObjectURL(ticketQrUrls[id]); } catch {}
+      }
+      ticketQrUrls[id] = URL.createObjectURL(blob);
+      return ticketQrUrls[id];
+    }
+
+    function getTicketQrSrc(t) {
+      if (!t) return '';
+      if (ticketQrUrls[t.id]) return ticketQrUrls[t.id];
+      return safeImgSrc(t.qr);
+    }
+
+    function initTicketQrDB() {
+      if (!window.indexedDB) { ticketQrFallback = true; return; }
+      let settled = false;
+      const tid = setTimeout(() => {
+        if (!settled) { settled = true; ticketQrFallback = true; }
+      }, 4000);
+      try {
+        const req = indexedDB.open('jp27ticketqr_v1', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('qr')) db.createObjectStore('qr', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(tid);
+          ticketQrDB = e.target.result;
+          loadAllTicketQrsFromDB();
+        };
+        req.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(tid);
+          ticketQrFallback = true;
+        };
+      } catch {
+        settled = true;
+        clearTimeout(tid);
+        ticketQrFallback = true;
+      }
+    }
+
+    function loadAllTicketQrsFromDB() {
+      if (!ticketQrDB) return;
+      try {
+        const req = ticketQrDB.transaction('qr', 'readonly').objectStore('qr').getAll();
+        req.onsuccess = () => {
+          const rows = Array.isArray(req.result) ? req.result : [];
+          rows.forEach((row) => {
+            if (row && row.id && row.blob instanceof Blob) {
+              setCachedTicketQrUrl(row.id, row.blob);
+            }
+          });
+          migrateLegacyTicketQrs();
+        };
+      } catch {}
+    }
+
+    /* 將舊版 localStorage 內的 Base64 t.qr 自動搬移至 IndexedDB，釋放 5MB 空間 */
+    function migrateLegacyTicketQrs() {
+      const list = ensureDefaultTickets(false);
+      const legacy = list.filter((t) => safeImgSrc(t.qr));
+      if (!legacy.length) {
+        renderTicketsSection();
+        return;
+      }
+      if (!ticketQrDB || ticketQrFallback) {
+        renderTicketsSection();
+        return;
+      }
+      let tx;
+      try {
+        tx = ticketQrDB.transaction('qr', 'readwrite');
+      } catch {
+        renderTicketsSection();
+        return;
+      }
+      const store = tx.objectStore('qr');
+      legacy.forEach((t) => {
+        const blob = dataUrlToBlob(t.qr);
+        if (!blob) return;
+        store.put({ id: t.id, blob, updatedAt: Date.now() });
+        setCachedTicketQrUrl(t.id, blob);
+        t.hasQr = true;
+        delete t.qr;
+      });
+      tx.oncomplete = () => {
+        safeSetObj('jp27-tickets', list);
+        renderTicketsSection();
+      };
+      tx.onerror = () => renderTicketsSection();
+    }
+
+    function saveTicketQrToDB(id, blob, onDone) {
+      setCachedTicketQrUrl(id, blob);
+      if (ticketQrDB && !ticketQrFallback) {
+        try {
+          const tx = ticketQrDB.transaction('qr', 'readwrite');
+          tx.objectStore('qr').put({ id, blob, updatedAt: Date.now() });
+          tx.oncomplete = () => onDone && onDone(true);
+          tx.onerror = () => onDone && onDone(false);
+          return;
+        } catch {}
+      }
+      if (onDone) onDone(false);
+    }
+
+    function deleteTicketQrFromDB(id) {
+      if (ticketQrUrls[id]) {
+        try { URL.revokeObjectURL(ticketQrUrls[id]); } catch {}
+        delete ticketQrUrls[id];
+      }
+      if (ticketQrDB && !ticketQrFallback) {
+        try {
+          ticketQrDB.transaction('qr', 'readwrite').objectStore('qr').delete(id);
+        } catch {}
+      }
+    }
+
     function handleTicketQrSelect(input) {
       if (!input.files || !input.files[0]) return;
-      compressQrImageFile(input.files[0], (dataUrl) => {
-        pendingTicketQr = dataUrl;
-        $id('tk-qr-preview-img').src = pendingTicketQr;
+      compressQrImageFile(input.files[0], (blob) => {
+        if (!blob) return showToast('⚠️ 圖片讀取失敗，請改選其他圖片');
+        if (pendingTicketQrPreview) {
+          try { URL.revokeObjectURL(pendingTicketQrPreview); } catch {}
+        }
+        pendingTicketQrBlob = blob;
+        pendingTicketQrPreview = URL.createObjectURL(blob);
+        $id('tk-qr-preview-img').src = pendingTicketQrPreview;
         $id('tk-qr-preview-wrap').classList.remove('hidden');
         $id('tk-qr-preview-wrap').classList.add('flex');
       });
     }
 
+    /* 改存 IndexedDB 後無須激進壓縮：1.5MB 以下且 PNG 截圖原檔直存保留銳利邊緣；超大圖才溫和縮至 1600px / 0.92 */
     function compressQrImageFile(file, onDone) {
-      const rd = new FileReader();
-      rd.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          let w = img.width, h = img.height, max = 960;
-          if (Math.max(w, h) > max) {
-            if (w >= h) { h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
-          }
-          c.width = w; c.height = h;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          onDone(c.toDataURL('image/jpeg', 0.85));
-        };
-        img.src = e.target.result;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        const needResize = Math.max(img.width, img.height) > max;
+        const isSmallDirect = !needResize && file.size <= 1.5 * 1024 * 1024 && /^image\/(png|jpe?g|webp)$/i.test(file.type || '');
+        if (isSmallDirect) {
+          URL.revokeObjectURL(url);
+          onDone(file);
+          return;
+        }
+        const c = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (needResize) {
+          if (w >= h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        c.toBlob((blob) => onDone(blob || file), outType, 0.92);
       };
-      rd.readAsDataURL(file);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        onDone(file);
+      };
+      img.src = url;
     }
 
     function clearPendingTicketQr() {
-      pendingTicketQr = '';
+      pendingTicketQrBlob = null;
+      if (pendingTicketQrPreview) {
+        try { URL.revokeObjectURL(pendingTicketQrPreview); } catch {}
+        pendingTicketQrPreview = '';
+      }
       const inp = $id('tk-file-input');
       if (inp) inp.value = '';
       $id('tk-qr-preview-wrap')?.classList.add('hidden');
@@ -4018,19 +4184,21 @@
       const buyType = $id('tk-buy-type')?.value || '事前預訂';
       const price = ($id('tk-price')?.value || '').trim();
       const list = ensureDefaultTickets(false);
+      const id = 'tk_' + Date.now();
+      const qrBlob = pendingTicketQrBlob;
       list.unshift({
-        id: 'tk_' + Date.now(),
+        id,
         title,
         day: $id('tk-day').value,
         buyType,
         price,
-        ready: buyType === '已預約' || Boolean(pendingTicketQr),
+        ready: buyType === '已預約' || Boolean(qrBlob),
         code: $id('tk-code').value.trim(),
         url,
         note: $id('tk-note').value.trim(),
-        qr: pendingTicketQr
+        hasQr: Boolean(qrBlob)
       });
-      if (!safeSetObj('jp27-tickets', list)) return showToast('⚠️ 瀏覽器空間不足，請刪除舊圖後重試');
+      if (!safeSetObj('jp27-tickets', list)) return showToast('⚠️ 瀏覽器空間不足，請刪除舊資料後重試');
       $id('tk-title').value = '';
       $id('tk-price').value = '';
       $id('tk-code').value = '';
@@ -4038,8 +4206,15 @@
       $id('tk-note').value = '';
       clearPendingTicketQr();
       $id('tk-add-details')?.removeAttribute('open');
-      renderTicketsSection();
-      showToast(`🎫 已新增「${title}」`);
+      if (qrBlob) {
+        saveTicketQrToDB(id, qrBlob, (persisted) => {
+          renderTicketsSection();
+          showToast(persisted ? `🎫 已新增「${title}」（高畫質 QR 已存本機）` : `🎫 已新增「${title}」（QR 暫存於本次開啟）`);
+        });
+      } else {
+        renderTicketsSection();
+        showToast(`🎫 已新增「${title}」`);
+      }
     }
 
     function toggleTicketReady(id) {
@@ -4064,15 +4239,21 @@
       if (!input.files || !input.files[0] || !activeQrUploadTicketId) return;
       const targetId = activeQrUploadTicketId;
       activeQrUploadTicketId = null;
-      compressQrImageFile(input.files[0], (dataUrl) => {
+      compressQrImageFile(input.files[0], (blob) => {
+        if (!blob) return showToast('⚠️ 圖片讀取失敗，請改選其他圖片');
         const list = ensureDefaultTickets(false);
         const target = list.find((t) => t.id === targetId);
         if (!target) return;
-        target.qr = dataUrl;
+        target.hasQr = true;
+        delete target.qr;
         target.ready = true;
-        if (!safeSetObj('jp27-tickets', list)) return showToast('⚠️ 瀏覽器空間不足，請先清理舊照片');
-        renderTicketsSection();
-        showToast(`📲 已存入「${target.title}」QR 碼並標記備妥！`);
+        safeSetObj('jp27-tickets', list);
+        saveTicketQrToDB(targetId, blob, (persisted) => {
+          renderTicketsSection();
+          showToast(persisted
+            ? `📲 已高畫質存入「${target.title}」QR 碼並標記備妥！`
+            : `📲 已暫存「${target.title}」QR 碼（此瀏覽器模式不支援永久存圖）`);
+        });
       });
       input.value = '';
     }
@@ -4113,17 +4294,20 @@
 
     function deleteTicketItem(id) {
       hapticTap();
+      deleteTicketQrFromDB(id);
       safeSetObj('jp27-tickets', ensureDefaultTickets(false).filter((t) => t.id !== id));
       renderTicketsSection();
-      showToast('🗑️ 已刪除票券（隨時可點「補齊預設」復原）');
+      showToast('🗑️ 已刪除票券與其 QR 圖片（隨時可點「補齊預設」復原）');
     }
 
     function openQrModal(id) {
       const t = ensureDefaultTickets(false).find((x) => x.id === id);
-      if (!t || !t.qr) return;
+      if (!t) return;
+      const src = getTicketQrSrc(t);
+      if (!src) return;
       $id('qrf-day').textContent = t.day;
       $id('qrf-title').textContent = t.title;
-      $id('qrf-img').src = safeImgSrc(t.qr);
+      $id('qrf-img').src = src;
       $id('qrf-note').textContent = t.note || '';
       if (t.code) {
         $id('qrf-code').textContent = t.code;
@@ -4195,7 +4379,7 @@
 
               <h3 class="font-black text-base leading-snug break-words">${escapeHtml(t.title)}</h3>
 
-              ${safeImgSrc(t.qr) ? `<button type="button" onclick="openQrModal('${escapeJs(t.id)}')" class="w-full p-2.5 rounded-2xl bg-white border border-slate-200 flex flex-col items-center gap-1"><img src="${escapeHtml(safeImgSrc(t.qr))}" alt="QR" class="max-h-32 w-auto object-contain" /><span class="text-[11px] font-black text-sky-600">🔍 點擊白底全螢幕掃描</span></button>` : ''}
+              ${getTicketQrSrc(t) ? `<button type="button" onclick="openQrModal('${escapeJs(t.id)}')" class="w-full p-2.5 rounded-2xl bg-white border border-slate-200 flex flex-col items-center gap-1"><img src="${escapeHtml(getTicketQrSrc(t))}" alt="QR" loading="lazy" decoding="async" class="max-h-32 w-auto object-contain" /><span class="text-[11px] font-black text-sky-600">🔍 點擊白底全螢幕掃描</span></button>` : ''}
 
               ${t.code ? `<div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/60 dark:bg-slate-800/60 text-xs"><span class="font-mono font-black truncate">${escapeHtml(t.code)}</span><button type="button" onclick="copyFlightCode('${escapeJs(t.code)}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-black shrink-0 active:scale-95">複製</button></div>` : ''}
 
@@ -4206,7 +4390,7 @@
               ${safeHttpUrl(t.url) ? `<a href="${escapeHtml(safeHttpUrl(t.url))}" target="_blank" rel="noopener noreferrer" class="native-ext-link w-full py-2 rounded-xl bg-sky-500 text-white text-xs font-black shadow-sm">🔗 開啟購票 / 電子憑證連結</a>` : ''}
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="triggerCardQrUpload('${escapeJs(t.id)}')" class="flex-1 py-2 px-2.5 rounded-xl bg-amber-400/25 text-amber-900 dark:text-amber-200 font-black text-xs active:scale-95 transition">
-                  ${t.qr ? '🔄 更換 QR' : '📲 上傳 QR'}
+                  ${(t.hasQr || getTicketQrSrc(t)) ? '🔄 更換 QR' : '📲 上傳 QR'}
                 </button>
                 <button type="button" onclick="openEditTicketModal('${escapeJs(t.id)}')" class="flex-1 py-2 px-2.5 rounded-xl liquid-glass font-bold text-xs active:scale-95 transition">✏️ 編輯代號</button>
                 <button type="button" onclick="deleteTicketItem('${escapeJs(t.id)}')" class="py-2 px-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-xs active:scale-95 transition" title="刪除此票券">🗑️</button>
