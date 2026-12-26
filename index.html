@@ -1293,41 +1293,19 @@
       opacity: 1;
       pointer-events: auto;
     }
-    #fab-trail-layer {
+    #fab-liquid-canvas {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 38;
       pointer-events: none;
-      filter: url(#goo-fab);
       opacity: 0;
-      transition: opacity 0.14s ease;
+      transition: opacity 0.12s ease;
     }
-    #fab-trail-layer.active {
+    #fab-liquid-canvas.active {
       opacity: 1;
     }
-    .fab-trail-dot,
-    .fab-anchor-drop,
-    .fab-bridge-dot {
-      position: fixed;
-      left: 0;
-      top: 0;
-      border-radius: 9999px;
-      background: #EA7E56;
-      will-change: transform, opacity;
-      pointer-events: none;
-      transform-origin: center;
-    }
-    #fab-anchor { width: 58px; height: 58px; margin: -29px 0 0 -29px; opacity: 0; }
-    .fab-bridge-dot { width: 40px; height: 40px; margin: -20px 0 0 -20px; opacity: 0; }
-    #fab-t0 { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
-    #fab-t1 { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
-    #fab-t2 { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
-    #fab-t3 { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
-    #fab-t4 { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
-    #fab-t5 { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-    html.dark .fab-trail-dot,
-    html.dark .fab-anchor-drop,
-    html.dark .fab-bridge-dot { background: #E06D5E; }
 
     #fab-dock {
       position: fixed;
@@ -1345,7 +1323,7 @@
     }
     body.modal-open #fab-dock,
     body.modal-open #fab-backdrop,
-    body.modal-open #fab-trail-layer {
+    body.modal-open #fab-liquid-canvas {
       opacity: 0 !important;
       pointer-events: none !important;
     }
@@ -1423,9 +1401,12 @@
       transform: scale(0.92);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
+    #fab-dock.moving #fab-main,
+    #fab-dock.springing #fab-main {
+      transition: box-shadow 0.2s ease;
+    }
     #fab-dock.moving #fab-main {
       cursor: grabbing;
-      transform: scale(1.09);
       box-shadow: 0 18px 36px rgba(234, 126, 86, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
     .fab-item {
@@ -1484,12 +1465,11 @@
       opacity: 1;
       transform: translateX(var(--hint-x, -50%)) translateY(0);
     }
-    body.power-save .fab-goo-layer,
-    body.power-save #fab-trail-layer { filter: none !important; }
-    body.power-save #fab-trail-layer { display: none !important; }
+    body.power-save .fab-goo-layer { filter: none !important; }
+    body.power-save #fab-liquid-canvas { display: none !important; }
     @media (prefers-reduced-motion: reduce) {
-      .fab-goo-layer, #fab-trail-layer { filter: none !important; }
-      #fab-trail-layer { display: none !important; }
+      .fab-goo-layer { filter: none !important; }
+      #fab-liquid-canvas { display: none !important; }
       .fab-goo-sat, .fab-item, #fab-main { transition: none !important; }
     }
 
@@ -3366,21 +3346,7 @@
 
   <!-- 單顆 Liquid Gooey 懸浮球選單（自由拖移＋黏滯尾跡＋長按展開四顆選項） -->
   <div id="fab-backdrop" onclick="closeFabMenu()" aria-hidden="true"></div>
-  <div id="fab-trail-layer" aria-hidden="true">
-    <div class="fab-anchor-drop" id="fab-anchor"></div>
-    <div class="fab-bridge-dot" id="fab-b0"></div>
-    <div class="fab-bridge-dot" id="fab-b1"></div>
-    <div class="fab-bridge-dot" id="fab-b2"></div>
-    <div class="fab-bridge-dot" id="fab-b3"></div>
-    <div class="fab-bridge-dot" id="fab-b4"></div>
-    <div class="fab-bridge-dot" id="fab-b5"></div>
-    <div class="fab-trail-dot" id="fab-t0"></div>
-    <div class="fab-trail-dot" id="fab-t1"></div>
-    <div class="fab-trail-dot" id="fab-t2"></div>
-    <div class="fab-trail-dot" id="fab-t3"></div>
-    <div class="fab-trail-dot" id="fab-t4"></div>
-    <div class="fab-trail-dot" id="fab-t5"></div>
-  </div>
+  <canvas id="fab-liquid-canvas" aria-hidden="true"></canvas>
   <div id="fab-dock" role="navigation" aria-label="快捷切換球">
     <div id="fab-hint-pill">滑移至圖示放開切換</div>
     <div class="fab-goo-layer" aria-hidden="true">
@@ -8842,12 +8808,12 @@
        ========================================================= */
     const activeOrbInstances = new Map();
     const ORB_PALETTES = {
-      thinking:  ['#38BDF8', '#0EA5E9', '#818CF8'],
-      crafting:  ['#FFFFFF', '#FDE68A', '#FED7AA'],
-      listening: ['#FFFFFF', '#A7F3D0', '#6EE7B7'],
-      writing:   ['#FFFFFF', '#BAE6FD', '#C7D2FE'],
-      searching: ['#FFFFFF', '#7DD3FC', '#FDE68A'],
-      exporting: ['#FFFFFF', '#FDE68A', '#A7F3D0']
+      thinking:  { dots: ['#38BDF8', '#0EA5E9', '#818CF8', '#7DD3FC'], glow: 'rgba(56, 189, 248, 0.26)' },
+      crafting:  { dots: ['#FFFFFF', '#FDE68A', '#FED7AA', '#FDBA74'], glow: 'rgba(253, 230, 138, 0.28)' },
+      listening: { dots: ['#FFFFFF', '#A7F3D0', '#6EE7B7', '#34D399'], glow: 'rgba(110, 231, 183, 0.26)' },
+      writing:   { dots: ['#FFFFFF', '#BAE6FD', '#C7D2FE', '#E0F2FE'], glow: 'rgba(186, 230, 253, 0.24)' },
+      searching: { dots: ['#FFFFFF', '#7DD3FC', '#FDE68A', '#BAE6FD'], glow: 'rgba(125, 211, 252, 0.26)' },
+      exporting: { dots: ['#FFFFFF', '#FDE68A', '#A7F3D0', '#FEF3C7'], glow: 'rgba(253, 230, 138, 0.26)' }
     };
     function startThinkingOrb(canvas, state = 'thinking', size = 20) {
       if (!canvas) return;
@@ -8859,86 +8825,162 @@
       canvas.style.height = `${size}px`;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      const colors = ORB_PALETTES[state] || ORB_PALETTES.thinking;
+
+      const palette = ORB_PALETTES[state] || ORB_PALETTES.thinking;
+      const colors = palette.dots;
       const isLarge = size >= 28;
-      const count = state === 'writing'
-        ? (isLarge ? 5 : 4)
-        : (isLarge ? 10 : 6);
-      const dots = Array.from({ length: count }, (_, i) => ({
-        angle: (i / count) * Math.PI * 2,
-        phase: (i / count) * Math.PI * 2,
-        color: colors[i % colors.length]
-      }));
+      const count = state === 'writing' ? 5 : (isLarge ? 16 : 10);
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+      // Fibonacci 黃金角均勻分布 3D 球面點陣（顆顆分明不重疊、景深自然）
+      const pts = Array.from({ length: count }, (_, i) => {
+        const y0 = 1 - ((i + 0.5) / count) * 2;
+        const ringR = Math.sqrt(Math.max(0, 1 - y0 * y0));
+        const theta = goldenAngle * i;
+        return {
+          x0: Math.cos(theta) * ringR,
+          y0,
+          z0: Math.sin(theta) * ringR,
+          phi: theta,
+          ringIdx: i % 2,
+          angle: (i / count) * Math.PI * 2,
+          color: colors[i % colors.length]
+        };
+      });
+      const projected = pts.map(() => ({ sx: 0, sy: 0, sz: 0, r: 1, alpha: 1, color: '#fff', spark: 0 }));
 
       const drawFrame = (t) => {
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, size, size);
         const cx = size / 2, cy = size / 2;
-        const R = size * (isLarge ? 0.37 : 0.39);
-        const baseR = size * (isLarge ? 0.056 : 0.068);
-        dots.forEach((d, idx) => {
-          let x = cx, y = cy, r = baseR, alpha = 0.85;
-          if (state === 'listening') {
-            // 均勻外環 + 錯開脈動，每顆點保持清楚間距
-            const wave = (Math.sin(t * 5.0 + d.phase) + 1) * 0.5;
-            const rr = R * (0.76 + 0.24 * wave);
-            x = cx + Math.cos(d.angle + t * 0.7) * rr;
-            y = cy + Math.sin(d.angle + t * 0.7) * rr;
-            r = baseR * (0.75 + 0.42 * wave);
-            alpha = 0.45 + 0.55 * wave;
-          } else if (state === 'writing') {
-            // 4 顆清爽橫向波浪點
-            const sweep = Math.sin(t * 4.8 - idx * 0.95);
-            const span = size * 0.78;
-            x = cx + ((idx / Math.max(1, count - 1)) - 0.5) * span;
-            y = cy + sweep * (size * 0.16);
-            const lift = sweep * 0.5 + 0.5;
-            r = baseR * (0.82 + 0.32 * lift);
-            alpha = 0.45 + 0.55 * lift;
-          } else if (state === 'searching') {
-            // 乾淨單環追逐光點（無內外環重疊）
-            const a = d.angle + t * 2.8;
-            x = cx + Math.cos(a) * R;
-            y = cy + Math.sin(a) * R;
-            const pulse = (Math.sin(t * 4.6 - d.phase) + 1) * 0.5;
-            r = baseR * (0.68 + 0.46 * pulse);
-            alpha = 0.28 + 0.72 * pulse;
-          } else if (state === 'crafting') {
-            // 均勻間隔旋轉呼吸星環
-            const a = d.angle + t * 2.1;
-            const breath = (Math.sin(t * 3.0 + d.phase) + 1) * 0.5;
-            const rr = R * (0.8 + 0.2 * breath);
-            x = cx + Math.cos(a) * rr;
-            y = cy + Math.sin(a) * rr;
-            r = baseR * (0.72 + 0.42 * breath);
-            alpha = 0.42 + 0.58 * breath;
-          } else if (state === 'exporting') {
-            // 整齊呼吸外環
-            const breath = (Math.sin(t * 3.2) + 1) * 0.5;
-            const a = d.angle + t * 1.9;
-            const rr = R * (0.76 + 0.22 * breath);
-            x = cx + Math.cos(a) * rr;
-            y = cy + Math.sin(a) * rr;
-            r = baseR * (0.85 + 0.22 * breath);
-            alpha = 0.5 + 0.5 * breath;
-          } else {
-            // thinking: 乾淨 3D 軌道點陣，顆顆分明
-            const a = d.angle + t * 1.85;
-            const lat = (isLarge ? Math.sin(idx * 1.25 + t * 1.1) : Math.sin(d.phase + t * 1.2)) * 0.55;
-            const ringScale = isLarge ? (0.74 + 0.26 * Math.abs(Math.cos(idx * 0.9))) : 1;
-            x = cx + Math.cos(a) * R * ringScale;
-            y = cy + Math.sin(a) * R * 0.52 + lat * R * 0.42;
-            const depth = (Math.sin(a) + 1) * 0.5;
-            r = baseR * (0.64 + 0.48 * depth);
-            alpha = 0.32 + 0.68 * depth;
+        const R = size * (isLarge ? 0.37 : 0.38);
+        const baseR = size * (isLarge ? 0.044 : 0.056);
+
+        // 柔和核心微光（無 shadowBlur，手機 60fps 零負擔）
+        const haloPulse = 0.88 + 0.12 * Math.sin(t * 2.8);
+        const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.15 * haloPulse);
+        halo.addColorStop(0, palette.glow);
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.15 * haloPulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (state === 'writing') {
+          const span = size * 0.76;
+          for (let i = 0; i < count; i++) {
+            const phase = t * 4.6 - i * 0.88;
+            const wave = Math.sin(phase);
+            const lift = wave * 0.5 + 0.5;
+            const x = cx + ((i / (count - 1)) - 0.5) * span;
+            const y = cy + wave * (size * 0.16);
+            const r = baseR * (0.84 + 0.42 * lift);
+            ctx.globalAlpha = 0.34 + 0.66 * lift;
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            if (lift > 0.72) {
+              ctx.globalAlpha = (lift - 0.72) * 2.1;
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath();
+              ctx.arc(x - r * 0.22, y - r * 0.22, r * 0.38, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
-          ctx.globalAlpha = Math.max(0.22, Math.min(1, alpha));
+          ctx.restore();
+          return;
+        }
+
+        // 3D 雙軸進動與狀態專屬動態
+        const rotY = state === 'searching' ? t * 2.25
+          : state === 'crafting' ? t * 1.85
+          : state === 'exporting' ? t * 1.55
+          : t * 1.42;
+        const rotX = state === 'listening'
+          ? 0.35 + Math.sin(t * 1.5) * 0.2
+          : 0.46 + Math.sin(t * 0.85) * 0.24;
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        for (let i = 0; i < count; i++) {
+          const p = pts[i];
+          let x = p.x0, y = p.y0, z = p.z0;
+          let radial = 1;
+          let spark = 0;
+
+          if (state === 'crafting') {
+            // 製作印章：微粒優雅旋入旋出、聚合呼吸
+            const swirl = rotY + p.y0 * 1.15 * Math.sin(t * 1.7);
+            const c = Math.cos(swirl), s = Math.sin(swirl);
+            x = p.x0 * c - p.z0 * s;
+            z = p.x0 * s + p.z0 * c;
+            radial = 0.82 + 0.2 * ((Math.sin(t * 3.1 + p.phi) + 1) * 0.5);
+            spark = (Math.sin(t * 4.2 + p.phi) + 1) * 0.5;
+          } else if (state === 'exporting') {
+            // 匯出海報／明信片：雙向交錯 3D 環呼吸脈動
+            const dir = p.ringIdx === 0 ? 1 : -1;
+            const a = p.angle + t * 1.75 * dir;
+            const tilt = p.ringIdx === 0 ? 0.52 : -0.52;
+            const breath = 0.86 + 0.16 * ((Math.sin(t * 3.0 + p.ringIdx * Math.PI) + 1) * 0.5);
+            x = Math.cos(a) * breath;
+            y = Math.sin(a) * Math.sin(tilt) * breath;
+            z = Math.sin(a) * Math.cos(tilt) * breath;
+            spark = (Math.sin(t * 3.6 + p.angle) + 1) * 0.45;
+          } else {
+            const c = Math.cos(rotY), s = Math.sin(rotY);
+            x = p.x0 * c - p.z0 * s;
+            z = p.x0 * s + p.z0 * c;
+            if (state === 'listening') {
+              const rip = (Math.sin(p.y0 * 4.4 - t * 5.2) + 1) * 0.5;
+              radial = 0.78 + 0.28 * rip;
+              spark = rip;
+            } else if (state === 'searching') {
+              const merid = Math.atan2(x, z);
+              const sweep = Math.max(0, Math.cos(merid - t * 4.4));
+              spark = sweep * sweep;
+              radial = 0.92 + 0.14 * spark;
+            } else {
+              // thinking: 柔順 3D 球面微呼吸
+              radial = 0.92 + 0.1 * Math.sin(t * 2.5 + p.phi);
+            }
+          }
+
+          // 繞 X 軸微傾（建立真實球體透視）
+          const y1 = y * cosX - z * sinX;
+          const z1 = y * sinX + z * cosX;
+          const persp = 1 / (1 - z1 * 0.30);
+          const depth = Math.max(0, Math.min(1, (z1 + 1) * 0.5));
+
+          const out = projected[i];
+          out.sx = cx + x * radial * R * persp;
+          out.sy = cy + y1 * radial * R * persp;
+          out.sz = z1;
+          out.r = baseR * (0.56 + 0.62 * depth) * (1 + spark * 0.28);
+          out.alpha = Math.min(1, 0.24 + 0.76 * depth + spark * 0.25);
+          out.color = p.color;
+          out.spark = spark;
+        }
+
+        // 依深度 Z 由遠至近排序，前景點自然疊在背景點上方
+        projected.sort((a, b) => a.sz - b.sz);
+
+        for (let i = 0; i < count; i++) {
+          const d = projected[i];
+          ctx.globalAlpha = d.alpha;
           ctx.fillStyle = d.color;
           ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.arc(d.sx, d.sy, d.r, 0, Math.PI * 2);
           ctx.fill();
-        });
+          // 近景亮點加一顆微型玻璃反光
+          if (d.sz > 0.32 || d.spark > 0.68) {
+            ctx.globalAlpha = Math.min(0.85, 0.35 + d.spark * 0.45);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(d.sx - d.r * 0.24, d.sy - d.r * 0.24, d.r * 0.38, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
         ctx.restore();
       };
 
@@ -9019,19 +9061,22 @@
     let fabHoveredTab = '';
     let fabStartX = 0, fabStartY = 0;
     let fabOrigX = 0, fabOrigY = 0;
-    const FAB_SNAP_DIST = 165;
+    const FAB_SNAP_DIST = 172;
     let fabAnchorX = 0, fabAnchorY = 0;
     let fabAnchorActive = false;
     let fabAnchorSnapped = false;
+    let fabRecoil = null; // 彈斷後原位水滴＋微珠回彈消失動畫
     let fabTrailTargetX = 0, fabTrailTargetY = 0;
     let fabTrailRaf = null;
+    let fabCanvasW = 0, fabCanvasH = 0, fabCanvasDpr = 1;
+    let fabVelX = 0, fabVelY = 0;
+    let fabLastMoveX = 0, fabLastMoveY = 0, fabLastMoveT = 0;
+    let fabJellyPos = 0, fabJellyVel = 0;
     let fabTrailPts = [
-      { x: 0, y: 0, k: 0.52 },
-      { x: 0, y: 0, k: 0.40 },
-      { x: 0, y: 0, k: 0.30 },
-      { x: 0, y: 0, k: 0.23 },
-      { x: 0, y: 0, k: 0.17 },
-      { x: 0, y: 0, k: 0.12 }
+      { x: 0, y: 0, k: 0.60, r: 24 },
+      { x: 0, y: 0, k: 0.45, r: 19 },
+      { x: 0, y: 0, k: 0.33, r: 14 },
+      { x: 0, y: 0, k: 0.24, r: 9 }
     ];
 
     function clampFabPos(x, y) {
@@ -9160,81 +9205,305 @@
       return true;
     }
 
-    function hideAnchorAndBridge() {
-      const aEl = $id('fab-anchor');
-      if (aEl) aEl.style.opacity = '0';
-      for (let i = 0; i < 6; i++) {
-        const bEl = $id(`fab-b${i}`);
-        if (bEl) bEl.style.opacity = '0';
+    function ensureFabCanvasSize() {
+      const cvs = $id('fab-liquid-canvas');
+      if (!cvs) return null;
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (fabCanvasW !== vw || fabCanvasH !== vh || fabCanvasDpr !== dpr) {
+        fabCanvasW = vw;
+        fabCanvasH = vh;
+        fabCanvasDpr = dpr;
+        cvs.width = Math.round(vw * dpr);
+        cvs.height = Math.round(vh * dpr);
+      }
+      return cvs;
+    }
+
+    // 無自交 C1 公切線貝茲液態細頸（任何拉扯距離都能平滑收腰、不尖刺不中斷）
+    function drawMetaballBridge(ctx, x1, y1, r1, x2, y2, r2, maxDist, waistScale = 1) {
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      if (r1 <= 0.8 || r2 <= 0.8 || d <= Math.abs(r1 - r2) + 0.8 || d >= maxDist) return;
+      const ratio = Math.max(0, Math.min(1, d / maxDist));
+      const ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      const nx = -uy, ny = ux;
+
+      // 依拉伸比例微調圓周切點角，確保切線方向自然匯入細腰
+      let alpha = 1.14 - 0.34 * ratio;
+      // 若兩圓非常靠近，稍微張大切點角避免接觸點重疊
+      if (d < r1 + r2) {
+        const minA = Math.acos(Math.max(-0.9, Math.min(0.9, (d * 0.48) / Math.max(r1, r2))));
+        alpha = Math.max(alpha, Math.min(1.36, minA));
+      }
+      const cosA = Math.cos(alpha), sinA = Math.sin(alpha);
+      const surf1 = r1 * cosA;
+      const surf2 = d - r2 * cosA;
+      const midS = (surf1 + surf2) * 0.5;
+      const n1 = r1 * sinA, n2 = r2 * sinA;
+      const minR = Math.min(r1, r2);
+      // 細腰半寬恆大於 0（隨拉伸平滑收細，絕不交叉成尖點）
+      const waistR = Math.max(1.5, minR * Math.max(0.08, 0.58 * Math.pow(1 - ratio, 1.35)) * waistScale);
+
+      const s1 = Math.min(
+        Math.max(0, (n1 - waistR) / Math.max(0.22, cosA)),
+        Math.max(0, (midS - surf1) / Math.max(0.22, sinA)) * 0.92
+      );
+      const s2 = Math.min(
+        Math.max(0, (n2 - waistR) / Math.max(0.22, cosA)),
+        Math.max(0, (surf2 - midS) / Math.max(0.22, sinA)) * 0.92
+      );
+
+      const pt = (uOff, nOff) => [x1 + ux * uOff + nx * nOff, y1 + uy * uOff + ny * nOff];
+      const [p1tx, p1ty] = pt(surf1, n1);
+      const [p1bx, p1by] = pt(surf1, -n1);
+      const [p2tx, p2ty] = pt(surf2, n2);
+      const [p2bx, p2by] = pt(surf2, -n2);
+
+      const [c1tx, c1ty] = pt(surf1 + s1 * sinA, n1 - s1 * cosA);
+      const [c1bx, c1by] = pt(surf1 + s1 * sinA, -(n1 - s1 * cosA));
+      const [c2tx, c2ty] = pt(surf2 - s2 * sinA, n2 - s2 * cosA);
+      const [c2bx, c2by] = pt(surf2 - s2 * sinA, -(n2 - s2 * cosA));
+
+      ctx.beginPath();
+      ctx.moveTo(p1tx, p1ty);
+      ctx.bezierCurveTo(c1tx, c1ty, c2tx, c2ty, p2tx, p2ty);
+      ctx.lineTo(p2bx, p2by);
+      ctx.bezierCurveTo(c2bx, c2by, c1bx, c1by, p1bx, p1by);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawLiquidDropHighlight(ctx, x, y, r) {
+      if (r < 6) return;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(x - r * 0.28, y - r * 0.30, r * 0.34, r * 0.20, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function spawnAnchorRecoil(fromX, fromY, startR, toX, toY, pullX, pullY) {
+      const droplets = [0.22, 0.44, 0.66].map((t, i) => ({
+        x: fromX + (pullX - fromX) * t,
+        y: fromY + (pullY - fromY) * t,
+        tx: t < 0.5 ? toX : pullX,
+        ty: t < 0.5 ? toY : pullY,
+        r: Math.max(2.6, 5.8 - i * 1.1)
+      }));
+      fabRecoil = {
+        x: fromX, y: fromY, vx: 0, vy: 0,
+        tx: toX, ty: toY,
+        r: startR,
+        droplets
+      };
+    }
+
+    function applyFabMainJelly(stretchX, stretchY, angleRad) {
+      const main = $id('fab-main');
+      if (!main) return;
+      if (Math.abs(stretchX - 1) < 0.002 && Math.abs(stretchY - 1) < 0.002) {
+        main.style.transform = '';
+        $id('fab-dock')?.classList.remove('springing');
+        return;
+      }
+      if (angleRad) {
+        main.style.transform = `rotate(${angleRad.toFixed(3)}rad) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)}) rotate(${(-angleRad).toFixed(3)}rad)`;
+      } else {
+        main.style.transform = `scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`;
       }
     }
 
+    function triggerFabJelly(impulse = 0.14) {
+      if (!isFabTrailAllowed()) return;
+      fabJellyVel += impulse;
+      $id('fab-dock')?.classList.add('springing');
+      if (!fabTrailRaf) fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
+    }
+
     function renderFabTrailFrame() {
-      const layer = $id('fab-trail-layer');
-      if (!layer || !isFabTrailAllowed()) {
+      const cvs = ensureFabCanvasSize();
+      if (!cvs || !isFabTrailAllowed()) {
+        applyFabMainJelly(1, 1, 0);
         fabTrailRaf = null;
         return;
       }
+      const ctx = cvs.getContext('2d');
+      if (!ctx) { fabTrailRaf = null; return; }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const cLight = isDark ? '#EA8070' : '#F49D8F';
+      const cDeep  = isDark ? '#D15F50' : '#EA7E56';
+
+      // 1. 更新尾跡跟隨節點
       let moving = false;
       let tx = fabTrailTargetX, ty = fabTrailTargetY;
-      fabTrailPts.forEach((p, idx) => {
+      fabTrailPts.forEach((p) => {
         const dx = tx - p.x;
         const dy = ty - p.y;
         p.x += dx * p.k;
         p.y += dy * p.k;
-        if (Math.hypot(dx, dy) > 0.55) moving = true;
-        const el = $id(`fab-t${idx}`);
-        if (el) el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        if (Math.hypot(dx, dy) > 0.45) moving = true;
         tx = p.x;
         ty = p.y;
       });
 
-      // 原位黏滯水滴＋拉絲橋接水珠：拉越遠，留在原地的水滴越小、細頸越薄，超過門檻後彈斷
-      const headX = fabTrailPts[0].x, headY = fabTrailPts[0].y;
-      if (fabAnchorActive && !fabAnchorSnapped) {
-        const dist = Math.hypot(headX - fabAnchorX, headY - fabAnchorY);
-        if (dist >= FAB_SNAP_DIST) {
-          fabAnchorSnapped = true;
-          hideAnchorAndBridge();
-        } else {
-          const ratio = Math.min(1, dist / FAB_SNAP_DIST);
-          const aScale = Math.max(0.18, 1 - ratio * 0.82);
-          const aEl = $id('fab-anchor');
-          if (aEl) {
-            aEl.style.opacity = dist > 2 ? String((1 - ratio * 0.15).toFixed(2)) : '0';
-            aEl.style.transform = `translate3d(${fabAnchorX.toFixed(1)}px, ${fabAnchorY.toFixed(1)}px, 0) scale(${aScale.toFixed(3)})`;
-          }
-          for (let i = 0; i < 6; i++) {
-            const bEl = $id(`fab-b${i}`);
-            if (!bEl) continue;
-            if (dist < 10) { bEl.style.opacity = '0'; continue; }
-            const t = (i + 1) / 7;
-            const bx = fabAnchorX + (headX - fabAnchorX) * t;
-            const by = fabAnchorY + (headY - fabAnchorY) * t;
-            // 中段最細、兩端較粗，拉越遠整體越細
-            const waist = 1 - Math.sin(Math.PI * t) * 0.56;
-            const bScale = Math.max(0.16, (1 - ratio * 0.68) * waist * (0.72 + t * 0.28));
-            bEl.style.opacity = String((1 - ratio * 0.28).toFixed(2));
-            bEl.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) scale(${bScale.toFixed(3)})`;
-          }
-        }
+      // 2. 更新主球果凍彈簧物理（移動時微幅方向拉伸，放手時 Q 彈回穩）
+      let springing = false;
+      if (fabMode === 'move') {
+        fabVelX *= 0.80;
+        fabVelY *= 0.80;
+        const spd = Math.hypot(fabVelX, fabVelY);
+        const deform = Math.min(0.085, spd * 0.0028);
+        const ang = spd > 1 ? Math.atan2(fabVelY, fabVelX) : 0;
+        applyFabMainJelly(1.06 + deform, 1.06 - deform * 0.72, ang);
+        springing = true;
       } else {
-        hideAnchorAndBridge();
+        const force = -fabJellyPos * 0.26;
+        fabJellyVel = (fabJellyVel + force) * 0.72;
+        fabJellyPos += fabJellyVel;
+        if (Math.abs(fabJellyPos) > 0.002 || Math.abs(fabJellyVel) > 0.002) {
+          applyFabMainJelly(1 + fabJellyPos, 1 - fabJellyPos * 0.82, 0);
+          springing = true;
+        } else {
+          fabJellyPos = 0;
+          fabJellyVel = 0;
+          applyFabMainJelly(1, 1, 0);
+        }
       }
 
-      if (fabMode === 'move' || fabMode === 'menu' || moving) {
+      // 3. 繪製 Retina 液態層
+      ctx.save();
+      ctx.setTransform(fabCanvasDpr, 0, 0, fabCanvasDpr, 0, 0);
+      ctx.clearRect(0, 0, fabCanvasW, fabCanvasH);
+
+      const headX = fabTrailPts[0].x;
+      const headY = fabTrailPts[0].y;
+      const isMenuSlide = fabMode === 'menu';
+      const headR = isMenuSlide ? 15.5 : 27;
+      const grad = ctx.createLinearGradient(
+        Math.min(fabAnchorX, headX) - 30, Math.min(fabAnchorY, headY) - 30,
+        Math.max(fabAnchorX, headX) + 30, Math.max(fabAnchorY, headY) + 30
+      );
+      grad.addColorStop(0, cLight);
+      grad.addColorStop(1, cDeep);
+      ctx.fillStyle = grad;
+
+      // 3A. 移動／滑移中的連貫水滴尾跡（無自交公切線貝茲融合，零斷點）
+      const tailScale = isMenuSlide ? 0.64 : 1;
+      for (let i = 0; i < fabTrailPts.length; i++) {
+        const p = fabTrailPts[i];
+        const r = p.r * tailScale;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (i > 0) {
+          const prev = fabTrailPts[i - 1];
+          drawMetaballBridge(ctx, prev.x, prev.y, prev.r * tailScale, p.x, p.y, r, (prev.r + p.r) * 3.4, 1.15);
+        }
+      }
+      if (isMenuSlide) {
+        drawLiquidDropHighlight(ctx, headX, headY, headR);
+      }
+
+      // 3B. 原位黏滯水滴＋真液態拉絲細頸（拉開時原位水滴邊拉邊縮小，拉過門檻後彈斷回彈）
+      let lockedTarget = null;
+      if (isMenuSlide && fabHoveredTab) {
+        const hitEl = document.querySelector(`#fab-dock .fab-item[data-ftab="${fabHoveredTab}"]`);
+        if (hitEl) {
+          const hr = hitEl.getBoundingClientRect();
+          if (hr.width) lockedTarget = { x: hr.left + hr.width / 2, y: hr.top + hr.height / 2, r: 27 };
+        }
+      }
+
+      if (fabAnchorActive && !fabAnchorSnapped) {
+        const tipX = lockedTarget ? lockedTarget.x : headX;
+        const tipY = lockedTarget ? lockedTarget.y : headY;
+        const tipR = lockedTarget ? lockedTarget.r : headR;
+        const dist = Math.hypot(tipX - fabAnchorX, tipY - fabAnchorY);
+        const snapLimit = isMenuSlide ? 220 : FAB_SNAP_DIST;
+        if (dist >= snapLimit) {
+          fabAnchorSnapped = true;
+          const pullDx = (tipX - fabAnchorX) / Math.max(1, dist);
+          const pullDy = (tipY - fabAnchorY) / Math.max(1, dist);
+          spawnAnchorRecoil(
+            fabAnchorX + pullDx * 10, fabAnchorY + pullDy * 10, 9.5,
+            fabAnchorX, fabAnchorY, tipX, tipY
+          );
+          if (fabMode === 'move') triggerFabJelly(0.11);
+          hapticTap();
+        } else if (dist > 3) {
+          const ratio = Math.min(1, dist / snapLimit);
+          // 原位水滴隨距離平滑縮小，並帶一點表面張力的微幅前傾位移
+          const aR = isMenuSlide
+            ? Math.max(13, 26.5 * (1 - ratio * 0.48))
+            : Math.max(6.8, 27.5 * (1 - ratio * 0.74));
+          const shift = Math.min(9, dist * 0.07);
+          const ax = fabAnchorX + ((tipX - fabAnchorX) / dist) * shift;
+          const ay = fabAnchorY + ((tipY - fabAnchorY) / dist) * shift;
+
+          ctx.beginPath();
+          ctx.arc(ax, ay, aR, 0, Math.PI * 2);
+          ctx.fill();
+          drawMetaballBridge(ctx, ax, ay, aR, tipX, tipY, tipR, snapLimit + 20, isMenuSlide ? 1.08 : 0.96);
+          drawLiquidDropHighlight(ctx, ax, ay, aR);
+        }
+      }
+
+      // 3C. 長按滑移鎖定某顆選項時，手指水滴與目標圓鈕磁吸融合
+      if (lockedTarget) {
+        drawMetaballBridge(ctx, headX, headY, headR, lockedTarget.x, lockedTarget.y, lockedTarget.r, 96, 1.2);
+      }
+
+      // 3D. 彈斷後的原位回縮水滴與飛散微珠
+      let recoiling = false;
+      if (fabRecoil) {
+        const ax = (fabRecoil.tx - fabRecoil.x) * 0.28;
+        const ay = (fabRecoil.ty - fabRecoil.y) * 0.28;
+        fabRecoil.vx = (fabRecoil.vx + ax) * 0.70;
+        fabRecoil.vy = (fabRecoil.vy + ay) * 0.70;
+        fabRecoil.x += fabRecoil.vx;
+        fabRecoil.y += fabRecoil.vy;
+        fabRecoil.r *= 0.85;
+        if (fabRecoil.r > 0.8) {
+          ctx.beginPath();
+          ctx.arc(fabRecoil.x, fabRecoil.y, fabRecoil.r, 0, Math.PI * 2);
+          ctx.fill();
+          recoiling = true;
+        }
+        fabRecoil.droplets.forEach((dr) => {
+          dr.x += (dr.tx - dr.x) * 0.24;
+          dr.y += (dr.ty - dr.y) * 0.24;
+          dr.r *= 0.84;
+          if (dr.r > 0.6) {
+            ctx.beginPath();
+            ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2);
+            ctx.fill();
+            recoiling = true;
+          }
+        });
+        if (!recoiling) fabRecoil = null;
+      }
+
+      ctx.restore();
+
+      if (fabMode === 'move' || fabMode === 'menu' || moving || recoiling || springing) {
         fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
       } else {
-        hideAnchorAndBridge();
-        layer.classList.remove('active');
+        ctx.save();
+        ctx.setTransform(fabCanvasDpr, 0, 0, fabCanvasDpr, 0, 0);
+        ctx.clearRect(0, 0, fabCanvasW, fabCanvasH);
+        ctx.restore();
+        cvs.classList.remove('active');
         fabTrailRaf = null;
       }
     }
 
     function activateFabTrail(tx, ty, anchorX, anchorY) {
       if (!isFabTrailAllowed()) return;
-      const layer = $id('fab-trail-layer');
-      if (!layer) return;
+      const cvs = ensureFabCanvasSize();
+      if (!cvs) return;
       fabTrailTargetX = tx;
       fabTrailTargetY = ty;
       if (Number.isFinite(anchorX) && Number.isFinite(anchorY) && !fabAnchorActive) {
@@ -9242,20 +9511,28 @@
         fabAnchorY = anchorY;
         fabAnchorActive = true;
         fabAnchorSnapped = false;
+        fabRecoil = null;
       }
-      if (!layer.classList.contains('active')) {
+      if (!cvs.classList.contains('active')) {
         const cx = fabX + FAB_SIZE / 2;
         const cy = fabY + FAB_SIZE / 2;
         fabTrailPts.forEach((p) => { p.x = cx; p.y = cy; });
-        layer.classList.add('active');
+        cvs.classList.add('active');
       }
       if (!fabTrailRaf) fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
     }
 
-    function snapFabTrailToCore() {
+    function snapFabTrailToCore(withRecoil = false) {
+      if (withRecoil && fabAnchorActive && !fabAnchorSnapped) {
+        const headX = fabTrailPts[0].x, headY = fabTrailPts[0].y;
+        const dist = Math.hypot(headX - fabAnchorX, headY - fabAnchorY);
+        if (dist > 14) {
+          const rNow = Math.max(7, 27 * (1 - Math.min(1, dist / FAB_SNAP_DIST) * 0.72));
+          spawnAnchorRecoil(fabAnchorX, fabAnchorY, rNow, fabAnchorX, fabAnchorY, headX, headY);
+        }
+      }
       fabAnchorActive = false;
       fabAnchorSnapped = false;
-      hideAnchorAndBridge();
       fabTrailTargetX = fabX + FAB_SIZE / 2;
       fabTrailTargetY = fabY + FAB_SIZE / 2;
       if (isFabTrailAllowed() && !fabTrailRaf) {
@@ -9281,6 +9558,8 @@
     function openFabMenu() {
       const dock = $id('fab-dock'), bd = $id('fab-backdrop'), main = $id('fab-main'), ico = $id('fab-main-ico');
       if (!dock || dock.classList.contains('open')) return;
+      fabJellyPos = 0; fabJellyVel = 0;
+      applyFabMainJelly(1, 1, 0);
       applyFabArcOffsets(fabX, fabY);
       dock.classList.remove('moving');
       dock.classList.add('open');
@@ -9373,6 +9652,15 @@
         }
 
         if (fabMode === 'move') {
+          const now = performance.now();
+          const dt = Math.max(8, now - (fabLastMoveT || now));
+          if (fabLastMoveT) {
+            fabVelX = fabVelX * 0.55 + ((e.clientX - fabLastMoveX) / dt * 16) * 0.45;
+            fabVelY = fabVelY * 0.55 + ((e.clientY - fabLastMoveY) / dt * 16) * 0.45;
+          }
+          fabLastMoveX = e.clientX;
+          fabLastMoveY = e.clientY;
+          fabLastMoveT = now;
           const pos = applyFabPos(fabOrigX + dx, fabOrigY + dy);
           activateFabTrail(pos.x + FAB_SIZE / 2, pos.y + FAB_SIZE / 2, fabOrigX + FAB_SIZE / 2, fabOrigY + FAB_SIZE / 2);
         } else if (fabMode === 'menu' || isOpen) {
@@ -9384,6 +9672,7 @@
       const finishPointer = () => {
         if (!fabPointerActive) return;
         fabPointerActive = false;
+        fabLastMoveT = 0;
         if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
         const dock = $id('fab-dock');
         const isOpen = Boolean(dock?.classList.contains('open'));
@@ -9394,11 +9683,12 @@
           dock?.classList.remove('moving');
           saveFabPos(fabX, fabY);
           applyFabArcOffsets(fabX, fabY);
-          snapFabTrailToCore();
+          snapFabTrailToCore(true);
+          triggerFabJelly(0.15);
           hapticTap();
         } else if (prevMode === 'menu') {
           const target = fabHoveredTab;
-          snapFabTrailToCore();
+          snapFabTrailToCore(true);
           if (target) {
             closeFabMenu();
             navigateTab(target);
