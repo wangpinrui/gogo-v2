@@ -1277,7 +1277,7 @@
       }
     }
 
-    /* === 底部單顆 Liquid Gooey 懸浮球選單（長按展開四顆水滴・滑移放開跳轉） === */
+    /* === 單顆 Liquid Gooey 懸浮球選單（可自由拖移＋黏滯尾跡＋依邊界自動展開） === */
     #fab-backdrop {
       position: fixed;
       inset: 0;
@@ -1293,62 +1293,94 @@
       opacity: 1;
       pointer-events: auto;
     }
+    #fab-trail-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      pointer-events: none;
+      filter: url(#goo-fab);
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    #fab-trail-layer.active {
+      opacity: 1;
+    }
+    .fab-trail-dot {
+      position: fixed;
+      left: 0;
+      top: 0;
+      border-radius: 9999px;
+      background: #EA7E56;
+      will-change: transform;
+      pointer-events: none;
+    }
+    #fab-t0 { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
+    #fab-t1 { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+    #fab-t2 { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+    html.dark .fab-trail-dot { background: #E06D5E; }
+
     #fab-dock {
       position: fixed;
-      left: 50%;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
+      left: 0;
+      top: 0;
+      transform: translate3d(var(--fab-x, 164px), var(--fab-y, 700px), 0);
       width: 62px;
       height: 62px;
       z-index: 39;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      transition: opacity 0.2s ease, transform 0.22s ease;
+      will-change: transform;
+      transition: opacity 0.2s ease;
     }
     body.modal-open #fab-dock,
-    body.modal-open #fab-backdrop {
+    body.modal-open #fab-backdrop,
+    body.modal-open #fab-trail-layer {
       opacity: 0 !important;
       pointer-events: none !important;
     }
     body.modal-open #fab-dock {
-      transform: translateX(-50%) scale(0.75);
+      transform: translate3d(var(--fab-x, 164px), var(--fab-y, 700px), 0) scale(0.75);
     }
     .fab-goo-layer {
       position: absolute;
-      inset: -140px -155px -20px -155px;
+      left: -170px;
+      top: -170px;
+      width: 402px;
+      height: 402px;
       pointer-events: none;
       filter: url(#goo-fab);
       z-index: 0;
     }
     .fab-goo-core {
       position: absolute;
-      left: 50%;
-      bottom: 20px;
+      left: 170px;
+      top: 170px;
       width: 62px;
       height: 62px;
       border-radius: 9999px;
-      transform: translateX(-50%);
       background: #EA7E56;
     }
     .fab-goo-sat {
       position: absolute;
-      left: 50%;
-      bottom: 25px;
+      left: 175px;
+      top: 175px;
       width: 52px;
       height: 52px;
       border-radius: 9999px;
       background: #F29487;
-      transform: translate(-50%, 0) scale(0.5);
+      transform: translate3d(0, 0, 0) scale(0.48);
       opacity: 0;
       transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.2s ease, background 0.16s ease;
     }
-    #fab-dock.open .fab-goo-sat { opacity: 1; }
-    #fab-dock.open .fab-goo-sat[data-idx="0"] { transform: translate(calc(-50% - 114px), -54px) scale(1); }
-    #fab-dock.open .fab-goo-sat[data-idx="1"] { transform: translate(calc(-50% - 42px), -104px) scale(1); }
-    #fab-dock.open .fab-goo-sat[data-idx="2"] { transform: translate(calc(-50% + 42px), -104px) scale(1); }
-    #fab-dock.open .fab-goo-sat[data-idx="3"] { transform: translate(calc(-50% + 114px), -54px) scale(1); }
-    #fab-dock.open .fab-goo-sat.hovered { background: #E06D5E; }
+    #fab-dock.open .fab-goo-sat {
+      opacity: 1;
+      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1);
+    }
+    #fab-dock.open .fab-goo-sat.hovered {
+      background: #E06D5E;
+      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1.18);
+    }
     html.dark .fab-goo-core { background: #E06D5E; }
     html.dark .fab-goo-sat { background: #D97768; }
     html.dark #fab-dock.open .fab-goo-sat.hovered { background: #F29487; }
@@ -1363,6 +1395,7 @@
       align-items: center;
       justify-content: center;
       flex-direction: column;
+      cursor: grab;
       background: linear-gradient(145deg, #F29487 0%, #EA7E56 100%);
       color: #FFFFFF !important;
       border: 2px solid rgba(255, 255, 255, 0.72);
@@ -1380,10 +1413,15 @@
       transform: scale(0.92);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
+    #fab-dock.moving #fab-main {
+      cursor: grabbing;
+      transform: scale(1.09);
+      box-shadow: 0 18px 36px rgba(234, 126, 86, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
     .fab-item {
       position: absolute;
-      left: 50%;
-      bottom: 5px;
+      left: 3px;
+      top: 3px;
       width: 56px;
       height: 56px;
       border-radius: 9999px;
@@ -1399,50 +1437,49 @@
       line-height: 1;
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, 0) scale(0.5);
+      transform: translate3d(0, 0, 0) scale(0.48);
       transition: transform 0.32s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.18s ease;
     }
     .fab-item .fab-ico { font-size: 20px; line-height: 1; }
     #fab-dock.open .fab-item {
       opacity: 1;
       pointer-events: auto;
+      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1);
     }
-    #fab-dock.open .fab-item[data-idx="0"] { transform: translate(calc(-50% - 114px), -54px) scale(1); }
-    #fab-dock.open .fab-item[data-idx="1"] { transform: translate(calc(-50% - 42px), -104px) scale(1); }
-    #fab-dock.open .fab-item[data-idx="2"] { transform: translate(calc(-50% + 42px), -104px) scale(1); }
-    #fab-dock.open .fab-item[data-idx="3"] { transform: translate(calc(-50% + 114px), -54px) scale(1); }
     #fab-dock.open .fab-item.hovered {
       transform-origin: center;
+      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1.22);
       filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.32));
     }
-    #fab-dock.open .fab-item[data-idx="0"].hovered { transform: translate(calc(-50% - 114px), -54px) scale(1.22); }
-    #fab-dock.open .fab-item[data-idx="1"].hovered { transform: translate(calc(-50% - 42px), -104px) scale(1.22); }
-    #fab-dock.open .fab-item[data-idx="2"].hovered { transform: translate(calc(-50% + 42px), -104px) scale(1.22); }
-    #fab-dock.open .fab-item[data-idx="3"].hovered { transform: translate(calc(-50% + 114px), -54px) scale(1.22); }
     #fab-hint-pill {
       position: absolute;
       left: 50%;
-      bottom: 168px;
-      transform: translateX(-50%) translateY(6px);
+      top: var(--hint-y, -48px);
+      transform: translateX(var(--hint-x, -50%)) translateY(6px);
       padding: 6px 14px;
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 900;
       white-space: nowrap;
       color: #FFFFFF;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       opacity: 0;
       pointer-events: none;
+      z-index: 4;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
-    #fab-dock.open #fab-hint-pill {
+    #fab-dock.open #fab-hint-pill,
+    #fab-dock.moving #fab-hint-pill {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(var(--hint-x, -50%)) translateY(0);
     }
-    body.power-save .fab-goo-layer { filter: none !important; }
+    body.power-save .fab-goo-layer,
+    body.power-save #fab-trail-layer { filter: none !important; }
+    body.power-save #fab-trail-layer { display: none !important; }
     @media (prefers-reduced-motion: reduce) {
-      .fab-goo-layer { filter: none !important; }
+      .fab-goo-layer, #fab-trail-layer { filter: none !important; }
+      #fab-trail-layer { display: none !important; }
       .fab-goo-sat, .fab-item, #fab-main { transition: none !important; }
     }
 
@@ -3317,8 +3354,13 @@
     </div>
   </div>
 
-  <!-- 底部單顆 Liquid Gooey 懸浮球選單（長按展開四顆選項・滑移放開跳轉） -->
+  <!-- 單顆 Liquid Gooey 懸浮球選單（自由拖移＋黏滯尾跡＋長按展開四顆選項） -->
   <div id="fab-backdrop" onclick="closeFabMenu()" aria-hidden="true"></div>
+  <div id="fab-trail-layer" aria-hidden="true">
+    <div class="fab-trail-dot" id="fab-t0"></div>
+    <div class="fab-trail-dot" id="fab-t1"></div>
+    <div class="fab-trail-dot" id="fab-t2"></div>
+  </div>
   <div id="fab-dock" role="navigation" aria-label="快捷切換球">
     <div id="fab-hint-pill">滑移至圖示放開切換</div>
     <div class="fab-goo-layer" aria-hidden="true">
@@ -8944,15 +8986,196 @@
     }
 
     /* =========================================================
-       22. 底部單顆 Liquid Gooey 懸浮球（長按展開・滑移跳轉）＋ 現在／下一站焦點卡
+       22. 單顆 Liquid Gooey 懸浮球（自由拖移＋黏滯尾跡＋邊界自動展開）＋ 現在／下一站焦點卡
        ========================================================= */
     const FAB_TAB_ICONS = { itinerary: '📅', menu: '🍜', tickets: '🎫', passport: '🛂' };
     const FAB_TAB_LABELS = { itinerary: '放開前往「行程」', menu: '放開前往「菜單」', tickets: '放開前往「票券」', passport: '放開前往「集章」' };
+    const FAB_SIZE = 62;
+    const FAB_POS_KEY = 'jp27-fab-pos';
+    let fabX = 0, fabY = 0;
     let fabPressTimer = null;
-    let fabIsDragging = false;
-    let fabOpenedByHold = false;
+    let fabPointerActive = false;
+    let fabMode = 'idle'; // 'idle' | 'pending' | 'move' | 'menu'
     let fabHoveredTab = '';
     let fabStartX = 0, fabStartY = 0;
+    let fabOrigX = 0, fabOrigY = 0;
+    let fabTrailTargetX = 0, fabTrailTargetY = 0;
+    let fabTrailRaf = null;
+    let fabTrailPts = [
+      { x: 0, y: 0, k: 0.42 },
+      { x: 0, y: 0, k: 0.24 },
+      { x: 0, y: 0, k: 0.14 }
+    ];
+
+    function clampFabPos(x, y) {
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      const padX = 10;
+      const minY = 66;
+      const maxY = Math.max(minY, vh - FAB_SIZE - 14);
+      return {
+        x: Math.round(Math.min(Math.max(x, padX), Math.max(padX, vw - FAB_SIZE - padX))),
+        y: Math.round(Math.min(Math.max(y, minY), maxY))
+      };
+    }
+
+    function getDefaultFabPos() {
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      return clampFabPos((vw - FAB_SIZE) / 2, vh - FAB_SIZE - 16);
+    }
+
+    function applyFabPos(x, y) {
+      const pos = clampFabPos(x, y);
+      fabX = pos.x;
+      fabY = pos.y;
+      const dock = $id('fab-dock');
+      if (dock) {
+        dock.style.setProperty('--fab-x', `${fabX}px`);
+        dock.style.setProperty('--fab-y', `${fabY}px`);
+      }
+      applyFabArcOffsets(fabX, fabY);
+      return pos;
+    }
+
+    function saveFabPos(x, y) {
+      try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch {}
+    }
+
+    function initFabPosition() {
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(FAB_POS_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (Number.isFinite(obj?.x) && Number.isFinite(obj?.y)) saved = obj;
+        }
+      } catch {}
+      const def = getDefaultFabPos();
+      const pos = applyFabPos(saved ? saved.x : def.x, saved ? saved.y : def.y);
+      const cx = pos.x + FAB_SIZE / 2;
+      const cy = pos.y + FAB_SIZE / 2;
+      fabTrailTargetX = cx;
+      fabTrailTargetY = cy;
+      fabTrailPts.forEach((p) => { p.x = cx; p.y = cy; });
+    }
+
+    function applyFabArcOffsets(x, y) {
+      const dock = $id('fab-dock');
+      if (!dock) return;
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 844;
+      const cx = x + FAB_SIZE / 2;
+      const cy = y + FAB_SIZE / 2;
+
+      let offsets;
+      if (cx < 110) {
+        // 靠左邊界：往右側展開
+        if (cy < 150) {
+          offsets = [[48, -10], [92, 28], [94, 86], [48, 128]];
+        } else if (cy > vh - 150) {
+          offsets = [[48, -128], [94, -86], [92, -28], [48, 10]];
+        } else {
+          offsets = [[52, -98], [102, -38], [102, 34], [52, 94]];
+        }
+      } else if (cx > vw - 110) {
+        // 靠右邊界：往左側展開
+        if (cy < 150) {
+          offsets = [[-48, -10], [-92, 28], [-94, 86], [-48, 128]];
+        } else if (cy > vh - 150) {
+          offsets = [[-48, -128], [-94, -86], [-92, -28], [-48, 10]];
+        } else {
+          offsets = [[-52, -98], [-102, -38], [-102, 34], [-52, 94]];
+        }
+      } else if (cy < 155) {
+        // 靠上邊界：往下方半圓展開
+        offsets = [[-110, 52], [-42, 102], [42, 102], [110, 52]];
+      } else {
+        // 一般底部／中央：往上方半圓展開
+        offsets = [[-110, -52], [-42, -102], [42, -102], [110, -52]];
+      }
+
+      // 逐顆夾進安全視窗內，避免任何方向被裁切
+      const padX = 36, minCy = 76, maxCy = vh - 38;
+      let maxOy = 0, minOy = 0;
+      offsets.forEach(([ox, oy], idx) => {
+        const clampedCx = Math.min(Math.max(cx + ox, padX), vw - padX);
+        const clampedCy = Math.min(Math.max(cy + oy, minCy), maxCy);
+        const fx = Math.round(clampedCx - cx);
+        const fy = Math.round(clampedCy - cy);
+        if (fy < minOy) minOy = fy;
+        if (fy > maxOy) maxOy = fy;
+        dock.querySelectorAll(`[data-idx="${idx}"]`).forEach((el) => {
+          el.style.setProperty('--ox', `${fx}px`);
+          el.style.setProperty('--oy', `${fy}px`);
+        });
+      });
+
+      // 提示膠囊位置跟著自動避開螢幕邊界
+      let hintY = minOy < -40 ? `${minOy - 48}px` : (maxOy > 40 ? `${maxOy + 76}px` : '-48px');
+      if (cy + parseFloat(hintY) < 62) hintY = `${maxOy + 76}px`;
+      let hintX = '-50%';
+      if (cx < 98) hintX = '-18%';
+      else if (cx > vw - 98) hintX = '-82%';
+      dock.style.setProperty('--hint-y', hintY);
+      dock.style.setProperty('--hint-x', hintX);
+    }
+
+    function isFabTrailAllowed() {
+      if (document.body.classList.contains('power-save')) return false;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      return true;
+    }
+
+    function renderFabTrailFrame() {
+      const layer = $id('fab-trail-layer');
+      if (!layer || !isFabTrailAllowed()) {
+        fabTrailRaf = null;
+        return;
+      }
+      let moving = false;
+      let tx = fabTrailTargetX, ty = fabTrailTargetY;
+      fabTrailPts.forEach((p, idx) => {
+        const dx = tx - p.x;
+        const dy = ty - p.y;
+        p.x += dx * p.k;
+        p.y += dy * p.k;
+        if (Math.hypot(dx, dy) > 0.65) moving = true;
+        const el = $id(`fab-t${idx}`);
+        if (el) el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+        tx = p.x;
+        ty = p.y;
+      });
+      if (fabMode === 'move' || fabMode === 'menu' || moving) {
+        fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
+      } else {
+        layer.classList.remove('active');
+        fabTrailRaf = null;
+      }
+    }
+
+    function activateFabTrail(tx, ty) {
+      if (!isFabTrailAllowed()) return;
+      const layer = $id('fab-trail-layer');
+      if (!layer) return;
+      fabTrailTargetX = tx;
+      fabTrailTargetY = ty;
+      if (!layer.classList.contains('active')) {
+        const cx = fabX + FAB_SIZE / 2;
+        const cy = fabY + FAB_SIZE / 2;
+        fabTrailPts.forEach((p) => { p.x = cx; p.y = cy; });
+        layer.classList.add('active');
+      }
+      if (!fabTrailRaf) fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
+    }
+
+    function snapFabTrailToCore() {
+      fabTrailTargetX = fabX + FAB_SIZE / 2;
+      fabTrailTargetY = fabY + FAB_SIZE / 2;
+      if (isFabTrailAllowed() && !fabTrailRaf) {
+        fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
+      }
+    }
 
     function setFabHover(tabId) {
       fabHoveredTab = tabId || '';
@@ -8963,11 +9186,17 @@
         const sat = document.querySelector(`#fab-dock .fab-goo-sat[data-idx="${el.dataset.idx}"]`);
         if (sat) sat.classList.toggle('hovered', hit);
       });
-      if (hint) hint.textContent = fabHoveredTab ? FAB_TAB_LABELS[fabHoveredTab] : '滑移至圖示放開切換';
+      if (hint) {
+        if (fabMode === 'move') hint.textContent = '拖曳移動位置';
+        else hint.textContent = fabHoveredTab ? FAB_TAB_LABELS[fabHoveredTab] : '滑移至圖示放開切換';
+      }
     }
+
     function openFabMenu() {
       const dock = $id('fab-dock'), bd = $id('fab-backdrop'), main = $id('fab-main'), ico = $id('fab-main-ico');
       if (!dock || dock.classList.contains('open')) return;
+      applyFabArcOffsets(fabX, fabY);
+      dock.classList.remove('moving');
       dock.classList.add('open');
       bd?.classList.add('open');
       main?.setAttribute('aria-expanded', 'true');
@@ -8975,21 +9204,26 @@
       setFabHover('');
       hapticTap();
     }
+
     function closeFabMenu() {
       const dock = $id('fab-dock'), bd = $id('fab-backdrop'), main = $id('fab-main'), ico = $id('fab-main-ico');
       if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
       dock?.classList.remove('open');
+      dock?.classList.remove('moving');
       bd?.classList.remove('open');
       main?.setAttribute('aria-expanded', 'false');
       if (ico) ico.textContent = FAB_TAB_ICONS[currentTab] || '🧭';
       setFabHover('');
+      snapFabTrailToCore();
     }
+
     function pickFabTab(tabId) {
       closeFabMenu();
       navigateTab(tabId);
     }
+
     function findNearestFabTab(clientX, clientY) {
-      let bestTab = '', bestDist = 56;
+      let bestTab = '', bestDist = 58;
       document.querySelectorAll('#fab-dock .fab-item').forEach((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return;
@@ -8999,50 +9233,97 @@
       });
       return bestTab;
     }
+
     (() => {
+      initFabPosition();
+      let fabResizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (fabResizeTimer) clearTimeout(fabResizeTimer);
+        fabResizeTimer = setTimeout(() => { applyFabPos(fabX, fabY); snapFabTrailToCore(); }, 100);
+      });
+
       const main = $id('fab-main');
       if (!main) return;
       main.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
-        fabStartX = e.clientX; fabStartY = e.clientY;
-        fabIsDragging = true;
-        fabOpenedByHold = false;
+        fabStartX = e.clientX;
+        fabStartY = e.clientY;
+        fabOrigX = fabX;
+        fabOrigY = fabY;
+        fabPointerActive = true;
+        fabMode = 'pending';
         try { main.setPointerCapture(e.pointerId); } catch {}
         if (fabPressTimer) clearTimeout(fabPressTimer);
-        if (!$id('fab-dock')?.classList.contains('open')) {
+        const dock = $id('fab-dock');
+        if (!dock?.classList.contains('open')) {
+          // 靜止長按 220ms 展開四顆選項；立刻拖曳超過 10px 則自由移動整顆球
           fabPressTimer = setTimeout(() => {
-            fabOpenedByHold = true;
+            if (!fabPointerActive || fabMode !== 'pending') return;
+            fabMode = 'menu';
             openFabMenu();
-          }, 190);
+            activateFabTrail(fabStartX, fabStartY);
+          }, 220);
         }
       });
+
       main.addEventListener('pointermove', (e) => {
-        if (!fabIsDragging) return;
-        const moved = Math.hypot(e.clientX - fabStartX, e.clientY - fabStartY);
-        if (moved > 10 && !$id('fab-dock')?.classList.contains('open')) {
+        if (!fabPointerActive) return;
+        const dx = e.clientX - fabStartX;
+        const dy = e.clientY - fabStartY;
+        const moved = Math.hypot(dx, dy);
+        const dock = $id('fab-dock');
+        const isOpen = Boolean(dock?.classList.contains('open'));
+
+        if (fabMode === 'pending' && moved > 10) {
           if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
-          fabOpenedByHold = true;
-          openFabMenu();
+          if (isOpen) {
+            fabMode = 'menu';
+          } else {
+            fabMode = 'move';
+            dock?.classList.add('moving');
+            setFabHover('');
+            hapticTap();
+          }
         }
-        if ($id('fab-dock')?.classList.contains('open')) {
+
+        if (fabMode === 'move') {
+          const pos = applyFabPos(fabOrigX + dx, fabOrigY + dy);
+          activateFabTrail(pos.x + FAB_SIZE / 2, pos.y + FAB_SIZE / 2);
+        } else if (fabMode === 'menu' || isOpen) {
+          activateFabTrail(e.clientX, e.clientY);
           setFabHover(findNearestFabTab(e.clientX, e.clientY));
         }
       });
+
       const finishPointer = () => {
-        if (!fabIsDragging) return;
-        fabIsDragging = false;
+        if (!fabPointerActive) return;
+        fabPointerActive = false;
         if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
-        const isOpen = Boolean($id('fab-dock')?.classList.contains('open'));
-        if (fabOpenedByHold) {
+        const dock = $id('fab-dock');
+        const isOpen = Boolean(dock?.classList.contains('open'));
+        const prevMode = fabMode;
+        fabMode = 'idle';
+
+        if (prevMode === 'move') {
+          dock?.classList.remove('moving');
+          saveFabPos(fabX, fabY);
+          applyFabArcOffsets(fabX, fabY);
+          snapFabTrailToCore();
+          hapticTap();
+        } else if (prevMode === 'menu') {
           const target = fabHoveredTab;
-          closeFabMenu();
-          if (target) navigateTab(target);
+          snapFabTrailToCore();
+          if (target) {
+            closeFabMenu();
+            navigateTab(target);
+          }
         } else {
+          // 短按：切換展開／收合
           if (isOpen) closeFabMenu();
           else openFabMenu();
         }
-        fabOpenedByHold = false;
       };
+
       main.addEventListener('pointerup', finishPointer);
       main.addEventListener('pointercancel', finishPointer);
     })();
