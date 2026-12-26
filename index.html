@@ -1305,19 +1305,29 @@
     #fab-trail-layer.active {
       opacity: 1;
     }
-    .fab-trail-dot {
+    .fab-trail-dot,
+    .fab-anchor-drop,
+    .fab-bridge-dot {
       position: fixed;
       left: 0;
       top: 0;
       border-radius: 9999px;
       background: #EA7E56;
-      will-change: transform;
+      will-change: transform, opacity;
       pointer-events: none;
+      transform-origin: center;
     }
-    #fab-t0 { width: 58px; height: 58px; margin: -29px 0 0 -29px; }
-    #fab-t1 { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-    #fab-t2 { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
-    html.dark .fab-trail-dot { background: #E06D5E; }
+    #fab-anchor { width: 58px; height: 58px; margin: -29px 0 0 -29px; opacity: 0; }
+    .fab-bridge-dot { width: 40px; height: 40px; margin: -20px 0 0 -20px; opacity: 0; }
+    #fab-t0 { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+    #fab-t1 { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+    #fab-t2 { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+    #fab-t3 { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+    #fab-t4 { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+    #fab-t5 { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
+    html.dark .fab-trail-dot,
+    html.dark .fab-anchor-drop,
+    html.dark .fab-bridge-dot { background: #E06D5E; }
 
     #fab-dock {
       position: fixed;
@@ -3357,9 +3367,19 @@
   <!-- 單顆 Liquid Gooey 懸浮球選單（自由拖移＋黏滯尾跡＋長按展開四顆選項） -->
   <div id="fab-backdrop" onclick="closeFabMenu()" aria-hidden="true"></div>
   <div id="fab-trail-layer" aria-hidden="true">
+    <div class="fab-anchor-drop" id="fab-anchor"></div>
+    <div class="fab-bridge-dot" id="fab-b0"></div>
+    <div class="fab-bridge-dot" id="fab-b1"></div>
+    <div class="fab-bridge-dot" id="fab-b2"></div>
+    <div class="fab-bridge-dot" id="fab-b3"></div>
+    <div class="fab-bridge-dot" id="fab-b4"></div>
+    <div class="fab-bridge-dot" id="fab-b5"></div>
     <div class="fab-trail-dot" id="fab-t0"></div>
     <div class="fab-trail-dot" id="fab-t1"></div>
     <div class="fab-trail-dot" id="fab-t2"></div>
+    <div class="fab-trail-dot" id="fab-t3"></div>
+    <div class="fab-trail-dot" id="fab-t4"></div>
+    <div class="fab-trail-dot" id="fab-t5"></div>
   </div>
   <div id="fab-dock" role="navigation" aria-label="快捷切換球">
     <div id="fab-hint-pill">滑移至圖示放開切換</div>
@@ -8083,7 +8103,7 @@
       const btn = $id('btn-export-poster');
       if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '產生海報中...', 'exporting', 20); }
       try {
-        const W = 1080, H = 1520;
+        const W = 1080, H = 1700;
         const c = document.createElement('canvas');
         c.width = W; c.height = H;
         const ctx = c.getContext('2d');
@@ -8113,11 +8133,11 @@
         ctx.font = '800 30px sans-serif';
         ctx.fillText(`2027/01/13 – 01/25  ·  已收集 ${total} / 13 章`, W / 2, 186);
 
-        // 3 欄 x 5 列（第 13 章居中）
-        const cols = 3, tile = 264, gapX = 36, gapY = 30;
+        // 3 欄 x 5 列（第 13 章居中，確保完整留在外框內）
+        const cols = 3, tile = 256, gapX = 36, gapY = 28;
         const gridW = cols * tile + (cols - 1) * gapX;
         const startX = (W - gridW) / 2;
-        const startY = 236;
+        const startY = 228;
 
         for (let i = 0; i < ITINERARY_DAYS.length; i++) {
           const d = ITINERARY_DAYS[i];
@@ -8144,8 +8164,8 @@
           ctx.fillText(`D${d.day} · ${d.shortDate}`, tx + tile / 2, ty + 34);
 
           if (customImg) {
-            const box = tile - 66;
-            const cx = tx + tile / 2, cy = ty + 46 + box / 2;
+            const box = tile - 64;
+            const cx = tx + tile / 2, cy = ty + 44 + box / 2;
             const tilt = ((i % 2 === 0 ? -1 : 1) * (1.2 + (i % 3) * 0.7)) * Math.PI / 180;
             ctx.save();
             ctx.translate(cx, cy);
@@ -8153,11 +8173,11 @@
             ctx.drawImage(customImg, -box / 2, -box / 2, box, box);
             ctx.restore();
           } else {
-            ctx.font = '96px sans-serif';
-            ctx.fillText(unlocked ? (d.stampEmoji || '🗾') : '🔒', tx + tile / 2, ty + 164);
+            ctx.font = '92px sans-serif';
+            ctx.fillText(unlocked ? (d.stampEmoji || '🗾') : '🔒', tx + tile / 2, ty + 158);
             ctx.fillStyle = unlocked ? '#B91C1C' : '#94A3B8';
             ctx.font = '800 20px sans-serif';
-            ctx.fillText(unlocked ? '已蓋章' : '待解鎖', tx + tile / 2, ty + tile - 28);
+            ctx.fillText(unlocked ? '已蓋章' : '待解鎖', tx + tile / 2, ty + tile - 26);
           }
           ctx.restore();
         }
@@ -8999,12 +9019,19 @@
     let fabHoveredTab = '';
     let fabStartX = 0, fabStartY = 0;
     let fabOrigX = 0, fabOrigY = 0;
+    const FAB_SNAP_DIST = 165;
+    let fabAnchorX = 0, fabAnchorY = 0;
+    let fabAnchorActive = false;
+    let fabAnchorSnapped = false;
     let fabTrailTargetX = 0, fabTrailTargetY = 0;
     let fabTrailRaf = null;
     let fabTrailPts = [
-      { x: 0, y: 0, k: 0.42 },
-      { x: 0, y: 0, k: 0.24 },
-      { x: 0, y: 0, k: 0.14 }
+      { x: 0, y: 0, k: 0.52 },
+      { x: 0, y: 0, k: 0.40 },
+      { x: 0, y: 0, k: 0.30 },
+      { x: 0, y: 0, k: 0.23 },
+      { x: 0, y: 0, k: 0.17 },
+      { x: 0, y: 0, k: 0.12 }
     ];
 
     function clampFabPos(x, y) {
@@ -9069,30 +9096,36 @@
       const cy = y + FAB_SIZE / 2;
 
       let offsets;
-      if (cx < 110) {
-        // 靠左邊界：往右側展開
-        if (cy < 150) {
-          offsets = [[48, -10], [92, 28], [94, 86], [48, 128]];
-        } else if (cy > vh - 150) {
-          offsets = [[48, -128], [94, -86], [92, -28], [48, 10]];
+      const rc = 122; // 四角落四分圓半徑，四顆均勻間隔 30°（約 63px），完全不重疊
+      const c30 = Math.round(rc * 0.866), s30 = Math.round(rc * 0.5);
+      if (cx < 115) {
+        if (cy < 165) {
+          // 左上角：往右下四分圓展開
+          offsets = [[rc, 0], [c30, s30], [s30, c30], [0, rc]];
+        } else if (cy > vh - 165) {
+          // 左下角：往右上四分圓展開
+          offsets = [[0, -rc], [s30, -c30], [c30, -s30], [rc, 0]];
         } else {
-          offsets = [[52, -98], [102, -38], [102, 34], [52, 94]];
+          // 左邊界中段：往右展開
+          offsets = [[52, -102], [108, -36], [108, 36], [52, 102]];
         }
-      } else if (cx > vw - 110) {
-        // 靠右邊界：往左側展開
-        if (cy < 150) {
-          offsets = [[-48, -10], [-92, 28], [-94, 86], [-48, 128]];
-        } else if (cy > vh - 150) {
-          offsets = [[-48, -128], [-94, -86], [-92, -28], [-48, 10]];
+      } else if (cx > vw - 115) {
+        if (cy < 165) {
+          // 右上角：往左下四分圓展開
+          offsets = [[-rc, 0], [-c30, s30], [-s30, c30], [0, rc]];
+        } else if (cy > vh - 165) {
+          // 右下角：往左上四分圓展開
+          offsets = [[0, -rc], [-s30, -c30], [-c30, -s30], [-rc, 0]];
         } else {
-          offsets = [[-52, -98], [-102, -38], [-102, 34], [-52, 94]];
+          // 右邊界中段：往左展開
+          offsets = [[-52, -102], [-108, -36], [-108, 36], [-52, 102]];
         }
-      } else if (cy < 155) {
+      } else if (cy < 165) {
         // 靠上邊界：往下方半圓展開
-        offsets = [[-110, 52], [-42, 102], [42, 102], [110, 52]];
+        offsets = [[-110, 52], [-42, 104], [42, 104], [110, 52]];
       } else {
         // 一般底部／中央：往上方半圓展開
-        offsets = [[-110, -52], [-42, -102], [42, -102], [110, -52]];
+        offsets = [[-110, -52], [-42, -104], [42, -104], [110, -52]];
       }
 
       // 逐顆夾進安全視窗內，避免任何方向被裁切
@@ -9111,12 +9144,12 @@
         });
       });
 
-      // 提示膠囊位置跟著自動避開螢幕邊界
-      let hintY = minOy < -40 ? `${minOy - 48}px` : (maxOy > 40 ? `${maxOy + 76}px` : '-48px');
-      if (cy + parseFloat(hintY) < 62) hintY = `${maxOy + 76}px`;
+      // 提示膠囊位置跟著自動避開螢幕邊界與四顆展開圓鈕
+      let hintY = minOy < -40 ? `${minOy - 50}px` : (maxOy > 40 ? `${maxOy + 74}px` : '-50px');
+      if (cy + parseFloat(hintY) < 68) hintY = `${maxOy + 74}px`;
       let hintX = '-50%';
-      if (cx < 98) hintX = '-18%';
-      else if (cx > vw - 98) hintX = '-82%';
+      if (cx < 105) hintX = '-14%';
+      else if (cx > vw - 105) hintX = '-86%';
       dock.style.setProperty('--hint-y', hintY);
       dock.style.setProperty('--hint-x', hintX);
     }
@@ -9125,6 +9158,15 @@
       if (document.body.classList.contains('power-save')) return false;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
       return true;
+    }
+
+    function hideAnchorAndBridge() {
+      const aEl = $id('fab-anchor');
+      if (aEl) aEl.style.opacity = '0';
+      for (let i = 0; i < 6; i++) {
+        const bEl = $id(`fab-b${i}`);
+        if (bEl) bEl.style.opacity = '0';
+      }
     }
 
     function renderFabTrailFrame() {
@@ -9140,26 +9182,67 @@
         const dy = ty - p.y;
         p.x += dx * p.k;
         p.y += dy * p.k;
-        if (Math.hypot(dx, dy) > 0.65) moving = true;
+        if (Math.hypot(dx, dy) > 0.55) moving = true;
         const el = $id(`fab-t${idx}`);
         if (el) el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
         tx = p.x;
         ty = p.y;
       });
+
+      // 原位黏滯水滴＋拉絲橋接水珠：拉越遠，留在原地的水滴越小、細頸越薄，超過門檻後彈斷
+      const headX = fabTrailPts[0].x, headY = fabTrailPts[0].y;
+      if (fabAnchorActive && !fabAnchorSnapped) {
+        const dist = Math.hypot(headX - fabAnchorX, headY - fabAnchorY);
+        if (dist >= FAB_SNAP_DIST) {
+          fabAnchorSnapped = true;
+          hideAnchorAndBridge();
+        } else {
+          const ratio = Math.min(1, dist / FAB_SNAP_DIST);
+          const aScale = Math.max(0.18, 1 - ratio * 0.82);
+          const aEl = $id('fab-anchor');
+          if (aEl) {
+            aEl.style.opacity = dist > 2 ? String((1 - ratio * 0.15).toFixed(2)) : '0';
+            aEl.style.transform = `translate3d(${fabAnchorX.toFixed(1)}px, ${fabAnchorY.toFixed(1)}px, 0) scale(${aScale.toFixed(3)})`;
+          }
+          for (let i = 0; i < 6; i++) {
+            const bEl = $id(`fab-b${i}`);
+            if (!bEl) continue;
+            if (dist < 10) { bEl.style.opacity = '0'; continue; }
+            const t = (i + 1) / 7;
+            const bx = fabAnchorX + (headX - fabAnchorX) * t;
+            const by = fabAnchorY + (headY - fabAnchorY) * t;
+            // 中段最細、兩端較粗，拉越遠整體越細
+            const waist = 1 - Math.sin(Math.PI * t) * 0.56;
+            const bScale = Math.max(0.16, (1 - ratio * 0.68) * waist * (0.72 + t * 0.28));
+            bEl.style.opacity = String((1 - ratio * 0.28).toFixed(2));
+            bEl.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) scale(${bScale.toFixed(3)})`;
+          }
+        }
+      } else {
+        hideAnchorAndBridge();
+      }
+
       if (fabMode === 'move' || fabMode === 'menu' || moving) {
         fabTrailRaf = requestAnimationFrame(renderFabTrailFrame);
       } else {
+        hideAnchorAndBridge();
         layer.classList.remove('active');
         fabTrailRaf = null;
       }
     }
 
-    function activateFabTrail(tx, ty) {
+    function activateFabTrail(tx, ty, anchorX, anchorY) {
       if (!isFabTrailAllowed()) return;
       const layer = $id('fab-trail-layer');
       if (!layer) return;
       fabTrailTargetX = tx;
       fabTrailTargetY = ty;
+      if (Number.isFinite(anchorX) && Number.isFinite(anchorY) && !fabAnchorActive) {
+        fabAnchorX = anchorX;
+        fabAnchorY = anchorY;
+        fabAnchorActive = true;
+        fabAnchorSnapped = false;
+      }
       if (!layer.classList.contains('active')) {
         const cx = fabX + FAB_SIZE / 2;
         const cy = fabY + FAB_SIZE / 2;
@@ -9170,6 +9253,9 @@
     }
 
     function snapFabTrailToCore() {
+      fabAnchorActive = false;
+      fabAnchorSnapped = false;
+      hideAnchorAndBridge();
       fabTrailTargetX = fabX + FAB_SIZE / 2;
       fabTrailTargetY = fabY + FAB_SIZE / 2;
       if (isFabTrailAllowed() && !fabTrailRaf) {
@@ -9261,7 +9347,7 @@
             if (!fabPointerActive || fabMode !== 'pending') return;
             fabMode = 'menu';
             openFabMenu();
-            activateFabTrail(fabStartX, fabStartY);
+            activateFabTrail(fabStartX, fabStartY, fabOrigX + FAB_SIZE / 2, fabOrigY + FAB_SIZE / 2);
           }, 220);
         }
       });
@@ -9288,9 +9374,9 @@
 
         if (fabMode === 'move') {
           const pos = applyFabPos(fabOrigX + dx, fabOrigY + dy);
-          activateFabTrail(pos.x + FAB_SIZE / 2, pos.y + FAB_SIZE / 2);
+          activateFabTrail(pos.x + FAB_SIZE / 2, pos.y + FAB_SIZE / 2, fabOrigX + FAB_SIZE / 2, fabOrigY + FAB_SIZE / 2);
         } else if (fabMode === 'menu' || isOpen) {
-          activateFabTrail(e.clientX, e.clientY);
+          activateFabTrail(e.clientX, e.clientY, fabX + FAB_SIZE / 2, fabY + FAB_SIZE / 2);
           setFabHover(findNearestFabTab(e.clientX, e.clientY));
         }
       });
