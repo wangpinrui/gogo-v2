@@ -72,7 +72,7 @@
       background: var(--bg-grad-1);
       min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
     /* 以固定偽元素繪製漸層背景，避免 iOS Safari background-attachment: fixed 滑動抖動 */
     body::before {
@@ -869,7 +869,7 @@
     }
     /* 浮動通知避開 iPhone 底部橫條 */
     #toast-box {
-      bottom: calc(78px + max(10px, env(safe-area-inset-bottom))) !important;
+      bottom: calc(88px + max(12px, env(safe-area-inset-bottom))) !important;
     }
     /* 防止 iOS Safari 點擊小字體輸入框時強制自動放大整個畫面 */
     @media (max-width: 640px) {
@@ -1277,52 +1277,175 @@
       }
     }
 
-    /* === 底部單手快捷導覽列 === */
-    #bottom-nav {
+    /* === 底部單顆 Liquid Gooey 懸浮球選單（長按展開四顆水滴・滑移放開跳轉） === */
+    #fab-backdrop {
       position: fixed;
-      left: 50%;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: min(calc(100vw - 1.25rem), 430px);
-      z-index: 38;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      padding: 6px;
-      border-radius: 9999px;
-      transition: opacity 0.2s ease, transform 0.22s ease;
-    }
-    body.modal-open #bottom-nav {
+      inset: 0;
+      z-index: 37;
+      background: rgba(15, 23, 42, 0.26);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       opacity: 0;
       pointer-events: none;
-      transform: translateX(-50%) translateY(16px);
+      transition: opacity 0.22s ease;
     }
-    .bnav-btn {
+    #fab-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #fab-dock {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: 62px;
+      height: 62px;
+      z-index: 39;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+    }
+    body.modal-open #fab-dock,
+    body.modal-open #fab-backdrop {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.modal-open #fab-dock {
+      transform: translateX(-50%) scale(0.75);
+    }
+    .fab-goo-layer {
+      position: absolute;
+      inset: -140px -155px -20px -155px;
+      pointer-events: none;
+      filter: url(#goo-fab);
+      z-index: 0;
+    }
+    .fab-goo-core {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      transform: translateX(-50%);
+      background: #EA7E56;
+    }
+    .fab-goo-sat {
+      position: absolute;
+      left: 50%;
+      bottom: 25px;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: #F29487;
+      transform: translate(-50%, 0) scale(0.5);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.2s ease, background 0.16s ease;
+    }
+    #fab-dock.open .fab-goo-sat { opacity: 1; }
+    #fab-dock.open .fab-goo-sat[data-idx="0"] { transform: translate(calc(-50% - 114px), -54px) scale(1); }
+    #fab-dock.open .fab-goo-sat[data-idx="1"] { transform: translate(calc(-50% - 42px), -104px) scale(1); }
+    #fab-dock.open .fab-goo-sat[data-idx="2"] { transform: translate(calc(-50% + 42px), -104px) scale(1); }
+    #fab-dock.open .fab-goo-sat[data-idx="3"] { transform: translate(calc(-50% + 114px), -54px) scale(1); }
+    #fab-dock.open .fab-goo-sat.hovered { background: #E06D5E; }
+    html.dark .fab-goo-core { background: #E06D5E; }
+    html.dark .fab-goo-sat { background: #D97768; }
+    html.dark #fab-dock.open .fab-goo-sat.hovered { background: #F29487; }
+
+    #fab-main {
+      position: relative;
+      z-index: 3;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: linear-gradient(145deg, #F29487 0%, #EA7E56 100%);
+      color: #FFFFFF !important;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 12px 28px rgba(234, 126, 86, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      font-size: 24px;
+      line-height: 1;
+      transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.2s ease;
+    }
+    html.dark #fab-main {
+      background: linear-gradient(145deg, #E87B6C 0%, #D15F50 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+    #fab-dock.open #fab-main {
+      transform: scale(0.92);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    .fab-item {
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      min-height: 48px;
-      padding: 4px 2px;
-      border-radius: 9999px;
-      color: #475569;
+      gap: 1px;
+      z-index: 2;
+      color: #FFFFFF !important;
       font-size: 10px;
       font-weight: 900;
-      line-height: 1.1;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      line-height: 1;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 0) scale(0.5);
+      transition: transform 0.32s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.18s ease;
     }
-    html.dark .bnav-btn { color: #CBD5E1; }
-    .bnav-btn .bnav-ico { font-size: 18px; line-height: 1; }
-    .bnav-btn.active {
-      background: rgba(242, 148, 135, 0.26);
-      color: #B91C1C;
+    .fab-item .fab-ico { font-size: 20px; line-height: 1; }
+    #fab-dock.open .fab-item {
+      opacity: 1;
+      pointer-events: auto;
     }
-    html.dark .bnav-btn.active {
-      background: rgba(242, 148, 135, 0.24);
-      color: #FECACA;
+    #fab-dock.open .fab-item[data-idx="0"] { transform: translate(calc(-50% - 114px), -54px) scale(1); }
+    #fab-dock.open .fab-item[data-idx="1"] { transform: translate(calc(-50% - 42px), -104px) scale(1); }
+    #fab-dock.open .fab-item[data-idx="2"] { transform: translate(calc(-50% + 42px), -104px) scale(1); }
+    #fab-dock.open .fab-item[data-idx="3"] { transform: translate(calc(-50% + 114px), -54px) scale(1); }
+    #fab-dock.open .fab-item.hovered {
+      transform-origin: center;
+      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.32));
     }
-    .bnav-btn:active { transform: scale(0.93); }
+    #fab-dock.open .fab-item[data-idx="0"].hovered { transform: translate(calc(-50% - 114px), -54px) scale(1.22); }
+    #fab-dock.open .fab-item[data-idx="1"].hovered { transform: translate(calc(-50% - 42px), -104px) scale(1.22); }
+    #fab-dock.open .fab-item[data-idx="2"].hovered { transform: translate(calc(-50% + 42px), -104px) scale(1.22); }
+    #fab-dock.open .fab-item[data-idx="3"].hovered { transform: translate(calc(-50% + 114px), -54px) scale(1.22); }
+    #fab-hint-pill {
+      position: absolute;
+      left: 50%;
+      bottom: 168px;
+      transform: translateX(-50%) translateY(6px);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    #fab-dock.open #fab-hint-pill {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    body.power-save .fab-goo-layer { filter: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      .fab-goo-layer { filter: none !important; }
+      .fab-goo-sat, .fab-item, #fab-main { transition: none !important; }
+    }
+
     .tax-rate-pill {
       padding: 8px 12px;
       border-radius: 9999px;
@@ -1388,10 +1511,7 @@
     /* 常用淺底標籤／按鈕（如「日文問路」「已自訂」）在夜間模式略加深邊框強化層次 */
     html.dark button.bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.26) !important; border-color: rgba(52, 211, 153, 0.48) !important; }
     html.dark span.bg-coral\/25 { background-color: rgba(242, 148, 135, 0.28) !important; }
-    html.dark .bnav-btn.active {
-      background: #E06D5E !important;
-      color: #FFFFFF !important;
-    }
+
     #pf-ja, #pf-zh { white-space: pre-line; word-break: normal; overflow-wrap: anywhere; }
     #pf-ja { font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
     #pc-preview-canvas {
@@ -1453,46 +1573,6 @@
     }
 
     /* === Liquid Gooey（水滴黏合選單與滑動膠囊・文字獨立置頂保持清晰） === */
-    #bottom-nav {
-      overflow: hidden;
-    }
-    .bnav-goo-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      filter: url(#goo-pill);
-    }
-    .bnav-goo-blob,
-    .bnav-goo-trail {
-      position: absolute;
-      top: 6px;
-      height: calc(100% - 12px);
-      border-radius: 9999px;
-      background: rgba(242, 148, 135, 0.30);
-      left: 0;
-      width: 64px;
-      will-change: transform, width;
-    }
-    .bnav-goo-blob {
-      transition: transform 0.38s cubic-bezier(0.22, 1.25, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .bnav-goo-trail {
-      transition: transform 0.52s cubic-bezier(0.16, 1.05, 0.3, 1), width 0.44s cubic-bezier(0.16, 1, 0.3, 1);
-      opacity: 0.92;
-    }
-    html.dark .bnav-goo-blob,
-    html.dark .bnav-goo-trail {
-      background: #E06D5E;
-    }
-    #bottom-nav .bnav-btn {
-      position: relative;
-      z-index: 2;
-      background: transparent !important;
-    }
-    #bottom-nav:not(.goo-ready) .bnav-goo-layer { opacity: 0; }
-    #bottom-nav:not(.goo-ready) .bnav-btn.active { background: rgba(242, 148, 135, 0.26) !important; }
-    html.dark #bottom-nav:not(.goo-ready) .bnav-btn.active { background: rgba(242, 148, 135, 0.32) !important; }
 
     /* 漢堡選單水滴展開效果 */
     .nav-goo-layer {
@@ -1602,18 +1682,15 @@
       opacity: 0;
     }
 
-    body.power-save .bnav-goo-layer,
     body.power-save .goo-pill-layer,
     body.power-save .nav-goo-layer { filter: none !important; }
-    body.power-save .bnav-goo-trail,
     body.power-save .goo-pill-trail,
     body.power-save .nav-goo-layer { display: none !important; }
-    body.power-save .bnav-goo-blob,
     body.power-save .goo-pill-blob { transition: none !important; }
     @media (prefers-reduced-motion: reduce) {
-      .bnav-goo-layer, .goo-pill-layer, .nav-goo-layer { filter: none !important; }
-      .bnav-goo-trail, .goo-pill-trail, .nav-goo-layer { display: none !important; }
-      .bnav-goo-blob, .goo-pill-blob { transition: none !important; }
+      .goo-pill-layer, .nav-goo-layer { filter: none !important; }
+      .goo-pill-trail, .nav-goo-layer { display: none !important; }
+      .goo-pill-blob { transition: none !important; }
     }
     .pc-thumb-btn {
       position: relative;
@@ -1663,6 +1740,10 @@
       <filter id="goo-nav">
         <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
         <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+      </filter>
+      <filter id="goo-fab">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo" />
       </filter>
     </defs>
   </svg>
@@ -1828,6 +1909,9 @@
         </div>
       </div>
 
+      <!-- 「現在／下一站」即時焦點卡 -->
+      <div id="now-next-card" class="liquid-glass rounded-3xl p-4 space-y-2.5 border border-coral/35 hidden"></div>
+
       <!-- 當日資訊摺疊卡片：天氣穿搭 & 當日美食 -->
       <div class="space-y-3">
         <!-- 天氣與穿搭備案 -->
@@ -1843,9 +1927,7 @@
                 <strong id="w-temp" class="text-base text-persimmon dark:text-amber-300"></strong>
                 <span class="ml-2 text-xs text-slate-500 dark:text-slate-400">(海拔 <span id="w-alt"></span>)</span>
               </div>
-              <button type="button" id="btn-sync-weather" onclick="syncLiveWeather()" class="px-3 py-1.5 rounded-xl bg-sky-500/90 text-white text-xs font-bold active:scale-95 transition">
-                📡 即時天氣同步
-              </button>
+
             </div>
             <div id="w-live-box" class="hidden p-3 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-900 dark:text-sky-200 font-bold text-xs"></div>
             <p><span class="text-slate-500 dark:text-slate-400">體感與氣候：</span><span id="w-feel" class="font-semibold"></span></p>
@@ -2082,14 +2164,12 @@
               <input type="number" inputmode="numeric" id="man-dish-price" placeholder="日圓價格（選填）" class="w-full rounded-xl px-3 py-2 text-xs bg-white/90 dark:bg-slate-900/80 border border-slate-300/60 dark:border-white/15 focus:outline-none" />
             </div>
             <button type="button" onclick="addManualDish()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-black text-xs shadow active:scale-95 transition">➕ 加入本次點餐清單</button>
+            <div class="pt-2 border-t border-white/40 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-500 dark:text-slate-300">想改用外部 Gemini App 拍菜單？</span>
+              <button type="button" onclick="copyExternalMenuPrompt()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-black text-[11px] active:scale-95 transition shrink-0">📋 複製排雷指令</button>
+            </div>
           </div>
         </details>
-
-        <!-- 一鍵複製外部 Gemini App 排雷提示詞 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-xs">
-          <span class="font-bold text-amber-900 dark:text-amber-200">💡 想直接開 Gemini App 拍菜單？點右側複製固定排雷指令：</span>
-          <button type="button" onclick="copyExternalMenuPrompt()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-xs shadow-sm active:scale-95 transition shrink-0">📋 複製拍菜單指令</button>
-        </div>
       </div>
 
       <!-- 離線保底 2：日文無牛食材避雷速查表 -->
@@ -2843,33 +2923,12 @@
           </div>
         </div>
 
-        <!-- 控制中心快捷 0A：無牛點餐與菜單 -->
-        <button type="button" onclick="navigateTab('menu')" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-red-300/25 to-amber-300/20">
-          <span class="text-4xl sm:text-5xl drop-shadow">🍜</span>
-          <span class="font-black text-base">無牛點餐系統</span>
-          <span class="text-[11px] text-slate-600 dark:text-slate-300">AI拍菜單・離線點餐卡</span>
-        </button>
-
-        <!-- 控制中心快捷 0B：富邦產險 保險理賠 -->
-        <button type="button" onclick="navigateTab('insurance')" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-emerald-300/25 to-sky-300/20">
-          <span class="text-4xl sm:text-5xl drop-shadow">🛡️</span>
-          <span class="font-black text-base">保險與理賠專區</span>
-          <span class="text-[11px] text-slate-600 dark:text-slate-300">富邦 6.0・中英文保單與單據</span>
-        </button>
-
         <!-- 控制中心大按鈕 1：找尋寄放行李 -->
         <a href="https://cloak.ecbo.io/zh-TW" target="_blank" rel="noopener noreferrer" class="native-ext-link liquid-glass rounded-3xl p-5 flex-col text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-amber-300/25 to-orange-300/20">
           <span class="text-4xl sm:text-5xl drop-shadow">🧳</span>
           <span class="font-black text-base text-slate-800 dark:text-slate-100">找尋寄放行李</span>
           <span class="text-[11px] text-slate-600 dark:text-slate-300">開啟 ecbo cloak 預約寄存</span>
         </a>
-
-        <!-- 控制中心大按鈕 2：票券與 QR 碼捷徑 -->
-        <button type="button" onclick="navigateTab('tickets')" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-rose-300/25 to-pink-300/20">
-          <span class="text-4xl sm:text-5xl drop-shadow">🎫</span>
-          <span class="font-black text-base">票券與 QR 碼</span>
-          <span class="text-[11px] text-slate-600 dark:text-slate-300">快速開啟門票與白底掃描</span>
-        </button>
 
         <!-- 控制中心大按鈕 3：深色 / 淺色模式切換 -->
         <button type="button" onclick="toggleThemeMode()" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-indigo-300/25 to-sky-300/20">
@@ -2878,11 +2937,16 @@
           <span id="theme-toggle-label" class="text-[11px] text-slate-600 dark:text-slate-300">點擊切換夜間護眼</span>
         </button>
 
-        <!-- 控制中心大按鈕 4：航班即時動態與每日住宿 -->
-        <button type="button" onclick="openModal('modal-flight-hotel')" class="liquid-glass rounded-3xl p-5 flex flex-col items-center justify-center text-center gap-2 hover:scale-[1.02] active:scale-95 transition bg-gradient-to-br from-emerald-300/25 to-teal-300/20">
-          <span class="text-4xl sm:text-5xl drop-shadow">✈️</span>
-          <span class="font-black text-base">航班即時動態與住宿</span>
-          <span class="text-[11px] text-slate-600 dark:text-slate-300">班機追蹤・計程車地址卡</span>
+        <!-- 控制中心滿版按鈕：航班即時動態與每日住宿 -->
+        <button type="button" onclick="openModal('modal-flight-hotel')" class="col-span-2 liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3 text-left hover:brightness-95 active:scale-[0.99] transition bg-gradient-to-r from-emerald-300/25 to-teal-300/20 border border-emerald-400/25">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-white/75 dark:bg-slate-800/75 flex items-center justify-center text-2xl shrink-0">✈️</span>
+            <div class="min-w-0">
+              <div class="font-black text-base">航班即時動態與每日住宿</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">JL8670 / NU001 / NU301 追蹤・計程車日文地址卡</div>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-black shrink-0">開啟</span>
         </button>
 
         <!-- 控制中心滿版按鈕：出發前離線體檢 -->
@@ -3253,28 +3317,33 @@
     </div>
   </div>
 
-  <!-- 底部單手快捷導覽列 -->
-  <nav id="bottom-nav" class="liquid-glass-strong shadow-2xl border border-white/60 dark:border-white/15" aria-label="底部快捷導覽">
-    <div class="bnav-goo-layer" aria-hidden="true">
-      <div id="bnav-goo-trail" class="bnav-goo-trail"></div>
-      <div id="bnav-goo-blob" class="bnav-goo-blob"></div>
+  <!-- 底部單顆 Liquid Gooey 懸浮球選單（長按展開四顆選項・滑移放開跳轉） -->
+  <div id="fab-backdrop" onclick="closeFabMenu()" aria-hidden="true"></div>
+  <div id="fab-dock" role="navigation" aria-label="快捷切換球">
+    <div id="fab-hint-pill">滑移至圖示放開切換</div>
+    <div class="fab-goo-layer" aria-hidden="true">
+      <div class="fab-goo-core"></div>
+      <div class="fab-goo-sat" data-idx="0"></div>
+      <div class="fab-goo-sat" data-idx="1"></div>
+      <div class="fab-goo-sat" data-idx="2"></div>
+      <div class="fab-goo-sat" data-idx="3"></div>
     </div>
-    <button type="button" data-btab="itinerary" onclick="navigateTab('itinerary')" class="bnav-btn active">
-      <span class="bnav-ico">📅</span><span>行程</span>
+    <button type="button" class="fab-item" data-idx="0" data-ftab="itinerary" onclick="pickFabTab('itinerary')" aria-label="行程">
+      <span class="fab-ico">📅</span><span>行程</span>
     </button>
-    <button type="button" data-btab="menu" onclick="navigateTab('menu')" class="bnav-btn">
-      <span class="bnav-ico">🍜</span><span>菜單</span>
+    <button type="button" class="fab-item" data-idx="1" data-ftab="menu" onclick="pickFabTab('menu')" aria-label="菜單">
+      <span class="fab-ico">🍜</span><span>菜單</span>
     </button>
-    <button type="button" data-btab="tickets" onclick="navigateTab('tickets')" class="bnav-btn">
-      <span class="bnav-ico">🎫</span><span>票券</span>
+    <button type="button" class="fab-item" data-idx="2" data-ftab="tickets" onclick="pickFabTab('tickets')" aria-label="票券">
+      <span class="fab-ico">🎫</span><span>票券</span>
     </button>
-    <button type="button" data-btab="passport" onclick="navigateTab('passport')" class="bnav-btn">
-      <span class="bnav-ico">🛂</span><span>集章</span>
+    <button type="button" class="fab-item" data-idx="3" data-ftab="passport" onclick="pickFabTab('passport')" aria-label="集章">
+      <span class="fab-ico">🛂</span><span>集章</span>
     </button>
-    <button type="button" data-btab="more" onclick="toggleNavMenu()" class="bnav-btn">
-      <span class="bnav-ico">⋯</span><span>更多</span>
+    <button type="button" id="fab-main" aria-label="長按或點擊切換常用分頁" aria-expanded="false">
+      <span id="fab-main-ico">📅</span>
     </button>
-  </nav>
+  </div>
 
   <!-- 彈窗：全站離線快篩搜尋 -->
   <div id="modal-search" class="fixed inset-0 z-[82] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md" onclick="if(event.target===this) closeModal('modal-search')">
@@ -3898,7 +3967,7 @@
       updateGoogleTransLink();
 
       updateCountdown();
-      setInterval(updateCountdown, 60000);
+      setInterval(() => { updateCountdown(); renderNowNextCard(currentDayIdx, getDayEvents(currentDayIdx)); }, 60000);
       highlightActiveNav('itinerary');
 
       updateCompactBarTop();
@@ -4117,13 +4186,11 @@
         item.classList.toggle('text-rose-700', on);
         item.classList.toggle('dark:text-rose-200', on);
       });
-      const bnavSet = new Set(['itinerary', 'menu', 'tickets', 'passport']);
-      document.querySelectorAll('#bottom-nav .bnav-btn').forEach((btn) => {
-        const bt = btn.dataset.btab;
-        const on = bt === tabId || (bt === 'more' && !bnavSet.has(tabId));
-        btn.classList.toggle('active', on);
-      });
-      requestAnimationFrame(syncBottomNavGoo);
+      const fabIconMap = { itinerary: '📅', menu: '🍜', tickets: '🎫', passport: '🛂' };
+      const fIco = $id('fab-main-ico');
+      if (fIco && !$id('fab-dock')?.classList.contains('open')) {
+        fIco.textContent = fabIconMap[tabId] || '🧭';
+      }
     }
 
     function navigateTab(tabId, anchorId = '') {
@@ -4476,6 +4543,7 @@
       $id('hero-subtitle').textContent = `${d.feel}・海拔 ${d.alt}`;
       const taxiH = HOTEL_TAXI_CARDS[hotelIdxForDay(dayIdx)];
       $id('hero-hotel-chip').textContent = `🚕 住宿：${taxiH.shortName || hotel.name}・大字卡`;
+      renderNowNextCard(dayIdx, events);
 
       $id('compact-day-badge').textContent = `D${d.day}`;
       $id('compact-title').textContent = d.title;
@@ -4926,10 +4994,9 @@
     /* Open-Meteo 即時氣象同步 */
     async function syncLiveWeather() {
       const d = ITINERARY_DAYS[currentDayIdx];
-      const b1 = $id('btn-sync-weather'), b2 = $id('hero-sync-btn');
-      if (b1?.disabled) return;
-      if (b1) { b1.disabled = true; setButtonOrbLoading(b1, '同步中...', 'searching', 20); }
-      if (b2) setButtonOrbLoading(b2, '同步中...', 'searching', 20);
+      const b2 = $id('hero-sync-btn');
+      if (b2?.disabled) return;
+      if (b2) { b2.disabled = true; setButtonOrbLoading(b2, '同步中...', 'searching', 20); }
       try {
         const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${d.coords.lat}&longitude=${d.coords.lng}&current_weather=true&timezone=Asia/Tokyo`, 8000);
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4959,8 +5026,7 @@
       } catch {
         showToast('⚠️ 即時天氣同步失敗，請確認網路連線');
       } finally {
-        if (b1) { b1.disabled = false; restoreButtonText(b1, '📡 即時天氣同步'); }
-        if (b2) restoreButtonText(b2, '📡 即時天氣同步');
+        if (b2) { b2.disabled = false; restoreButtonText(b2, '📡 即時天氣同步'); }
       }
     }
 
@@ -8851,21 +8917,6 @@
     }
 
     /* === Liquid Gooey 滑動膠囊對位引擎 === */
-    function syncBottomNavGoo() {
-      const nav = $id('bottom-nav');
-      const blob = $id('bnav-goo-blob');
-      const trail = $id('bnav-goo-trail');
-      if (!nav || !blob || !trail) return;
-      const active = nav.querySelector('.bnav-btn.active');
-      if (!active || active.offsetWidth === 0) return;
-      const x = active.offsetLeft;
-      const w = active.offsetWidth;
-      blob.style.transform = `translateX(${x}px)`;
-      blob.style.width = `${w}px`;
-      trail.style.transform = `translateX(${x}px)`;
-      trail.style.width = `${w}px`;
-      nav.classList.add('goo-ready');
-    }
     function syncGooPillGroup(groupId) {
       const grp = $id(groupId);
       if (!grp) return;
@@ -8887,14 +8938,220 @@
       grp.classList.add('goo-ready');
     }
     function syncAllGooeyControls() {
-      syncBottomNavGoo();
       syncGooPillGroup('tax-goo-group');
       syncGooPillGroup('pc-layout-goo-group');
       syncGooPillGroup('pc-pos-goo-group');
     }
 
+    /* =========================================================
+       22. 底部單顆 Liquid Gooey 懸浮球（長按展開・滑移跳轉）＋ 現在／下一站焦點卡
+       ========================================================= */
+    const FAB_TAB_ICONS = { itinerary: '📅', menu: '🍜', tickets: '🎫', passport: '🛂' };
+    const FAB_TAB_LABELS = { itinerary: '放開前往「行程」', menu: '放開前往「菜單」', tickets: '放開前往「票券」', passport: '放開前往「集章」' };
+    let fabPressTimer = null;
+    let fabIsDragging = false;
+    let fabOpenedByHold = false;
+    let fabHoveredTab = '';
+    let fabStartX = 0, fabStartY = 0;
+
+    function setFabHover(tabId) {
+      fabHoveredTab = tabId || '';
+      const hint = $id('fab-hint-pill');
+      document.querySelectorAll('#fab-dock .fab-item').forEach((el) => {
+        const hit = el.dataset.ftab === fabHoveredTab;
+        el.classList.toggle('hovered', hit);
+        const sat = document.querySelector(`#fab-dock .fab-goo-sat[data-idx="${el.dataset.idx}"]`);
+        if (sat) sat.classList.toggle('hovered', hit);
+      });
+      if (hint) hint.textContent = fabHoveredTab ? FAB_TAB_LABELS[fabHoveredTab] : '滑移至圖示放開切換';
+    }
+    function openFabMenu() {
+      const dock = $id('fab-dock'), bd = $id('fab-backdrop'), main = $id('fab-main'), ico = $id('fab-main-ico');
+      if (!dock || dock.classList.contains('open')) return;
+      dock.classList.add('open');
+      bd?.classList.add('open');
+      main?.setAttribute('aria-expanded', 'true');
+      if (ico) ico.textContent = '✕';
+      setFabHover('');
+      hapticTap();
+    }
+    function closeFabMenu() {
+      const dock = $id('fab-dock'), bd = $id('fab-backdrop'), main = $id('fab-main'), ico = $id('fab-main-ico');
+      if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
+      dock?.classList.remove('open');
+      bd?.classList.remove('open');
+      main?.setAttribute('aria-expanded', 'false');
+      if (ico) ico.textContent = FAB_TAB_ICONS[currentTab] || '🧭';
+      setFabHover('');
+    }
+    function pickFabTab(tabId) {
+      closeFabMenu();
+      navigateTab(tabId);
+    }
+    function findNearestFabTab(clientX, clientY) {
+      let bestTab = '', bestDist = 56;
+      document.querySelectorAll('#fab-dock .fab-item').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width) return;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const d = Math.hypot(clientX - cx, clientY - cy);
+        if (d < bestDist) { bestDist = d; bestTab = el.dataset.ftab || ''; }
+      });
+      return bestTab;
+    }
+    (() => {
+      const main = $id('fab-main');
+      if (!main) return;
+      main.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        fabStartX = e.clientX; fabStartY = e.clientY;
+        fabIsDragging = true;
+        fabOpenedByHold = false;
+        try { main.setPointerCapture(e.pointerId); } catch {}
+        if (fabPressTimer) clearTimeout(fabPressTimer);
+        if (!$id('fab-dock')?.classList.contains('open')) {
+          fabPressTimer = setTimeout(() => {
+            fabOpenedByHold = true;
+            openFabMenu();
+          }, 190);
+        }
+      });
+      main.addEventListener('pointermove', (e) => {
+        if (!fabIsDragging) return;
+        const moved = Math.hypot(e.clientX - fabStartX, e.clientY - fabStartY);
+        if (moved > 10 && !$id('fab-dock')?.classList.contains('open')) {
+          if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
+          fabOpenedByHold = true;
+          openFabMenu();
+        }
+        if ($id('fab-dock')?.classList.contains('open')) {
+          setFabHover(findNearestFabTab(e.clientX, e.clientY));
+        }
+      });
+      const finishPointer = () => {
+        if (!fabIsDragging) return;
+        fabIsDragging = false;
+        if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
+        const isOpen = Boolean($id('fab-dock')?.classList.contains('open'));
+        if (fabOpenedByHold) {
+          const target = fabHoveredTab;
+          closeFabMenu();
+          if (target) navigateTab(target);
+        } else {
+          if (isOpen) closeFabMenu();
+          else openFabMenu();
+        }
+        fabOpenedByHold = false;
+      };
+      main.addEventListener('pointerup', finishPointer);
+      main.addEventListener('pointercancel', finishPointer);
+    })();
+
+    /* === 「現在／下一站」即時焦點卡 === */
+    function parseHmToMins(hm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '').trim());
+      if (!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+    function formatWaitMins(mins) {
+      const m = Math.max(0, Math.round(mins));
+      if (m < 60) return `${m} 分鐘`;
+      const h = Math.floor(m / 60), r = m % 60;
+      return r ? `${h} 小時 ${r} 分` : `${h} 小時`;
+    }
+    function scrollToItineraryStation(idx) {
+      hapticTap();
+      const card = $id('timeline-container')?.children?.[idx];
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('ring-2', 'ring-coral/40');
+      setTimeout(() => card.classList.remove('ring-2', 'ring-coral/40'), 1800);
+    }
+    function renderNowNextCard(dayIdx, events) {
+      const box = $id('now-next-card');
+      if (!box) return;
+      const list = Array.isArray(events) ? events : getDayEvents(dayIdx);
+      if (!list.length) { box.classList.add('hidden'); return; }
+
+      const now = new Date();
+      const tripStart = new Date('2027-01-13T00:00:00+09:00');
+      const tripEnd = new Date('2027-01-26T00:00:00+09:00');
+      const isDuringTrip = now >= tripStart && now < tripEnd;
+      const todayIdx = isDuringTrip ? Math.max(0, Math.min(12, Math.floor((now - tripStart) / 86400000))) : -1;
+
+      // 取得日本時間（UTC+9）當天分鐘數
+      const tokyoParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now);
+      const tH = Number(tokyoParts.find((p) => p.type === 'hour')?.value || 0);
+      const tM = Number(tokyoParts.find((p) => p.type === 'minute')?.value || 0);
+      const nowMins = tH * 60 + tM;
+
+      let badge = '', sub = '', targetIdx = 0, mode = 'preview';
+      if (isDuringTrip && dayIdx === todayIdx) {
+        let activeIdx = -1, nextIdx = -1;
+        list.forEach((ev, idx) => {
+          const s = parseHmToMins(ev.start), e = parseHmToMins(ev.end);
+          if (s === null || e === null) return;
+          if (activeIdx === -1 && nowMins >= s && nowMins < e) activeIdx = idx;
+          if (nextIdx === -1 && nowMins < s) nextIdx = idx;
+        });
+        if (activeIdx !== -1) {
+          mode = 'active';
+          targetIdx = activeIdx;
+          const left = Math.max(0, (parseHmToMins(list[activeIdx].end) ?? nowMins) - nowMins);
+          badge = '⚡ 進行中';
+          sub = `預計還有 ${formatWaitMins(left)}結束`;
+        } else if (nextIdx !== -1) {
+          mode = 'next';
+          targetIdx = nextIdx;
+          const wait = Math.max(0, (parseHmToMins(list[nextIdx].start) ?? nowMins) - nowMins);
+          badge = '⏭️ 下一站';
+          sub = `距離開始還有 ${formatWaitMins(wait)}`;
+        } else {
+          mode = 'done';
+          targetIdx = list.length - 1;
+          badge = '🌙 今日完成';
+          sub = dayIdx < 12 ? '辛苦了！可先查看明天行程' : '13 天日本冒險圓滿達成！';
+        }
+      } else {
+        const d = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
+        badge = `🗓️ Day ${d.day} 首站`;
+        sub = isDuringTrip ? `${d.shortDate}・${d.city}` : `行前預覽・${d.shortDate}`;
+      }
+
+      const ev = list[targetIdx];
+      const hotel = DAILY_HOTEL[dayIdx] || DAILY_HOTEL[0];
+      const navTarget = getNavQueryForEvent(ev);
+      const originQuery = targetIdx === 0 ? hotel.query : getNavQueryForEvent(list[targetIdx - 1]);
+      const transitUrl = navTarget ? buildTransitUrl(originQuery, navTarget) : '';
+      const badgeCls = mode === 'active'
+        ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-400/35'
+        : mode === 'next'
+          ? 'bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-400/35'
+          : 'bg-amber-400/25 text-amber-900 dark:text-amber-200 border border-amber-400/35';
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black shrink-0 ${badgeCls}">${badge}</span>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(sub)}</span>
+          </div>
+          <span class="text-[11px] font-black text-persimmon dark:text-amber-300 shrink-0">${escapeHtml(ev.start || '')}–${escapeHtml(ev.end || '')}</span>
+        </div>
+        <div class="font-black text-base leading-snug">${escapeHtml(ev.title)}</div>
+        <div class="flex flex-wrap gap-2">
+          ${transitUrl ? `<a href="${transitUrl}" target="_blank" rel="noopener noreferrer" class="native-ext-link px-3 py-1.5 rounded-xl bg-sky-500 text-white text-xs font-bold shadow-sm">🚇 一鍵導航</a>` : ''}
+          <button type="button" onclick="scrollToItineraryStation(${targetIdx})" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">👀 查看站點</button>
+          ${mode === 'done' && dayIdx < 12
+            ? `<button type="button" onclick="selectDay(${dayIdx + 1})" class="px-3 py-1.5 rounded-xl bg-coral text-white text-xs font-bold shadow-sm active:scale-95 transition">➡️ 看明天</button>`
+            : `<button type="button" onclick="openDayInTickets(${dayIdx})" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 text-xs font-black shadow-sm active:scale-95 transition">🎫 當日票券</button>`}
+        </div>
+      `;
+    }
+
     /* 按 Esc 關閉最上層彈窗；滿版預覽印章時支援左右方向鍵切換 */
     document.addEventListener('keydown', (e) => {
+      if ($id('fab-dock')?.classList.contains('open') && e.key === 'Escape') { closeFabMenu(); return; }
       const stampOv = $id('stamp-anim-overlay');
       if (stampOv && stampOv.classList.contains('show')) {
         if (e.key === 'Escape') { hideStampAnimation(); return; }
