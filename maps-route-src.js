@@ -67,7 +67,6 @@ function buildEmbedUrl(modeName, paramsObj) {
     key: cachedApiKey,
     language: 'zh-TW',
     region: 'JP',
-    solution_id: 'gmp_git_agentskills_v1',
     ...paramsObj
   });
   return `${MAPS_EMBED_BASE}/${modeName}?${params.toString()}`;
