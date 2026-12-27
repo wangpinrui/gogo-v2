@@ -1277,14 +1277,14 @@
       }
     }
 
-    /* === 單顆 Liquid Gooey 懸浮球選單（可自由拖移＋黏滯尾跡＋依邊界自動展開） === */
+    /* === 單顆 Liquid Glass 毛玻璃懸浮球選單（精準對齊液態拉絲＋自由拖移＋一鍵歸位） === */
     #fab-backdrop {
       position: fixed;
       inset: 0;
       z-index: 37;
-      background: rgba(15, 23, 42, 0.26);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease;
@@ -1296,12 +1296,13 @@
     #fab-liquid-canvas {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       z-index: 38;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.12s ease;
+      filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.22));
     }
     #fab-liquid-canvas.active {
       opacity: 1;
@@ -1330,48 +1331,6 @@
     body.modal-open #fab-dock {
       transform: translate3d(var(--fab-x, 164px), var(--fab-y, 700px), 0) scale(0.75);
     }
-    .fab-goo-layer {
-      position: absolute;
-      left: -170px;
-      top: -170px;
-      width: 402px;
-      height: 402px;
-      pointer-events: none;
-      filter: url(#goo-fab);
-      z-index: 0;
-    }
-    .fab-goo-core {
-      position: absolute;
-      left: 170px;
-      top: 170px;
-      width: 62px;
-      height: 62px;
-      border-radius: 9999px;
-      background: #EA7E56;
-    }
-    .fab-goo-sat {
-      position: absolute;
-      left: 175px;
-      top: 175px;
-      width: 52px;
-      height: 52px;
-      border-radius: 9999px;
-      background: #F29487;
-      transform: translate3d(0, 0, 0) scale(0.48);
-      opacity: 0;
-      transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.2s ease, background 0.16s ease;
-    }
-    #fab-dock.open .fab-goo-sat {
-      opacity: 1;
-      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1);
-    }
-    #fab-dock.open .fab-goo-sat.hovered {
-      background: #E06D5E;
-      transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1.18);
-    }
-    html.dark .fab-goo-core { background: #E06D5E; }
-    html.dark .fab-goo-sat { background: #D97768; }
-    html.dark #fab-dock.open .fab-goo-sat.hovered { background: #F29487; }
 
     #fab-main {
       position: relative;
@@ -1384,22 +1343,25 @@
       justify-content: center;
       flex-direction: column;
       cursor: grab;
-      background: linear-gradient(145deg, #F29487 0%, #EA7E56 100%);
-      color: #FFFFFF !important;
-      border: 2px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 12px 28px rgba(234, 126, 86, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(242, 148, 135, 0.42) 100%);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      color: #1E293B !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.86);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(234, 126, 86, 0.18);
       font-size: 24px;
       line-height: 1;
-      transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.2s ease, background 0.18s ease;
     }
     html.dark #fab-main {
-      background: linear-gradient(145deg, #E87B6C 0%, #D15F50 100%);
-      border-color: rgba(255, 255, 255, 0.42);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(234, 126, 86, 0.34) 100%);
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 2px rgba(0, 0, 0, 0.24);
     }
     #fab-dock.open #fab-main {
       transform: scale(0.92);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.6);
     }
     #fab-dock.moving #fab-main,
     #fab-dock.springing #fab-main {
@@ -1407,7 +1369,7 @@
     }
     #fab-dock.moving #fab-main {
       cursor: grabbing;
-      box-shadow: 0 18px 36px rgba(234, 126, 86, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.28), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9);
     }
     .fab-item {
       position: absolute;
@@ -1422,14 +1384,25 @@
       justify-content: center;
       gap: 1px;
       z-index: 2;
-      color: #FFFFFF !important;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 244, 240, 0.68) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      color: #1E293B !important;
       font-size: 10px;
       font-weight: 900;
       line-height: 1;
       opacity: 0;
       pointer-events: none;
       transform: translate3d(0, 0, 0) scale(0.48);
-      transition: transform 0.32s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.18s ease;
+      transition: transform 0.32s cubic-bezier(0.22, 1.32, 0.36, 1), opacity 0.18s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    html.dark .fab-item {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.74) 0%, rgba(51, 65, 85, 0.56) 100%);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      color: #F8FAFC !important;
     }
     .fab-item .fab-ico { font-size: 20px; line-height: 1; }
     #fab-dock.open .fab-item {
@@ -1440,37 +1413,66 @@
     #fab-dock.open .fab-item.hovered {
       transform-origin: center;
       transform: translate3d(var(--ox, 0px), var(--oy, 0px), 0) scale(1.22);
-      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.32));
+      background: linear-gradient(145deg, rgba(242, 148, 135, 0.84) 0%, rgba(234, 126, 86, 0.74) 100%) !important;
+      border-color: rgba(255, 255, 255, 0.92) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 14px 28px rgba(234, 126, 86, 0.38), inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
     }
-    #fab-hint-pill {
+    #fab-hint-row {
       position: absolute;
       left: 50%;
       top: var(--hint-y, -48px);
       transform: translateX(var(--hint-x, -50%)) translateY(6px);
-      padding: 6px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
       white-space: nowrap;
-      color: #FFFFFF;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.22);
       opacity: 0;
       pointer-events: none;
       z-index: 4;
       transition: opacity 0.16s ease, transform 0.16s ease;
     }
-    #fab-dock.open #fab-hint-pill,
-    #fab-dock.moving #fab-hint-pill {
+    #fab-dock.open #fab-hint-row,
+    #fab-dock.moving #fab-hint-row {
       opacity: 1;
       transform: translateX(var(--hint-x, -50%)) translateY(0);
     }
-    body.power-save .fab-goo-layer { filter: none !important; }
+    #fab-hint-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+    #fab-reset-chip {
+      padding: 6px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: rgba(234, 126, 86, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    #fab-dock.open #fab-reset-chip {
+      pointer-events: auto;
+    }
+    #fab-dock.moving #fab-reset-chip {
+      display: none !important;
+    }
     body.power-save #fab-liquid-canvas { display: none !important; }
+    body.power-save #fab-main,
+    body.power-save .fab-item { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     @media (prefers-reduced-motion: reduce) {
-      .fab-goo-layer { filter: none !important; }
       #fab-liquid-canvas { display: none !important; }
-      .fab-goo-sat, .fab-item, #fab-main { transition: none !important; }
+      .fab-item, #fab-main { transition: none !important; }
     }
 
     .tax-rate-pill {
@@ -1857,22 +1859,19 @@
       onclick="event.stopPropagation()"
       class="menu-popover fixed top-[calc(4.1rem+env(safe-area-inset-top))] right-3.5 sm:right-6 z-20 w-64 max-w-[90vw] max-h-[82vh] overflow-y-auto liquid-glass-strong rounded-3xl p-2.5 opacity-0 scale-95 shadow-2xl"
     >
-      <div class="px-3 py-2 text-xs font-bold text-slate-400 tracking-wider">快速切換頁面（8 大分頁）</div>
+      <div class="px-3 py-2 text-xs font-bold text-slate-400 tracking-wider">快速切換頁面（7 大分頁）</div>
       <div class="flex flex-col gap-1">
         <button type="button" data-tab="itinerary" onclick="navigateTab('itinerary')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left font-bold transition-all">
           <span class="text-xl">📅</span><span>行程表</span>
+          <span id="nav-time-badge" class="hidden ml-auto text-[10px] px-2 py-0.5 rounded-full bg-coral/25 text-rose-800 dark:text-rose-200">已微調</span>
         </button>
         <button type="button" data-tab="menu" onclick="navigateTab('menu')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left font-bold transition-all">
           <span class="text-xl">🍜</span><span>點餐與菜單</span>
           <span id="nav-menu-badge" class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-700 dark:text-red-200">AI拍菜單</span>
         </button>
         <button type="button" data-tab="insurance" onclick="navigateTab('insurance')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left font-bold transition-all">
-          <span class="text-xl">🛡️</span><span>保險與理賠</span>
+          <span class="text-xl">🛡️</span><span>保險與急難救助</span>
           <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">富邦6.0</span>
-        </button>
-        <button type="button" data-tab="time" onclick="navigateTab('time')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left font-bold transition-all">
-          <span class="text-xl">⏱️</span><span>時間調整</span>
-          <span id="nav-time-badge" class="hidden ml-auto text-[10px] px-2 py-0.5 rounded-full bg-coral/25 text-rose-800 dark:text-rose-200">已微調</span>
         </button>
         <button type="button" data-tab="tickets" onclick="navigateTab('tickets')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left font-bold transition-all">
           <span class="text-xl">🎫</span><span>票券與 QR 碼</span>
@@ -2009,11 +2008,31 @@
         </div>
 
         <div id="itinerary-edit-toolbar" class="hidden liquid-glass-strong rounded-2xl p-3 border-2 border-coral/40 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs font-bold text-rose-700 dark:text-rose-200">🛠️ 編輯模式開啟中：可調整站點順序、編輯、移至口袋或刪除</div>
-          <div class="flex items-center gap-2">
+          <div class="text-xs font-bold text-rose-700 dark:text-rose-200">🛠️ 編輯模式開啟中：可調整順序、批次微調時間、移至口袋或刪除</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-toggle-time-panel" onclick="toggleInlineTimePanel()" class="px-3 py-2 rounded-xl bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">⏱️ 批次微調時間</button>
             <button type="button" onclick="openEventEditor(currentDayIdx, null)" class="px-3.5 py-2 rounded-xl bg-coral text-white font-black text-xs shadow active:scale-95 transition">➕ 新增本日站點</button>
             <button type="button" onclick="resetCurrentDayItinerary()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-200 font-bold text-xs active:scale-95 transition">↺ 還原當日預設</button>
           </div>
+        </div>
+
+        <!-- 內嵌批次時間調整面板（由原獨立分頁合併至此，支援自動順延） -->
+        <div id="itinerary-time-panel" class="hidden liquid-glass-strong rounded-3xl p-4 sm:p-5 border border-sky-400/35 space-y-3 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm sm:text-base font-black">⏱️ 本日批次時間調整（自動順延引擎）</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">改抵達時間會自動推算離開與後續站點（固定班次自動鎖定保護）。</div>
+            </div>
+            <button type="button" onclick="toggleInlineTimePanel(false)" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-black active:scale-95 transition shrink-0">收合 ✕</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 px-3 py-2 rounded-2xl liquid-glass cursor-pointer text-xs font-bold select-none">
+              <input type="checkbox" id="time-auto-shift" checked onchange="saveAutoShiftPref()" class="w-4 h-4 accent-rose-500 shrink-0" />
+              <span>🔗 自動往後順延後續行程（含預估交通時間）</span>
+            </label>
+            <button type="button" onclick="resetCurrentDayTimes()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-200 border border-rose-400/30 font-bold text-xs active:scale-95 transition shrink-0">↺ 還原當日時間</button>
+          </div>
+          <div id="time-events-list" class="space-y-3 min-w-0"></div>
         </div>
       </div>
 
@@ -2291,6 +2310,56 @@
         </div>
       </div>
 
+      <!-- 日本官方急難求助速查卡（已查核外交部與 JNTO 官方號碼，支援一鍵撥號） -->
+      <div class="liquid-glass rounded-3xl p-5 space-y-3 border-2 border-red-400/35">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-black text-red-700 dark:text-red-300">🆘 日本官方急難求助速查卡</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">依本次行程轄區（中部・京都屬駐大阪辦事處／沖繩屬駐那霸分處）整理，點擊號碼即可撥打。</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-red-500/15 text-red-700 dark:text-red-200 text-[11px] font-black shrink-0">24 小時</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-red-500/10 border border-red-400/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-xs sm:text-sm text-red-800 dark:text-red-200">🚔 日本報警（失竊／遺失報案）</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">申請遺失證明書（護照／理賠用）</div>
+            </div>
+            <a href="tel:110" class="px-3.5 py-2 rounded-xl bg-red-600 text-white font-mono font-black text-sm shadow shrink-0 active:scale-95 transition">110</a>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/30 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-black text-xs sm:text-sm text-rose-800 dark:text-rose-200">🚑 救護車／火警</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">日本境內免費緊急救護（支援翻譯）</div>
+            </div>
+            <a href="tel:119" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-mono font-black text-sm shadow shrink-0 active:scale-95 transition">119</a>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-between gap-2 sm:col-span-2">
+            <div class="min-w-0">
+              <div class="font-black text-xs sm:text-sm text-sky-900 dark:text-sky-200">🗣️ JNTO 日本旅遊局 24h 中文急難熱線</div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">全年無休中文支援：就醫協助、天災交通異動諮詢（漫遊撥 +81-50-3816-2787）</div>
+            </div>
+            <a href="tel:050-3816-2787" class="px-3 py-2 rounded-xl bg-sky-500 text-white font-mono font-black text-xs shadow shrink-0 active:scale-95 transition">📞 050-3816-2787</a>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-[10px] font-black">D1–D11 中部・京都轄區</span>
+              <a href="tel:090-8794-4568" class="px-2.5 py-1 rounded-xl bg-emerald-500 text-white font-mono font-black text-[11px] shadow active:scale-95 transition">📞 090-8794-4568</a>
+            </div>
+            <div class="font-black text-xs">🇹🇼 台北駐大阪經濟文化辦事處（急難專線）</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">管轄愛知（名古屋）、岐阜（高山/合掌村）、京都等；漫遊 +81-90-8794-4568｜一般領務 06-6227-8623</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-400/15 border border-amber-400/35 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/30 text-amber-900 dark:text-amber-200 text-[10px] font-black">D12–D13 沖繩轄區</span>
+              <a href="tel:080-8056-0122" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-900 font-mono font-black text-[11px] shadow active:scale-95 transition">📞 080-8056-0122</a>
+            </div>
+            <div class="font-black text-xs">🇹🇼 台北駐日代表處那霸分處（急難專線）</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">沖繩緊急求助專用；漫遊 +81-80-8056-0122｜一般領務 098-862-7008</div>
+          </div>
+        </div>
+      </div>
+
       <!-- 自訂 24h 緊急與保險聯絡電話簿（支援一鍵撥號） -->
       <div class="liquid-glass rounded-3xl p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2422,39 +2491,6 @@
     </section>
 
     <!-- =====================================================
-         分頁 2：⏱️ 時間調整（獨立防誤觸分頁 + 自動順延引擎）
-         ===================================================== -->
-    <section id="tab-time" class="tab-section space-y-4 min-w-0">
-      <div class="liquid-glass rounded-3xl p-5 sm:p-6 space-y-3.5 min-w-0 overflow-hidden">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">⏱️ 時間調整</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">
-              輸入抵達時間自動依各站最長建議停留基準推算離開時間，並可自動加上站間交通時間順延後續行程（固定班次自動跳過保護）。
-            </p>
-          </div>
-          <button type="button" onclick="navigateTab('itinerary')" class="px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs font-bold shadow active:scale-95 transition shrink-0">📅 回行程表</button>
-        </div>
-
-        <div class="liquid-glass rounded-full p-1.5 min-w-0">
-          <div id="time-day-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl liquid-glass cursor-pointer text-xs sm:text-sm font-bold select-none">
-            <input type="checkbox" id="time-auto-shift" checked onchange="saveAutoShiftPref()" class="w-4 h-4 accent-rose-500 shrink-0" />
-            <span>🔗 自動往後順延後續行程（含預估交通時間）</span>
-          </label>
-          <button type="button" onclick="resetCurrentDayTimes()" class="px-3.5 py-2.5 rounded-2xl bg-rose-500/15 text-rose-700 dark:text-rose-200 border border-rose-400/30 font-bold text-xs active:scale-95 transition shrink-0">
-            ↺ 還原當日預設
-          </button>
-        </div>
-      </div>
-
-      <div id="time-events-list" class="space-y-3.5 min-w-0"></div>
-    </section>
-
-    <!-- =====================================================
          分頁 3：🎫 票券與 QR 碼收納夾
          ===================================================== -->
     <section id="tab-tickets" class="tab-section space-y-4 min-w-0">
@@ -2476,6 +2512,21 @@
             <span>💡 點擊卡片「📲 上傳 QR」可直接存入截圖並自動勾選已備妥</span>
             <button type="button" onclick="restoreDefaultTickets()" class="px-2.5 py-1 rounded-full liquid-glass text-sky-700 dark:text-sky-300 active:scale-95 transition">↺ 補齊預設 28 張票券</button>
           </div>
+        </div>
+
+        <!-- 置頂專屬卡：Visit Japan Web (VJW) 入境審查＆海關申報 QR -->
+        <div id="vjw-pinned-card" class="rounded-2xl p-4 bg-sky-500/10 border-2 border-sky-400/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-black">置頂必備</span>
+                <h3 class="font-black text-sm sm:text-base">🛃 Visit Japan Web（VJW）入境／海關 QR</h3>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">出發前先截圖存入本機 IndexedDB，過海關無網路也能一鍵白底全螢幕出示。</p>
+            </div>
+            <a href="https://services.digital.go.jp/zh-hant/visit-japan-web/" target="_blank" rel="noopener noreferrer" class="native-ext-link px-3 py-1.5 rounded-xl liquid-glass text-[11px] font-black text-sky-800 dark:text-sky-200 shrink-0">🌐 前往 VJW 官網</a>
+          </div>
+          <div id="vjw-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- 可收合：手動新增自訂票券表單 -->
@@ -2991,15 +3042,16 @@
         <!-- 滿版橫向 Widget：資料備份與字體設定 -->
         <div class="col-span-2 liquid-glass rounded-3xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-black text-base">💾 資料備份、省電與字體設定</h3>
-            <div class="flex items-center gap-1.5">
+            <h3 class="font-black text-base">💾 資料備份、省電與介面設定</h3>
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
+              <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
             </div>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">可將清單打勾、口袋景點、自訂時間、票券編號、日記、保險紀錄與匯率設定匯出文字或 <code>.json</code> 檔（高畫質 QR 圖片、護照照片與專屬橡皮章存於本機 IndexedDB，不包含在文字備份內；建議另存「13 章海報」留念）。</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="openModal('modal-backup'); generateBackupText();" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm shadow active:scale-95 transition">📤 產生 / 下載備份</button>
+            <button type="button" onclick="openModal('modal-backup'); generateBackupText();" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm shadow active:scale-95 transition">📤 備份 / 含圖封存</button>
             <button type="button" onclick="openModal('modal-backup')" class="py-3 rounded-2xl bg-slate-700 dark:bg-slate-600 text-white font-bold text-sm shadow active:scale-95 transition">📥 貼上 / 匯入還原</button>
           </div>
         </div>
@@ -3303,14 +3355,15 @@
         <h3 class="text-xl font-black">💾 備份與還原</h3>
         <button type="button" onclick="closeModal('modal-backup')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
       </div>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">備份包含行程、設定、清單、票券編號與文字紀錄；高畫質票券 QR 圖片、護照照片與專屬橡皮印章改存於本機 IndexedDB（避免撐爆容量），不包含在文字備份內。</p>
-      <textarea id="backup-json-area" rows="6" placeholder="點擊下方「產生並複製」或貼上先前的備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"><strong>文字備份</strong>含行程修改、打卡、清單、票券代號、日記文字與本機保單／民宿欄位（不含圖片）；若要連同<strong>票券／VJW QR 圖、日記照片與專屬橡皮印章</strong>一起換機保存，請點下方「📦 下載完整含圖備份」。</p>
+      <textarea id="backup-json-area" rows="5" placeholder="點擊下方「複製文字備份」或貼上先前的文字備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
+      <button type="button" id="btn-full-media-backup" onclick="downloadFullBackupWithMedia()" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">📦 下載完整含圖備份（文字＋照片＋QR＋印章 .json）</button>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="generateBackupText(true)" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm active:scale-95 transition">📋 產生並複製</button>
-        <button type="button" onclick="restoreBackupText()" class="py-3 rounded-2xl bg-coral text-white font-bold text-sm active:scale-95 transition">♻️ 套用還原</button>
-        <button type="button" onclick="downloadBackupJsonFile()" class="py-2.5 rounded-2xl bg-emerald-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">⬇️ 下載 .json 檔</button>
-        <label class="cursor-pointer py-2.5 rounded-2xl liquid-glass text-center font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center">
-          <span>📂 匯入 .json 檔</span>
+        <button type="button" onclick="generateBackupText(true)" class="py-2.5 rounded-2xl bg-sky-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">📋 複製文字備份</button>
+        <button type="button" onclick="restoreBackupText()" class="py-2.5 rounded-2xl bg-coral text-white font-bold text-xs sm:text-sm active:scale-95 transition">♻️ 套用貼上文字</button>
+        <button type="button" onclick="downloadBackupJsonFile()" class="py-2.5 rounded-2xl liquid-glass font-bold text-xs sm:text-sm active:scale-95 transition">⬇️ 僅文字 .json</button>
+        <label class="cursor-pointer py-2.5 rounded-2xl bg-amber-400 text-slate-900 text-center font-black text-xs sm:text-sm active:scale-95 transition flex items-center justify-center shadow-sm">
+          <span>📂 匯入還原 .json（支援含圖）</span>
           <input type="file" accept=".json,application/json" class="hidden" onchange="handleBackupJsonFile(this)" />
         </label>
       </div>
@@ -3348,13 +3401,9 @@
   <div id="fab-backdrop" onclick="closeFabMenu()" aria-hidden="true"></div>
   <canvas id="fab-liquid-canvas" aria-hidden="true"></canvas>
   <div id="fab-dock" role="navigation" aria-label="快捷切換球">
-    <div id="fab-hint-pill">滑移至圖示放開切換</div>
-    <div class="fab-goo-layer" aria-hidden="true">
-      <div class="fab-goo-core"></div>
-      <div class="fab-goo-sat" data-idx="0"></div>
-      <div class="fab-goo-sat" data-idx="1"></div>
-      <div class="fab-goo-sat" data-idx="2"></div>
-      <div class="fab-goo-sat" data-idx="3"></div>
+    <div id="fab-hint-row">
+      <div id="fab-hint-pill">滑移至圖示放開切換</div>
+      <button type="button" id="fab-reset-chip" class="hidden" onclick="resetFabPosition()" aria-label="懸浮球歸位">↺ 歸位</button>
     </div>
     <button type="button" class="fab-item" data-idx="0" data-ftab="itinerary" onclick="pickFabTab('itinerary')" aria-label="行程">
       <span class="fab-ico">📅</span><span>行程</span>
@@ -4224,10 +4273,13 @@
     function navigateTab(tabId, anchorId = '') {
       hapticTap();
       closeNavMenu();
+      let openTimePanelAfter = false;
       if (tabId === 'checklist') { tabId = 'toolkit'; anchorId = anchorId || 'section-checklist'; }
       else if (tabId === 'tools') { tabId = 'toolkit'; anchorId = anchorId || 'section-tools'; }
+      else if (tabId === 'time') { tabId = 'itinerary'; openTimePanelAfter = true; }
       if (tabId === currentTab) {
         if (anchorId) setTimeout(() => scrollToToolkitBlock(anchorId), 60);
+        if (openTimePanelAfter) toggleInlineTimePanel(true);
         return;
       }
       if (isTabTransitioning) return;
@@ -4243,6 +4295,7 @@
         currentTab = tabId;
         onTabActivated(tabId);
         if (anchorId) setTimeout(() => scrollToToolkitBlock(anchorId), 120);
+        if (openTimePanelAfter) setTimeout(() => toggleInlineTimePanel(true), 120);
       };
 
       if (oldSec) {
@@ -4482,8 +4535,20 @@
     function toggleItineraryEditMode() {
       hapticTap();
       itineraryEditMode = !itineraryEditMode;
+      if (!itineraryEditMode) toggleInlineTimePanel(false);
       renderItineraryDay(currentDayIdx, true);
       showToast(itineraryEditMode ? '✏️ 已開啟行程編輯模式' : '🔒 已鎖定行程表（防誤觸）', 1800);
+    }
+    function toggleInlineTimePanel(forceState) {
+      const panel = $id('itinerary-time-panel');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldOpen);
+      if (shouldOpen) {
+        if (!itineraryEditMode) { itineraryEditMode = true; renderItineraryDay(currentDayIdx, true); }
+        renderTimeEditorDay(currentDayIdx);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function getRegionForDay(dayIdx) {
@@ -4510,8 +4575,8 @@
           D${d.day}・${d.shortDate}
         </button>
       `).join('');
-      $id('day-selector').innerHTML = html;
-      $id('time-day-selector').innerHTML = html;
+      if ($id('day-selector')) $id('day-selector').innerHTML = html;
+      if ($id('time-day-selector')) $id('time-day-selector').innerHTML = html;
     }
 
     function selectDay(idx) {
@@ -4946,9 +5011,11 @@
     function saveAutoShiftPref() { safeSetStr('jp27-auto-shift', $id('time-auto-shift').checked ? '1' : '0'); }
 
     function renderTimeEditorDay(dayIdx) {
+      const listEl = $id('time-events-list');
+      if (!listEl) return;
       highlightDayPills(dayIdx);
       const events = getDayEvents(dayIdx);
-      $id('time-events-list').innerHTML = events.length === 0
+      listEl.innerHTML = events.length === 0
         ? '<div class="liquid-glass rounded-3xl p-8 text-center text-xs text-slate-400">這一天目前沒有行程站點</div>'
         : events.map((ev, idx) => `
           <article class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-2.5 min-w-0 overflow-hidden ${(ev.isCustomTime || ev.isCustomItem) ? 'ring-2 ring-amber-400/70' : ''}">
@@ -5490,7 +5557,65 @@
       showToast('🗑️ 已刪除票券與其 QR 圖片（隨時可點「補齊預設」復原）');
     }
 
+    const VJW_SLOTS = [
+      { id: 'vjw-immigration', label: '入境審查 QR', badge: '入境審查', note: '抵日本機場審查櫃台出示（建議調亮螢幕）' },
+      { id: 'vjw-customs', label: '海關申報 QR', badge: '海關申報', note: '領完托運行李通過海關電子申報閘門出示' }
+    ];
+    function handleVjwQrUpload(slotId, inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      compressQrImageFile(file, (blob) => {
+        if (!blob) return showToast('⚠️ 圖片讀取失敗，請改選其他截圖');
+        saveTicketQrToDB(slotId, blob, () => {
+          renderVjwCard();
+          showToast('✅ VJW QR 截圖已存入本機，離線也能全螢幕出示！');
+        });
+      });
+      inputEl.value = '';
+    }
+    function deleteVjwQr(slotId) {
+      hapticTap();
+      deleteTicketQrFromDB(slotId);
+      renderVjwCard();
+      showToast('🗑️ 已移除該張 VJW QR 截圖', 1600);
+    }
+    function renderVjwCard() {
+      const grid = $id('vjw-slots-grid');
+      if (!grid) return;
+      grid.innerHTML = VJW_SLOTS.map((s) => {
+        const src = ticketQrUrls[s.id] || '';
+        return `
+          <div class="p-3 rounded-2xl bg-white/75 dark:bg-slate-800/75 border border-white/60 dark:border-white/15 space-y-2 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-xs sm:text-sm">${escapeHtml(s.label)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${src ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200' : 'bg-amber-400/25 text-amber-900 dark:text-amber-200'}">${src ? '✅ 已備妥' : '⬜ 待上傳'}</span>
+            </div>
+            ${src ? `<button type="button" onclick="openQrModal('${s.id}')" class="w-full p-2 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-1"><img src="${escapeHtml(src)}" alt="${escapeHtml(s.label)}" class="max-h-32 w-auto object-contain" /><span class="text-[11px] font-black text-sky-600">🔍 點擊白底全螢幕出示</span></button>` : `<div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">${escapeHtml(s.note)}</div>`}
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1 cursor-pointer py-1.5 px-2.5 rounded-xl bg-sky-500 text-white text-center font-black text-xs shadow-sm active:scale-95 transition">
+                <span>${src ? '🔄 更換截圖' : '📲 上傳 QR 截圖'}</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleVjwQrUpload('${s.id}', this)" />
+              </label>
+              ${src ? `<button type="button" onclick="deleteVjwQr('${s.id}')" class="py-1.5 px-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-xs active:scale-95 transition" title="移除">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function openQrModal(id) {
+      const vjw = VJW_SLOTS.find((s) => s.id === id);
+      if (vjw) {
+        const src = ticketQrUrls[vjw.id] || '';
+        if (!src) return;
+        $id('qrf-day').textContent = `VJW・${vjw.badge}`;
+        $id('qrf-title').textContent = `Visit Japan Web ${vjw.label}`;
+        $id('qrf-img').src = src;
+        $id('qrf-note').textContent = vjw.note;
+        $id('qrf-code-box').classList.add('hidden');
+        openModal('modal-qr-full');
+        return;
+      }
       const t = ensureDefaultTickets(false).find((x) => x.id === id);
       if (!t) return;
       const src = getTicketQrSrc(t);
@@ -5524,6 +5649,7 @@
     }
 
     function renderTicketsSection() {
+      renderVjwCard();
       const list = ensureDefaultTickets(false);
       const readyCount = list.filter((t) => Boolean(t.ready)).length;
       const totalCount = list.length;
@@ -6914,46 +7040,170 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast(`⬇️ 已下載備份檔 gogo-jp27-backup-${stamp}.json`);
     }
+    function blobToDataUrlAsync(blob) {
+      return new Promise((resolve) => {
+        if (!(blob instanceof Blob)) return resolve('');
+        const r = new FileReader();
+        r.onload = () => resolve(typeof r.result === 'string' ? r.result : '');
+        r.onerror = () => resolve('');
+        r.readAsDataURL(blob);
+      });
+    }
+    function idbGetAllSafe(db, storeName) {
+      return new Promise((resolve) => {
+        if (!db) return resolve([]);
+        try {
+          const req = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch { resolve([]); }
+      });
+    }
+    async function downloadFullBackupWithMedia() {
+      hapticTap();
+      const btn = $id('btn-full-media-backup');
+      if (btn?.disabled) return;
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '打包照片・QR・印章中...', 'exporting', 20); }
+      try {
+        const payload = JSON.parse(buildBackupJsonString());
+        const qrRows = await idbGetAllSafe(ticketQrDB, 'qr');
+        const photoRows = await idbGetAllSafe(photoDB, 'photos');
+        const stampRows = await idbGetAllSafe(customStampDB, 'stamps');
+
+        const ticketQrs = [];
+        for (const row of qrRows) {
+          if (row?.id && row.blob instanceof Blob) {
+            const dataUrl = await blobToDataUrlAsync(row.blob);
+            if (dataUrl) ticketQrs.push({ id: String(row.id), dataUrl, updatedAt: row.updatedAt || Date.now() });
+          }
+        }
+        const photos = photoRows
+          .filter((p) => p?.id && typeof p.day === 'number' && safeImgSrc(p.dataUrl))
+          .map((p) => ({ id: String(p.id), day: p.day, dataUrl: p.dataUrl, ts: p.ts || Date.now() }));
+        const stamps = [];
+        for (const row of stampRows) {
+          if (typeof row?.day === 'number' && row.blob instanceof Blob) {
+            const dataUrl = await blobToDataUrlAsync(row.blob);
+            if (dataUrl) stamps.push({ day: row.day, dataUrl, source: row.source || 'ai', ink: row.ink || 'auto', updatedAt: row.updatedAt || Date.now() });
+          }
+        }
+
+        payload.__media = { version: 1, ticketQrs, photos, stamps };
+        safeSetStr('jp27-last-backup', new Date().toISOString());
+        const stamp = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `gogo-jp27-full-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast(`📦 已下載完整備份（含 ${ticketQrs.length} 張 QR、${photos.length} 張照片、${stamps.length} 枚印章）`, 3600);
+      } catch {
+        showToast('⚠️ 完整含圖備份打包失敗，可改用輕量文字備份');
+      } finally {
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '📦 下載完整含圖備份（文字＋照片＋QR＋印章 .json）'); }
+      }
+    }
+    async function restoreMediaPayload(media) {
+      if (!media || typeof media !== 'object') return 0;
+      let count = 0;
+      const putMany = (db, storeName, items) => new Promise((resolve) => {
+        if (!db || !items.length) return resolve(0);
+        try {
+          const tx = db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          items.forEach((it) => store.put(it));
+          tx.oncomplete = () => resolve(items.length);
+          tx.onerror = () => resolve(0);
+        } catch { resolve(0); }
+      });
+
+      if (Array.isArray(media.ticketQrs) && ticketQrDB && !ticketQrFallback) {
+        const rows = [];
+        media.ticketQrs.forEach((q) => {
+          if (q?.id && safeImgSrc(q.dataUrl)) {
+            const blob = dataUrlToBlob(q.dataUrl);
+            if (blob) {
+              rows.push({ id: String(q.id), blob, updatedAt: q.updatedAt || Date.now() });
+              setCachedTicketQrUrl(String(q.id), blob);
+            }
+          }
+        });
+        count += await putMany(ticketQrDB, 'qr', rows);
+      }
+      if (Array.isArray(media.photos) && photoDB && !dbFallbackMode) {
+        const rows = media.photos
+          .filter((p) => p?.id && typeof p.day === 'number' && safeImgSrc(p.dataUrl))
+          .map((p) => ({ id: String(p.id), day: p.day, dataUrl: p.dataUrl, ts: p.ts || Date.now() }));
+        count += await putMany(photoDB, 'photos', rows);
+      }
+      if (Array.isArray(media.stamps) && customStampDB && !customStampFallback) {
+        const rows = [];
+        media.stamps.forEach((s) => {
+          if (typeof s?.day === 'number' && safeImgSrc(s.dataUrl)) {
+            const blob = dataUrlToBlob(s.dataUrl);
+            if (blob) {
+              rows.push({ day: s.day, blob, source: s.source || 'ai', ink: s.ink || 'auto', updatedAt: s.updatedAt || Date.now() });
+              setCachedCustomStampUrl(s.day, blob, { source: s.source || 'ai', ink: s.ink || 'auto' });
+            }
+          }
+        });
+        count += await putMany(customStampDB, 'stamps', rows);
+      }
+      return count;
+    }
+    async function restoreBackupData(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('格式不正確');
+      let restored = 0;
+      Object.keys(data).forEach((k) => {
+        if (k.startsWith('jp27-') && k !== 'jp27-gemini-key' && typeof data[k] === 'string') {
+          if (safeSetStr(k, data[k])) restored++;
+        }
+      });
+      const mediaCount = await restoreMediaPayload(data.__media);
+      if (!restored && !mediaCount) throw new Error('無有效資料');
+      closeModal('modal-backup');
+      applySavedAppearance();
+      applySavedRate();
+      initFabPosition();
+      renderHotelTaxiList();
+      renderItineraryDay(currentDayIdx);
+      renderTimeEditorDay(currentDayIdx);
+      updateNavTimeBadge();
+      renderTicketsSection();
+      renderChecklists();
+      renderShopList();
+      renderMenuSystem();
+      renderInsuranceSection();
+      renderRecommendGrid();
+      renderStampWall();
+      selectPassportDay(passportDayIdx);
+      showToast(mediaCount
+        ? `♻️ 已還原 ${restored} 筆設定與 ${mediaCount} 項圖片（QR／照片／印章）！`
+        : `♻️ 已成功還原 ${restored} 筆設定與紀錄！`, 3400);
+    }
     function handleBackupJsonFile(inputEl) {
       const file = inputEl?.files?.[0];
       if (!file) return;
       const rd = new FileReader();
-      rd.onload = () => {
-        $id('backup-json-area').value = String(rd.result || '');
-        restoreBackupText();
+      rd.onload = async () => {
+        try {
+          const data = JSON.parse(String(rd.result || ''));
+          await restoreBackupData(data);
+        } catch { showToast('❌ 還原失敗，請確認 .json 備份檔格式完整'); }
       };
       rd.onerror = () => showToast('⚠️ 無法讀取備份檔案');
       rd.readAsText(file, 'utf-8');
       inputEl.value = '';
     }
-    function restoreBackupText() {
+    async function restoreBackupText() {
       const raw = $id('backup-json-area').value.trim();
       if (!raw) return showToast('⚠️ 請先貼上備份 JSON 文字');
       try {
-        const data = JSON.parse(raw);
-        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('格式不正確');
-        let restored = 0;
-        Object.keys(data).forEach((k) => {
-          /* 只還原 jp27- 開頭、非 API 金鑰、且值為字串的項目（備份本身存的就是字串） */
-          if (k.startsWith('jp27-') && k !== 'jp27-gemini-key' && typeof data[k] === 'string') {
-            if (safeSetStr(k, data[k])) restored++;
-          }
-        });
-        if (!restored) throw new Error('無有效資料');
-        closeModal('modal-backup');
-        applySavedAppearance();
-        applySavedRate();
-        renderItineraryDay(currentDayIdx);
-        renderTimeEditorDay(currentDayIdx);
-        updateNavTimeBadge();
-        renderTicketsSection();
-        renderChecklists();
-        renderShopList();
-        renderMenuSystem();
-        renderInsuranceSection();
-        renderRecommendGrid();
-        selectPassportDay(passportDayIdx);
-        showToast(`♻️ 已成功還原 ${restored} 筆設定與紀錄！`, 3000);
+        await restoreBackupData(JSON.parse(raw));
       } catch { showToast('❌ 還原失敗，請確認 JSON 格式是否完整'); }
     }
 
@@ -7906,10 +8156,29 @@
       if (dayIdx <= 11) return 3;
       return 4;
     }
+    function getAirbnbPrivateInfo() {
+      const obj = safeGetObj('jp27-airbnb-private', {});
+      return { jaAddr: String(obj?.jaAddr || '').trim(), phone: String(obj?.phone || '').trim() };
+    }
+    function saveAirbnbPrivateInfo() {
+      const jaAddr = ($id('airbnb-priv-addr')?.value || '').trim();
+      const phone = ($id('airbnb-priv-phone')?.value || '').trim();
+      safeSetObj('jp27-airbnb-private', { jaAddr, phone });
+      const badge = $id('airbnb-priv-badge');
+      if (badge) {
+        badge.textContent = jaAddr ? '✅ 已存本機門牌' : '⬜ 尚未填寫門牌';
+      }
+      const prevEl = $id('airbnb-addr-preview');
+      if (prevEl) prevEl.textContent = jaAddr || HOTEL_TAXI_CARDS[1].jaAddr;
+    }
     function openHotelTaxiCard(idx) {
       const h = HOTEL_TAXI_CARDS[idx] || HOTEL_TAXI_CARDS[0];
-      const ja = `${h.jaName} までお願いします。\n${h.jaAddr}${h.phone ? `\nTEL: ${h.phone}` : ''}`;
-      openPhraseFull(ja, `請載我到「${h.name}」\n${h.note}`, h.phone ? `電話：${h.phone}` : h.label);
+      const priv = idx === 1 ? getAirbnbPrivateInfo() : null;
+      const addr = (priv && priv.jaAddr) ? priv.jaAddr : h.jaAddr;
+      const phone = (priv && priv.phone) ? priv.phone : h.phone;
+      const note = (priv && priv.jaAddr) ? '已套用你存在本機的完整 Airbnb 地址。' : h.note;
+      const ja = `${h.jaName} までお願いします。\n${addr}${phone ? `\nTEL: ${phone}` : ''}`;
+      openPhraseFull(ja, `請載我到「${h.name}」\n${note}`, phone ? `電話：${phone}` : h.label);
     }
     function openHotelTaxiCardForDay(dayIdx) {
       openHotelTaxiCard(hotelIdxForDay(dayIdx));
@@ -7917,19 +8186,39 @@
     function renderHotelTaxiList() {
       const box = $id('hotel-taxi-list');
       if (!box) return;
-      box.innerHTML = HOTEL_TAXI_CARDS.map((h, i) => `
-        <div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <div class="text-[11px] font-black text-persimmon">${escapeHtml(h.label)}</div>
-            <div class="font-bold text-xs sm:text-sm">${escapeHtml(h.name)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 break-words">${escapeHtml(h.jaAddr)}</div>
+      const priv = getAirbnbPrivateInfo();
+      box.innerHTML = HOTEL_TAXI_CARDS.map((h, i) => {
+        const isAirbnb = i === 1;
+        const shownAddr = (isAirbnb && priv.jaAddr) ? priv.jaAddr : h.jaAddr;
+        const shownPhone = (isAirbnb && priv.phone) ? priv.phone : h.phone;
+        return `
+        <div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-black text-persimmon">${escapeHtml(h.label)}</div>
+              <div class="font-bold text-xs sm:text-sm">${escapeHtml(h.name)}</div>
+              <div ${isAirbnb ? 'id="airbnb-addr-preview"' : ''} class="text-[11px] text-slate-500 dark:text-slate-400 break-words">${escapeHtml(shownAddr)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${shownPhone ? `<a href="tel:${escapeHtml(shownPhone.replace(/[^\d+*#]/g, ''))}" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-[11px] font-black">📞 撥號</a>` : ''}
+              <button type="button" onclick="openHotelTaxiCard(${i})" class="px-3 py-1.5 rounded-xl bg-coral text-white text-[11px] font-black shadow-sm active:scale-95 transition">🚕 大字卡</button>
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${h.phone ? `<a href="tel:${escapeHtml(h.phone.replace(/[^\d+*#]/g, ''))}" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-[11px] font-black">📞 撥號</a>` : ''}
-            <button type="button" onclick="openHotelTaxiCard(${i})" class="px-3 py-1.5 rounded-xl bg-coral text-white text-[11px] font-black shadow-sm active:scale-95 transition">🚕 大字卡</button>
-          </div>
+          ${isAirbnb ? `
+            <details class="rounded-xl bg-white/55 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 overflow-hidden">
+              <summary class="px-3 py-2 text-[11px] font-black flex items-center justify-between cursor-pointer select-none">
+                <span>🔐 本機私人門牌＆房東電話（不公開）</span>
+                <span id="airbnb-priv-badge" class="text-sky-700 dark:text-sky-300">${priv.jaAddr ? '✅ 已存本機門牌' : '⬜ 尚未填寫門牌'}</span>
+              </summary>
+              <div class="px-3 pb-3 pt-1.5 space-y-2 border-t border-white/40 dark:border-white/10">
+                <input type="text" id="airbnb-priv-addr" value="${escapeHtml(priv.jaAddr)}" oninput="saveAirbnbPrivateInfo()" placeholder="貼上房東提供的完整日文門牌地址（點大字卡會自動帶入）" class="w-full rounded-xl px-3 py-2 text-xs bg-white/90 dark:bg-slate-900/80 border border-slate-300/60 dark:border-white/15 focus:outline-none" />
+                <input type="tel" id="airbnb-priv-phone" value="${escapeHtml(priv.phone)}" oninput="saveAirbnbPrivateInfo()" placeholder="房東聯絡電話（選填，僅存手機）" class="w-full rounded-xl px-3 py-2 text-xs font-mono bg-white/90 dark:bg-slate-900/80 border border-slate-300/60 dark:border-white/15 focus:outline-none" />
+              </div>
+            </details>
+          ` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     /* === 可開關的輕量「咚！」蓋章音效（預設靜音） === */
@@ -8749,6 +9038,8 @@
       const customCnt = Object.keys(customStampUrls).filter((k) => customStampUrls[k]).length;
       const lastBackup = safeGetStr('jp27-last-backup', '');
 
+      const vjwReady = VJW_SLOTS.filter((s) => Boolean(ticketQrUrls[s.id])).length;
+      const airbnbReady = Boolean(getAirbnbPrivateInfo().jaAddr);
       const items = [
         {
           ok: hasSwCache,
@@ -8757,11 +9048,25 @@
           action: ''
         },
         {
+          ok: vjwReady === 2,
+          title: `Visit Japan Web 入境／海關 QR（${vjwReady} / 2）`,
+          desc: vjwReady === 2 ? '入境審查與海關申報 QR 皆已存入本機' : '出發前先上傳 VJW 截圖，下飛機無網路也能秒出示',
+          action: `closeModal('modal-readiness'); navigateTab('tickets');`,
+          btn: '上傳 VJW'
+        },
+        {
           ok: tickets.length > 0,
           title: `票券夾（${tickets.length} 張・已存 ${qrCount} 張 QR 圖）`,
           desc: qrCount > 0 ? '高畫質 QR 已存本機 IndexedDB' : '記得把電子門票／登機證 QR 截圖存進票券夾',
           action: `closeModal('modal-readiness'); navigateTab('tickets');`,
           btn: '看票券'
+        },
+        {
+          ok: airbnbReady,
+          title: 'Day 2–5 名古屋 Airbnb 私人門牌',
+          desc: airbnbReady ? '已存本機，點計程車大字卡將自動帶入完整地址' : '尚未填寫私人地址（僅存手機，不公開於網頁）',
+          action: `closeModal('modal-readiness'); openModal('modal-flight-hotel'); renderHotelTaxiList();`,
+          btn: '去填寫'
         },
         {
           ok: insFilled,
@@ -9107,6 +9412,7 @@
         dock.style.setProperty('--fab-y', `${fabY}px`);
       }
       applyFabArcOffsets(fabX, fabY);
+      syncFabResetChip();
       return pos;
     }
 
@@ -9205,11 +9511,14 @@
       return true;
     }
 
+    let fabMaskCanvas = null;
     function ensureFabCanvasSize() {
       const cvs = $id('fab-liquid-canvas');
       if (!cvs) return null;
-      const vw = window.innerWidth || 390;
-      const vh = window.innerHeight || 844;
+      // 讀取實際 CSS 渲染尺寸，徹底消除 iOS Safari 100vh 造成的垂直位移偏差
+      const rect = cvs.getBoundingClientRect();
+      const vw = Math.round(rect.width || window.innerWidth || 390);
+      const vh = Math.round(rect.height || window.innerHeight || 844);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (fabCanvasW !== vw || fabCanvasH !== vh || fabCanvasDpr !== dpr) {
         fabCanvasW = vw;
@@ -9217,8 +9526,33 @@
         fabCanvasDpr = dpr;
         cvs.width = Math.round(vw * dpr);
         cvs.height = Math.round(vh * dpr);
+        if (!fabMaskCanvas) fabMaskCanvas = document.createElement('canvas');
+        fabMaskCanvas.width = cvs.width;
+        fabMaskCanvas.height = cvs.height;
+      } else if (!fabMaskCanvas) {
+        fabMaskCanvas = document.createElement('canvas');
+        fabMaskCanvas.width = cvs.width;
+        fabMaskCanvas.height = cvs.height;
       }
       return cvs;
+    }
+    function syncFabResetChip() {
+      const chip = $id('fab-reset-chip');
+      if (!chip) return;
+      const def = getDefaultFabPos();
+      const movedFar = Math.hypot(fabX - def.x, fabY - def.y) > 22;
+      chip.classList.toggle('hidden', !movedFar);
+    }
+    function resetFabPosition() {
+      hapticTap();
+      try { localStorage.removeItem(FAB_POS_KEY); } catch {}
+      const def = getDefaultFabPos();
+      closeFabMenu();
+      applyFabPos(def.x, def.y);
+      syncFabResetChip();
+      snapFabTrailToCore(false);
+      triggerFabJelly(0.14);
+      showToast('🎯 懸浮球已歸位至底部置中', 1800);
     }
 
     // 無自交 C1 公切線貝茲液態細頸（任何拉扯距離都能平滑收腰、不尖刺不中斷）
@@ -9333,8 +9667,6 @@
       if (!ctx) { fabTrailRaf = null; return; }
 
       const isDark = document.documentElement.classList.contains('dark');
-      const cLight = isDark ? '#EA8070' : '#F49D8F';
-      const cDeep  = isDark ? '#D15F50' : '#EA7E56';
 
       // 1. 更新尾跡跟隨節點
       let moving = false;
@@ -9373,41 +9705,38 @@
         }
       }
 
-      // 3. 繪製 Retina 液態層
-      ctx.save();
-      ctx.setTransform(fabCanvasDpr, 0, 0, fabCanvasDpr, 0, 0);
-      ctx.clearRect(0, 0, fabCanvasW, fabCanvasH);
+      // 3. 離屏遮罩一次繪製毛玻璃液態輪廓（完全無重疊接縫、精準鎖定即時圓心）
+      const mctx = fabMaskCanvas.getContext('2d');
+      mctx.save();
+      mctx.setTransform(fabCanvasDpr, 0, 0, fabCanvasDpr, 0, 0);
+      mctx.clearRect(0, 0, fabCanvasW, fabCanvasH);
+      mctx.fillStyle = '#FFFFFF';
 
-      const headX = fabTrailPts[0].x;
-      const headY = fabTrailPts[0].y;
       const isMenuSlide = fabMode === 'menu';
-      const headR = isMenuSlide ? 15.5 : 27;
-      const grad = ctx.createLinearGradient(
-        Math.min(fabAnchorX, headX) - 30, Math.min(fabAnchorY, headY) - 30,
-        Math.max(fabAnchorX, headX) + 30, Math.max(fabAnchorY, headY) + 30
-      );
-      grad.addColorStop(0, cLight);
-      grad.addColorStop(1, cDeep);
-      ctx.fillStyle = grad;
+      const liveX = isMenuSlide ? fabTrailTargetX : (fabX + FAB_SIZE / 2);
+      const liveY = isMenuSlide ? fabTrailTargetY : (fabY + FAB_SIZE / 2);
+      const liveR = isMenuSlide ? 16 : 29;
+      let anchorHighlight = null;
 
-      // 3A. 移動／滑移中的連貫水滴尾跡（無自交公切線貝茲融合，零斷點）
-      const tailScale = isMenuSlide ? 0.64 : 1;
-      for (let i = 0; i < fabTrailPts.length; i++) {
-        const p = fabTrailPts[i];
-        const r = p.r * tailScale;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fill();
-        if (i > 0) {
-          const prev = fabTrailPts[i - 1];
-          drawMetaballBridge(ctx, prev.x, prev.y, prev.r * tailScale, p.x, p.y, r, (prev.r + p.r) * 3.4, 1.15);
+      // 3A. 即時圓心 ＋ 連貫尾跡（由精準圓心無延遲往後銜接，絕不脫節錯位）
+      const tailScale = isMenuSlide ? 0.62 : 0.88;
+      if (fabMode === 'move' || isMenuSlide || moving) {
+        mctx.beginPath();
+        mctx.arc(liveX, liveY, liveR, 0, Math.PI * 2);
+        mctx.fill();
+        let prevX = liveX, prevY = liveY, prevR = liveR;
+        for (let i = 0; i < fabTrailPts.length; i++) {
+          const p = fabTrailPts[i];
+          const r = p.r * tailScale;
+          mctx.beginPath();
+          mctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          mctx.fill();
+          drawMetaballBridge(mctx, prevX, prevY, prevR, p.x, p.y, r, (prevR + r) * 3.6, 1.12);
+          prevX = p.x; prevY = p.y; prevR = r;
         }
       }
-      if (isMenuSlide) {
-        drawLiquidDropHighlight(ctx, headX, headY, headR);
-      }
 
-      // 3B. 原位黏滯水滴＋真液態拉絲細頸（拉開時原位水滴邊拉邊縮小，拉過門檻後彈斷回彈）
+      // 3B. 原位黏滯水滴＋真液態拉絲細頸（精準連結原點與即時球心／鎖定選項）
       let lockedTarget = null;
       if (isMenuSlide && fabHoveredTab) {
         const hitEl = document.querySelector(`#fab-dock .fab-item[data-ftab="${fabHoveredTab}"]`);
@@ -9418,9 +9747,9 @@
       }
 
       if (fabAnchorActive && !fabAnchorSnapped) {
-        const tipX = lockedTarget ? lockedTarget.x : headX;
-        const tipY = lockedTarget ? lockedTarget.y : headY;
-        const tipR = lockedTarget ? lockedTarget.r : headR;
+        const tipX = lockedTarget ? lockedTarget.x : liveX;
+        const tipY = lockedTarget ? lockedTarget.y : liveY;
+        const tipR = lockedTarget ? lockedTarget.r : liveR;
         const dist = Math.hypot(tipX - fabAnchorX, tipY - fabAnchorY);
         const snapLimit = isMenuSlide ? 220 : FAB_SNAP_DIST;
         if (dist >= snapLimit) {
@@ -9435,25 +9764,24 @@
           hapticTap();
         } else if (dist > 3) {
           const ratio = Math.min(1, dist / snapLimit);
-          // 原位水滴隨距離平滑縮小，並帶一點表面張力的微幅前傾位移
           const aR = isMenuSlide
             ? Math.max(13, 26.5 * (1 - ratio * 0.48))
-            : Math.max(6.8, 27.5 * (1 - ratio * 0.74));
+            : Math.max(7.2, 27.5 * (1 - ratio * 0.72));
           const shift = Math.min(9, dist * 0.07);
           const ax = fabAnchorX + ((tipX - fabAnchorX) / dist) * shift;
           const ay = fabAnchorY + ((tipY - fabAnchorY) / dist) * shift;
 
-          ctx.beginPath();
-          ctx.arc(ax, ay, aR, 0, Math.PI * 2);
-          ctx.fill();
-          drawMetaballBridge(ctx, ax, ay, aR, tipX, tipY, tipR, snapLimit + 20, isMenuSlide ? 1.08 : 0.96);
-          drawLiquidDropHighlight(ctx, ax, ay, aR);
+          mctx.beginPath();
+          mctx.arc(ax, ay, aR, 0, Math.PI * 2);
+          mctx.fill();
+          drawMetaballBridge(mctx, ax, ay, aR, tipX, tipY, tipR, snapLimit + 20, isMenuSlide ? 1.08 : 0.96);
+          anchorHighlight = { x: ax, y: ay, r: aR };
         }
       }
 
       // 3C. 長按滑移鎖定某顆選項時，手指水滴與目標圓鈕磁吸融合
       if (lockedTarget) {
-        drawMetaballBridge(ctx, headX, headY, headR, lockedTarget.x, lockedTarget.y, lockedTarget.r, 96, 1.2);
+        drawMetaballBridge(mctx, liveX, liveY, liveR, lockedTarget.x, lockedTarget.y, lockedTarget.r, 96, 1.2);
       }
 
       // 3D. 彈斷後的原位回縮水滴與飛散微珠
@@ -9467,9 +9795,9 @@
         fabRecoil.y += fabRecoil.vy;
         fabRecoil.r *= 0.85;
         if (fabRecoil.r > 0.8) {
-          ctx.beginPath();
-          ctx.arc(fabRecoil.x, fabRecoil.y, fabRecoil.r, 0, Math.PI * 2);
-          ctx.fill();
+          mctx.beginPath();
+          mctx.arc(fabRecoil.x, fabRecoil.y, fabRecoil.r, 0, Math.PI * 2);
+          mctx.fill();
           recoiling = true;
         }
         fabRecoil.droplets.forEach((dr) => {
@@ -9477,15 +9805,51 @@
           dr.y += (dr.ty - dr.y) * 0.24;
           dr.r *= 0.84;
           if (dr.r > 0.6) {
-            ctx.beginPath();
-            ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2);
-            ctx.fill();
+            mctx.beginPath();
+            mctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2);
+            mctx.fill();
             recoiling = true;
           }
         });
         if (!recoiling) fabRecoil = null;
       }
 
+      // 用 source-in 套上通透毛玻璃漸層，單次合成到主 Canvas（完全無內部接縫）
+      mctx.globalCompositeOperation = 'source-in';
+      const gX0 = Math.min(fabAnchorX, liveX) - 36;
+      const gY0 = Math.min(fabAnchorY, liveY) - 36;
+      const gX1 = Math.max(fabAnchorX, liveX) + 36;
+      const gY1 = Math.max(fabAnchorY, liveY) + 36;
+      const glassGrad = mctx.createLinearGradient(gX0, gY0, gX1, gY1);
+      if (isDark) {
+        glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+        glassGrad.addColorStop(0.55, 'rgba(242, 148, 135, 0.44)');
+        glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0.24)');
+      } else {
+        glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.76)');
+        glassGrad.addColorStop(0.55, 'rgba(242, 148, 135, 0.50)');
+        glassGrad.addColorStop(1, 'rgba(255, 255, 255, 0.62)');
+      }
+      mctx.fillStyle = glassGrad;
+      mctx.fillRect(0, 0, fabCanvasW, fabCanvasH);
+      mctx.restore();
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.drawImage(fabMaskCanvas, 0, 0);
+      ctx.setTransform(fabCanvasDpr, 0, 0, fabCanvasDpr, 0, 0);
+      if (anchorHighlight) {
+        drawLiquidDropHighlight(ctx, anchorHighlight.x, anchorHighlight.y, anchorHighlight.r);
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.82)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(anchorHighlight.x, anchorHighlight.y, Math.max(1, anchorHighlight.r - 0.6), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (isMenuSlide && !lockedTarget) {
+        drawLiquidDropHighlight(ctx, liveX, liveY, liveR);
+      }
       ctx.restore();
 
       if (fabMode === 'move' || fabMode === 'menu' || moving || recoiling || springing) {
@@ -9546,8 +9910,7 @@
       document.querySelectorAll('#fab-dock .fab-item').forEach((el) => {
         const hit = el.dataset.ftab === fabHoveredTab;
         el.classList.toggle('hovered', hit);
-        const sat = document.querySelector(`#fab-dock .fab-goo-sat[data-idx="${el.dataset.idx}"]`);
-        if (sat) sat.classList.toggle('hovered', hit);
+
       });
       if (hint) {
         if (fabMode === 'move') hint.textContent = '拖曳移動位置';
