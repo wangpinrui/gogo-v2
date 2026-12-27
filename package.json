@@ -1,0 +1,13 @@
+{
+  "name": "gogo-jp27",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2027 Japan 13-Day Travel PWA hosted on Google Cloud Run",
+  "scripts": {
+    "start": "node server.js",
+    "build": "bun build ./cloud-sync-src.js --outfile=./cloud-sync.js --target=browser --minify"
+  },
+  "devDependencies": {
+    "firebase": "^11.0.0"
+  }
+}

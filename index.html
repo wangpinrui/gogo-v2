@@ -3054,6 +3054,35 @@
             <button type="button" onclick="openModal('modal-backup'); generateBackupText();" class="py-3 rounded-2xl bg-sky-500 text-white font-bold text-sm shadow active:scale-95 transition">📤 備份 / 含圖封存</button>
             <button type="button" onclick="openModal('modal-backup')" class="py-3 rounded-2xl bg-slate-700 dark:bg-slate-600 text-white font-bold text-sm shadow active:scale-95 transition">📥 貼上 / 匯入還原</button>
           </div>
+
+          <!-- Google 帳號跨裝置雲端同步 -->
+          <div class="pt-3 border-t border-white/40 dark:border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-black text-xs sm:text-sm">☁️ Google 帳號跨裝置雲端同步</div>
+              <span id="cloud-sync-status" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-500/15 text-slate-600 dark:text-slate-300 shrink-0">未登入</span>
+            </div>
+            <div id="cloud-sync-signed-out" class="space-y-2">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">登入你的個人 Google 帳號，即可在不同手機或電腦之間一鍵同步行程調整、打卡、日記文字與私人筆記（API 金鑰不會上傳）。</p>
+              <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.signIn()" class="w-full py-2.5 rounded-2xl bg-coral text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">🔐 Sign in with Google（登入開啟雲端同步）</button>
+            </div>
+            <div id="cloud-sync-signed-in" class="hidden space-y-2">
+              <div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="cloud-sync-user" class="font-black text-xs sm:text-sm truncate">已登入</div>
+                  <div id="cloud-sync-meta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">☁️ 準備同步</div>
+                </div>
+                <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.signOut()" class="px-3 py-1.5 rounded-xl liquid-glass text-[11px] font-bold shrink-0 active:scale-95 transition">登出</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.push()" class="py-2.5 rounded-xl bg-emerald-500 text-white font-black text-xs shadow active:scale-95 transition">☁️ 立即同步至雲端</button>
+                <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.pull()" class="py-2.5 rounded-xl bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">📥 從雲端拉回本機</button>
+              </div>
+            </div>
+            <div id="cloud-sync-fallback" class="hidden p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/35 text-[11px] flex items-center justify-between gap-2">
+              <span>若登入彈窗被阻擋，請用瀏覽器開新分頁登入：</span>
+              <a id="cloud-sync-fallback-link" href="./" target="_blank" rel="noopener noreferrer" class="native-ext-link px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-black shrink-0">Open in Browser to Sign In</a>
+            </div>
+          </div>
         </div>
       </div>
     
@@ -3354,6 +3383,13 @@
       <div class="flex items-center justify-between">
         <h3 class="text-xl font-black">💾 備份與還原</h3>
         <button type="button" onclick="closeModal('modal-backup')" class="w-9 h-9 rounded-full liquid-glass font-bold">✕</button>
+      </div>
+      <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+        <div id="modal-cloud-sync-status" class="text-[11px] font-bold text-sky-900 dark:text-sky-200 leading-snug">尚未登入 Google 帳號（登入後即可一鍵跨裝置同步行程與筆記）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.push()" class="py-2 rounded-xl bg-sky-500 text-white font-black text-xs active:scale-95 transition">☁️ 同步至 Google 雲端</button>
+          <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.pull()" class="py-2 rounded-xl liquid-glass font-black text-xs active:scale-95 transition">📥 從雲端拉回</button>
+        </div>
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"><strong>文字備份</strong>含行程修改、打卡、清單、票券代號、日記文字與本機保單／民宿欄位（不含圖片）；若要連同<strong>票券／VJW QR 圖、日記照片與專屬橡皮印章</strong>一起換機保存，請點下方「📦 下載完整含圖備份」。</p>
       <textarea id="backup-json-area" rows="5" placeholder="點擊下方「複製文字備份」或貼上先前的文字備份 JSON..." class="w-full rounded-2xl p-3 text-xs font-mono bg-white/80 dark:bg-slate-800/80 border border-white/60 dark:border-white/15 focus:outline-none"></textarea>
@@ -4494,13 +4530,13 @@
       return getDefaultDayEvents(dayIdx);
     }
 
-    function saveDayEvents(dayIdx, events, preserveScroll = true) {
+    function saveDayEvents(dayIdx, events, preserveScroll = true, skipTimeRebuild = false) {
       const all = getCustomItineraryMap();
       all[dayIdx] = events;
       safeSetObj('jp27-custom-itinerary', all);
       updateNavTimeBadge();
       renderItineraryDay(currentDayIdx, preserveScroll);
-      renderTimeEditorDay(currentDayIdx);
+      if (!skipTimeRebuild) renderTimeEditorDay(currentDayIdx);
     }
 
     function captureItinerarySnapshot() {
@@ -5018,12 +5054,12 @@
       listEl.innerHTML = events.length === 0
         ? '<div class="liquid-glass rounded-3xl p-8 text-center text-xs text-slate-400">這一天目前沒有行程站點</div>'
         : events.map((ev, idx) => `
-          <article class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-2.5 min-w-0 overflow-hidden ${(ev.isCustomTime || ev.isCustomItem) ? 'ring-2 ring-amber-400/70' : ''}">
+          <article data-time-card="${escapeHtml(ev.id)}" class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-2.5 min-w-0 overflow-hidden ${(ev.isCustomTime || ev.isCustomItem) ? 'ring-2 ring-amber-400/70' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-900 dark:text-sky-200 font-black">第 ${idx + 1} 站</span>
                 ${ev.isFixed ? '<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-800 dark:text-indigo-200">🔒 固定班次</span>' : ''}
-                ${(ev.isCustomTime || ev.isCustomItem) ? '<span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-black">⏱️ 已自訂</span>' : ''}
+                <span data-time-badge="${escapeHtml(ev.id)}" class="${(ev.isCustomTime || ev.isCustomItem) ? '' : 'hidden'} px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-black">⏱️ 已自訂</span>
               </div>
               <span class="text-slate-400">參考 ${escapeHtml(ev.defaultTime || (ev.start + ' - ' + ev.end))}</span>
             </div>
@@ -5036,24 +5072,51 @@
             <div class="grid grid-cols-2 gap-2.5 pt-1 min-w-0">
               <label class="block min-w-0">
                 <span class="block text-[11px] font-bold text-slate-500 mb-1">🟢 抵達時間</span>
-                <input type="time" value="${ev.start}" onchange="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','start',this.value)" class="w-full min-w-0 max-w-full rounded-xl px-2.5 py-2 text-sm font-black bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/20" />
+                <input type="time" data-time-ev="${escapeHtml(ev.id)}" data-time-field="start" value="${ev.start}" onchange="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','start',this.value,this,false)" onblur="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','start',this.value,this,true)" class="w-full min-w-0 max-w-full rounded-xl px-2.5 py-2 text-sm font-black bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/20" />
               </label>
               <label class="block min-w-0">
                 <span class="block text-[11px] font-bold text-slate-500 mb-1">🔴 離開時間</span>
-                <input type="time" value="${ev.end}" onchange="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','end',this.value)" class="w-full min-w-0 max-w-full rounded-xl px-2.5 py-2 text-sm font-black bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/20" />
+                <input type="time" data-time-ev="${escapeHtml(ev.id)}" data-time-field="end" value="${ev.end}" onchange="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','end',this.value,this,false)" onblur="onTimeEdit(${dayIdx},'${escapeJs(ev.id)}','end',this.value,this,true)" class="w-full min-w-0 max-w-full rounded-xl px-2.5 py-2 text-sm font-black bg-white/85 dark:bg-slate-800/85 border border-slate-300/60 dark:border-white/20" />
               </label>
             </div>
           </article>
         `).join('');
     }
 
-    function onTimeEdit(dayIdx, evId, field, val) {
-      if (toMins(val) === null) return renderTimeEditorDay(dayIdx);
+    function syncTimeEditorInputsInPlace(events, activeInput) {
+      const listEl = $id('time-events-list');
+      if (!listEl) return;
+      const byId = new Map(events.map((e) => [e.id, e]));
+      listEl.querySelectorAll('article[data-time-card]').forEach((card) => {
+        const ev = byId.get(card.dataset.timeCard);
+        if (!ev) return;
+        const custom = Boolean(ev.isCustomTime || ev.isCustomItem);
+        card.classList.toggle('ring-2', custom);
+        card.classList.toggle('ring-amber-400/70', custom);
+        const badge = card.querySelector('[data-time-badge]');
+        if (badge) badge.classList.toggle('hidden', !custom);
+      });
+      // 只更新其他非焦點欄位的值，絕不重繪 DOM，避免 iOS 時間滾輪剛改完「時」就跳掉！
+      listEl.querySelectorAll('input[type="time"][data-time-ev]').forEach((inp) => {
+        if (inp === activeInput) return;
+        const ev = byId.get(inp.dataset.timeEv);
+        if (!ev) return;
+        const nextVal = inp.dataset.timeField === 'start' ? ev.start : ev.end;
+        if (nextVal && inp.value !== nextVal) inp.value = nextVal;
+      });
+    }
+
+    let lastTimeEditToastAt = 0;
+    function onTimeEdit(dayIdx, evId, field, val, inputEl, isCommit) {
+      if (toMins(val) === null) return;
       const events = getDayEvents(dayIdx);
       const evIdx = events.findIndex((e) => e.id === evId);
       if (evIdx === -1) return;
 
       const cur = events[evIdx];
+      const prevVal = field === 'start' ? cur.start : cur.end;
+      if (prevVal === val && isCommit) return;
+
       if (field === 'start') {
         cur.start = val;
         cur.end = toHHMM(toMins(val) + (cur.stayMins || 60));
@@ -5064,7 +5127,8 @@
       }
       cur.isCustomTime = true;
 
-      if ($id('time-auto-shift').checked) {
+      const shiftEl = $id('time-auto-shift');
+      if (shiftEl && shiftEl.checked) {
         let prevEnd = toMins(cur.end);
         for (let j = evIdx + 1; j < events.length; j++) {
           const item = events[j];
@@ -5078,8 +5142,12 @@
         }
       }
 
-      saveDayEvents(dayIdx, events, true);
-      showToast('⏱️ 已更新時間並同步行程表');
+      saveDayEvents(dayIdx, events, true, true);
+      syncTimeEditorInputsInPlace(events, inputEl || null);
+      if (isCommit || Date.now() - lastTimeEditToastAt > 2500) {
+        lastTimeEditToastAt = Date.now();
+        showToast('⏱️ 已更新時間並同步行程表', 1600);
+      }
     }
 
     function resetCurrentDayTimes() {
@@ -10190,5 +10258,6 @@
       });
     }
   </script>
+  <script src="./cloud-sync.js" defer></script>
 </body>
 </html>

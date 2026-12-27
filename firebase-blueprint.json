@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "TripBackup": {
+      "title": "Trip Backup Snapshot",
+      "description": "Per-user cloud-synced snapshot of 2027 Japan 13-day travel itinerary customizations, checklists, tickets metadata, diary text, and local preferences (excluding API keys).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this backup.",
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "string",
+          "description": "Serialized JSON string containing jp27-* travel state keys (excluding jp27-gemini-key).",
+          "maxLength": 500000
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Number of jp27-* preference/data entries included in payload.",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "Client cache/app version label when snapshot was saved.",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Timestamp when the user's cloud backup document was first created (immutable)."
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Timestamp of the latest cloud sync update."
+        }
+      },
+      "required": ["ownerId", "payload", "itemCount", "appVersion", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/tripBackups/{backupId}": {
+      "schema": "TripBackup",
+      "description": "Private per-user cloud sync backup documents keyed by the authenticated user's UID (backupId == ownerId == request.auth.uid)."
+    }
+  }
+}

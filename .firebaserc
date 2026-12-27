@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "rosy-adapter-d4flp",
+    "production": "rosy-adapter-d4flp"
+  }
+}

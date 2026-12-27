@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp27-adventure-v36';
+const CACHE_NAME = 'jp27-adventure-v37';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
@@ -7,6 +7,7 @@ const CORE_SHELL = [
 // 次要資源：快取失敗也不影響 Service Worker 安裝（改用輕量圖示，省下約 830 KB）
 const OPTIONAL_SHELL = [
   './manifest.webmanifest',
+  './cloud-sync.js',
   './icon-180.png',
   './icon-192.png',
   './icon-512.webp'

@@ -1,0 +1,83 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection tripBackups (ID: {backupId} == owner's Firebase Auth UID)
+//   - ownerId: string (required, immutable, 1..128 chars, must equal backupId and request.auth.uid)
+//   - payload: string (required, 2..500000 chars, serialized JSON of jp27-* travel state)
+//   - itemCount: int (required, 0..500)
+//   - appVersion: string (required, 1..32 chars, pattern ^[a-zA-Z0-9._-]+$)
+//   - createdAt: timestamp (required, immutable, server timestamp == request.time on create)
+//   - updatedAt: timestamp (required, server timestamp == request.time on create and update)
+//
+// Access Matrix:
+// Collection tripBackups:
+//   - get: authenticated owner only (backupId == request.auth.uid && (resource == null || resource.data.get('ownerId', '') == request.auth.uid))
+//   - list: authenticated owner only (resource.data.ownerId == request.auth.uid; client queries filter with where('ownerId', '==', user.uid))
+//   - create: authenticated owner only (backupId == request.auth.uid, ownerId == request.auth.uid, schema & server timestamp validated)
+//   - update: authenticated owner only (backupId == request.auth.uid, resource.data.ownerId == request.auth.uid, ownerId & createdAt immutable, updatedAt == request.time, schema validated)
+//   - delete: authenticated owner only (backupId == request.auth.uid && (resource == null || resource.data.get('ownerId', '') == request.auth.uid))
+// All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidTripBackup(data) {
+      return data.keys().hasAll(['ownerId', 'payload', 'itemCount', 'appVersion', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'payload', 'itemCount', 'appVersion', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.payload is string
+        && data.payload.size() >= 2
+        && data.payload.size() <= 500000
+        && data.itemCount is int
+        && data.itemCount >= 0
+        && data.itemCount <= 500
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 32
+        && data.appVersion.matches("^[a-zA-Z0-9._-]+$")
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /tripBackups/{backupId} {
+      allow get: if isOwner(backupId)
+        && (resource == null || resource.data.get('ownerId', '') == request.auth.uid);
+
+      allow list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isOwner(backupId)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == backupId
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isValidTripBackup(request.resource.data);
+
+      allow update: if isOwner(backupId)
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && request.resource.data.updatedAt == request.time
+        && isValidTripBackup(request.resource.data);
+
+      allow delete: if isOwner(backupId)
+        && (resource == null || resource.data.get('ownerId', '') == request.auth.uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
