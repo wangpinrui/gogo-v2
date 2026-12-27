@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp27-adventure-v37';
+const CACHE_NAME = 'jp27-adventure-v38';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
@@ -8,6 +8,7 @@ const CORE_SHELL = [
 const OPTIONAL_SHELL = [
   './manifest.webmanifest',
   './cloud-sync.js',
+  './maps-route.js',
   './icon-180.png',
   './icon-192.png',
   './icon-512.webp'
@@ -70,6 +71,11 @@ self.addEventListener('fetch', (event) => {
 
   // 1. 外部 API 與第三方資源直接走網路，不快取（避免幹擾 Gemini API、天氣、匯率、翻譯）
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // 同源動態 API 與健康檢查直接走網路，不寫入快取
+  if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') {
     return;
   }
 

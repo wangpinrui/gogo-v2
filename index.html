@@ -1899,6 +1899,18 @@
          ===================================================== -->
     <section id="tab-itinerary" class="tab-section active space-y-3.5 min-w-0">
 
+      <!-- 旅伴共享邀請橫幅（透過 ?share=CODE 開啟時自動顯示） -->
+      <div id="share-invite-banner" class="hidden liquid-glass-strong rounded-2xl p-3 border-2 border-emerald-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <span class="font-black text-emerald-800 dark:text-emerald-200">🤝 收到旅伴共享行程代碼</span>
+          <code id="share-invite-code" class="ml-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 font-mono font-black"></code>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.followShare()" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-white font-black shadow-sm active:scale-95 transition">🔗 登入並訂閱</button>
+          <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.dismissInviteBanner()" class="px-2 py-1.5 rounded-xl liquid-glass font-bold">✕</button>
+        </div>
+      </div>
+
       <!-- 精簡型日期水平快選列（確保 100% 靈敏可點不遮擋） -->
       <div class="relative z-20 liquid-glass rounded-full p-1.5 min-w-0">
         <div id="day-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
@@ -1932,11 +1944,37 @@
           <button type="button" id="hero-hotel-chip" onclick="openHotelTaxiCardForDay(currentDayIdx)" class="text-xs px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-800/70 border border-white/60 dark:border-white/10 text-slate-700 dark:text-slate-200 font-bold shadow-sm">
             🚕 今日住宿：載入中...
           </button>
+          <button type="button" id="hero-transfer-chip" onclick="openTransferLuggageModal()" class="hidden text-xs px-3.5 py-1.5 rounded-full bg-amber-400/25 border border-amber-400/40 text-amber-900 dark:text-amber-200 font-black shadow-sm active:scale-95 transition">
+            🧳 今日換宿移動日・行李寄放與托運速查
+          </button>
         </div>
       </div>
 
       <!-- 「現在／下一站」即時焦點卡 -->
       <div id="now-next-card" class="liquid-glass rounded-3xl p-4 space-y-2.5 border border-coral/35 hidden"></div>
+
+      <!-- 當日互動路線地圖（Google Maps Embed API・展開時才載入，免費省配額） -->
+      <details id="day-route-map-details" class="liquid-glass rounded-3xl overflow-hidden group" ontoggle="if(this.open && window.gogoDayMap) window.gogoDayMap.onDayChanged(currentDayIdx)">
+        <summary class="px-5 py-3.5 font-bold text-sm sm:text-base flex items-center justify-between gap-2 cursor-pointer select-none">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="truncate">🗺️ 當日互動路線地圖</span>
+            <span id="day-map-count-pill" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-900 dark:text-sky-200 text-[10px] font-black shrink-0"></span>
+          </div>
+          <span class="summary-chevron text-xs transition-transform duration-300 shrink-0">▼</span>
+        </summary>
+        <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-white/40 dark:border-white/10 space-y-2.5">
+          <div id="day-map-alert" role="alert" class="hidden p-3 rounded-2xl bg-amber-400/20 border border-amber-400/35 text-xs font-bold text-amber-900 dark:text-amber-200 leading-relaxed"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="day-map-summary" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">展開查看當日站點順序與路線</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="map-mode-drive" onclick="window.gogoDayMap && window.gogoDayMap.setMode('driving')" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-coral text-white shadow-sm active:scale-95 transition">🚗 車行路線</button>
+              <button type="button" id="map-mode-walk" onclick="window.gogoDayMap && window.gogoDayMap.setMode('walking')" class="px-2.5 py-1 rounded-full text-[11px] font-black liquid-glass active:scale-95 transition">🚶 步行路線</button>
+            </div>
+          </div>
+          <div id="day-map-canvas" style="width:100%;height:340px;" class="rounded-2xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/60 border border-white/50 dark:border-white/10"></div>
+          <div id="day-map-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+        </div>
+      </details>
 
       <!-- 當日資訊摺疊卡片：天氣穿搭 & 當日美食 -->
       <div class="space-y-3">
@@ -2683,12 +2721,17 @@
 
         <div id="stamp-wall" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-2.5"></div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" id="btn-export-poster" onclick="exportStampPoster()" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-coral to-persimmon text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
-            🖼️ 匯出 13 章海報
-          </button>
-          <button type="button" id="btn-export-postcard" onclick="exportDayPostcard()" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
-            📸 匯出今日明信片
+        <div class="space-y-2.5 pt-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btn-export-poster" onclick="exportStampPoster()" class="py-2.5 px-3 rounded-2xl bg-gradient-to-r from-coral to-persimmon text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
+              🖼️ 匯出 13 章海報
+            </button>
+            <button type="button" id="btn-export-postcard" onclick="exportDayPostcard()" class="py-2.5 px-3 rounded-2xl bg-sky-500 text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
+              📸 匯出今日明信片
+            </button>
+          </div>
+          <button type="button" id="btn-export-summary" onclick="exportTripSummaryLongImage()" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-500 text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">
+            🎞️ 匯出 13 天回憶總結長圖（照片＋印章＋日記）
           </button>
         </div>
       </div>
@@ -3077,6 +3120,45 @@
                 <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.push()" class="py-2.5 rounded-xl bg-emerald-500 text-white font-black text-xs shadow active:scale-95 transition">☁️ 立即同步至雲端</button>
                 <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.pull()" class="py-2.5 rounded-xl bg-sky-500 text-white font-black text-xs shadow active:scale-95 transition">📥 從雲端拉回本機</button>
               </div>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/55 dark:bg-slate-800/55 border border-white/60 dark:border-white/10 text-[11px] font-bold cursor-pointer select-none">
+                <input type="checkbox" id="cloud-auto-sync-toggle" checked onchange="window.gogoCloudSync && window.gogoCloudSync.toggleAutoSync(this.checked)" class="w-4 h-4 accent-emerald-500 shrink-0" />
+                <span>⚡ 修改行程・清單・日記後自動靜默同步（API 金鑰不上傳）</span>
+              </label>
+
+              <details class="rounded-2xl bg-white/55 dark:bg-slate-800/55 border border-white/60 dark:border-white/10 overflow-hidden group">
+                <summary class="px-3.5 py-2.5 text-xs font-black flex items-center justify-between cursor-pointer select-none">
+                  <span>🤝 旅伴共享行程（不含個人保單與門牌）</span>
+                  <span class="summary-chevron text-[10px] transition-transform duration-300">▼</span>
+                </summary>
+                <div class="px-3.5 pb-3 pt-2 border-t border-white/40 dark:border-white/10 space-y-3 text-xs">
+                  <div class="space-y-2">
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">我是主辦人：分享行程表與口袋名單給旅伴</div>
+                    <input type="text" id="cloud-share-note" placeholder="選填給旅伴的一句話（例如：1/18 犬山城改早班）" class="w-full rounded-xl px-3 py-2 text-xs bg-white/85 dark:bg-slate-900/75 border border-slate-300/60 dark:border-white/15 focus:outline-none" />
+                    <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.publishShare()" class="w-full py-2 rounded-xl bg-coral text-white font-black text-xs shadow active:scale-95 transition">🤝 產生／更新旅伴共享碼</button>
+                    <div id="cloud-share-active" class="hidden p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-bold text-[11px]">共享碼：<code id="cloud-share-code-text" class="font-mono font-black text-emerald-800 dark:text-emerald-200 text-sm"></code></span>
+                      <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.copyShareLink()" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[11px] font-black active:scale-95 transition">📋 複製連結</button>
+                        <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.stopShare()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-200 text-[11px] font-black active:scale-95 transition">停止</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-white/40 dark:border-white/10 space-y-2">
+                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">我是旅伴：輸入共享碼訂閱最新行程</div>
+                    <div class="flex gap-2">
+                      <input type="text" id="cloud-follow-input" maxlength="10" placeholder="輸入 6 碼共享代碼" class="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs font-mono font-black uppercase bg-white/85 dark:bg-slate-900/75 border border-slate-300/60 dark:border-white/15 focus:outline-none" />
+                      <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.followShare()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-black text-xs shrink-0 active:scale-95 transition">🔗 訂閱</button>
+                    </div>
+                    <div id="cloud-follow-box" class="hidden p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+                      <div id="cloud-follow-status" class="text-[11px] font-bold text-sky-900 dark:text-sky-200 leading-snug"></div>
+                      <div class="flex gap-2">
+                        <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.applyFollowed()" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-white font-black text-[11px] active:scale-95 transition">⬇️ 套用旅伴最新行程</button>
+                        <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.unfollowShare()" class="px-2.5 py-1.5 rounded-lg liquid-glass font-bold text-[11px]">解除</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
             </div>
             <div id="cloud-sync-fallback" class="hidden p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/35 text-[11px] flex items-center justify-between gap-2">
               <span>若登入彈窗被阻擋，請用瀏覽器開新分頁登入：</span>
@@ -3229,6 +3311,28 @@
             <a href="https://www.taoyuan-airport.com/flight_arrive" target="_blank" rel="noopener noreferrer" class="native-ext-link px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold">🛬 桃園入境</a>
           </div>
         </div>
+      </div>
+
+      <div id="luggage-transfer-section" class="p-4 rounded-2xl liquid-glass space-y-3 text-xs border border-amber-400/35">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-sm">🧳 換宿移動日＆日航行李托運速查</div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-900 dark:text-amber-200 text-[10px] font-black">5 大移動日</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-1">
+            <div class="font-black text-sky-900 dark:text-sky-200">✈️ 國際線 JL8670／NU301（經濟艙）</div>
+            <div>託運：<strong>免費 2 件 × 23 kg</strong>（三邊和 ≤ 203 cm）</div>
+            <div>手提：1 登機箱（55×40×25 cm）＋1 隨身包<strong>合計 ≤ 10 kg</strong></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">行動電源限隨身手提（最多 2 顆，航程中禁用）</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/35 space-y-1">
+            <div class="font-black text-amber-900 dark:text-amber-200">🛫 國內線 NU001 KIX➔OKA（JTA 經濟艙）</div>
+            <div>託運：<strong>計重制總上限 20 kg</strong>（單件 50×60×120 cm）</div>
+            <div>手提：1 件＋隨身包<strong>合計 ≤ 10 kg</strong></div>
+            <div class="text-[11px] text-rose-700 dark:text-rose-200 font-bold">⚠️ 若為獨立購票，超重現場補費；厚冬衣建議裝壓縮袋</div>
+          </div>
+        </div>
+        <div id="transfer-luggage-list" class="space-y-2"></div>
       </div>
 
       <div class="p-4 rounded-2xl liquid-glass space-y-2 text-sm">
@@ -3589,9 +3693,26 @@
     /* 只允許 data:image/ 圖片資料 */
     const safeImgSrc = (u) => /^data:image\/(png|jpe?g|gif|webp|bmp);base64,[A-Za-z0-9+\/=]+$/i.test(String(u || '')) ? String(u) : '';
     const safeGetStr = (k, fb='') => { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch { return fb; } };
-    const safeSetStr = (k, v) => { try { localStorage.setItem(k, String(v)); return true; } catch { return false; } };
+    window.__jp27SuppressAutoSync = false;
+    const SYNC_IGNORE_KEYS = new Set(['jp27-last-backup', 'jp27-gemini-key', 'jp27-auto-sync', 'jp27-fab-pos', 'jp27-share-code', 'jp27-follow-code']);
+    const emitLocalSyncChange = (k) => {
+      if (window.__jp27SuppressAutoSync || !k || !k.startsWith('jp27-') || SYNC_IGNORE_KEYS.has(k)) return;
+      try { window.dispatchEvent(new CustomEvent('jp27-local-change', { detail: { key: k } })); } catch {}
+    };
+    const safeSetStr = (k, v) => { try { localStorage.setItem(k, String(v)); emitLocalSyncChange(k); return true; } catch { return false; } };
     const safeGetObj = (k, fb={}) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
-    const safeSetObj = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch { return false; } };
+    const safeSetObj = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); emitLocalSyncChange(k); return true; } catch { return false; } };
+    window.refreshItineraryAfterShareSync = () => {
+      updateNavTimeBadge();
+      renderItineraryDay(currentDayIdx, true);
+      renderTimeEditorDay(currentDayIdx);
+      renderRecommendGrid();
+    };
+    window.getDayMapStops = (dayIdx) => {
+      const d = ITINERARY_DAYS[dayIdx];
+      if (!d) return null;
+      return { day: d.day, city: d.city, coords: d.coords, events: getDayEvents(dayIdx) };
+    };
 
     let toastTimer = null;
     let pendingToastUndo = null;
@@ -4090,6 +4211,7 @@
       updateStampSfxUI();
       renderAiUsageUI();
       renderHotelTaxiList();
+      renderTransferLuggageCard();
       setCalcTaxRate(getCalcTaxRate());
       requestAnimationFrame(syncAllGooeyControls);
       initPhotoDB();
@@ -4672,7 +4794,14 @@
       $id('hero-subtitle').textContent = `${d.feel}・海拔 ${d.alt}`;
       const taxiH = HOTEL_TAXI_CARDS[hotelIdxForDay(dayIdx)];
       $id('hero-hotel-chip').textContent = `🚕 住宿：${taxiH.shortName || hotel.name}・大字卡`;
+      const transferChip = $id('hero-transfer-chip');
+      if (transferChip) {
+        const hit = TRANSFER_LUGGAGE_DAYS.find((t) => t.dayIdx === dayIdx);
+        transferChip.classList.toggle('hidden', !hit);
+        if (hit) transferChip.textContent = `🧳 ${hit.chipLabel}`;
+      }
       renderNowNextCard(dayIdx, events);
+      if (window.gogoDayMap) window.gogoDayMap.onDayChanged(dayIdx);
 
       $id('compact-day-badge').textContent = `D${d.day}`;
       $id('compact-title').textContent = d.title;
@@ -7226,11 +7355,16 @@
     async function restoreBackupData(data) {
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('格式不正確');
       let restored = 0;
-      Object.keys(data).forEach((k) => {
-        if (k.startsWith('jp27-') && k !== 'jp27-gemini-key' && typeof data[k] === 'string') {
-          if (safeSetStr(k, data[k])) restored++;
-        }
-      });
+      window.__jp27SuppressAutoSync = true;
+      try {
+        Object.keys(data).forEach((k) => {
+          if (k.startsWith('jp27-') && k !== 'jp27-gemini-key' && typeof data[k] === 'string') {
+            if (safeSetStr(k, data[k])) restored++;
+          }
+        });
+      } finally {
+        window.__jp27SuppressAutoSync = false;
+      }
       const mediaCount = await restoreMediaPayload(data.__media);
       if (!restored && !mediaCount) throw new Error('無有效資料');
       closeModal('modal-backup');
@@ -7238,6 +7372,7 @@
       applySavedRate();
       initFabPosition();
       renderHotelTaxiList();
+      renderTransferLuggageCard();
       renderItineraryDay(currentDayIdx);
       renderTimeEditorDay(currentDayIdx);
       updateNavTimeBadge();
@@ -8248,6 +8383,63 @@
       const ja = `${h.jaName} までお願いします。\n${addr}${phone ? `\nTEL: ${phone}` : ''}`;
       openPhraseFull(ja, `請載我到「${h.name}」\n${note}`, phone ? `電話：${phone}` : h.label);
     }
+    const TRANSFER_LUGGAGE_DAYS = [
+      {
+        dayIdx: 1,
+        label: 'Day 2（1/14）中部機場 ➔ 名古屋龜島',
+        chipLabel: '換宿提醒：機場飯店寄放 ➔ 14:07 μ-SKY',
+        move: '中部機場舒適飯店退房 ➔ 免費寄放行李去波音夢想館＆常滑 ➔ 14:07 名鐵 μ-SKY 進名古屋',
+        tip: '名鐵 μ-SKY 全車特別車廂（需 μ-Ticket），大型行李可置於車門旁行李架；到龜島站再依房東指引入住。'
+      },
+      {
+        dayIdx: 5,
+        label: 'Day 6（1/18）名古屋龜島 ➔ 犬山城 ➔ 高山',
+        chipLabel: '換宿提醒：犬山站西口大置物櫃 ➔ 飛驒 13 號',
+        move: '龜島退房 ➔ 名鐵犬山線 ➔ JR 特急飛驒 13 號前往高山',
+        tip: '⚠️ 大行李務必寄放「犬山站西口」大型置物櫃（新鵜沼站無大型置物櫃！）；上山雪靴／厚外套建議放最上層好拿。'
+      },
+      {
+        dayIdx: 7,
+        label: 'Day 8（1/20）高山 ➔ 新穗高 ➔ 京都',
+        chipLabel: '換宿提醒：06:30 寄放櫃台 ➔ 飛驒 36 號直奔京都',
+        move: '06:30 高山站前飯店退房免費寄放 ➔ 濃飛巴士往返新穗高 ➔ 14:36 回高山取行李 ➔ 飛驒 36 號直奔京都',
+        tip: '新穗高山區全程輕裝前往，傍晚搭特急直達京都櫻花台酒店（八條東口步行 6–7 分）。'
+      },
+      {
+        dayIdx: 11,
+        label: 'Day 12（1/24）京都 ➔ 關西機場 KIX ➔ 沖繩那霸',
+        chipLabel: '換宿＋國內線：04:50 退房・NU001 限重 20kg',
+        move: '04:50 退房 ➔ 05:20 利木津巴士往 KIX ➔ NU001 國內線飛沖繩 ➔ 旭橋站飯店寄放行李',
+        tip: '⚠️ 前一晚先把厚冬衣裝壓縮袋！國內線經濟艙免費託運總重上限 20 kg；抵那霸後到旭橋飯店寄放換輕裝逛街。'
+      },
+      {
+        dayIdx: 12,
+        label: 'Day 13（1/25）沖繩那霸 ➔ 桃園 T2 ➔ 高雄',
+        chipLabel: '返台移動：05:45 單軌首班・退稅行李先別托運',
+        move: '05:25 退房 ➔ 05:45 旭橋站首班單軌 ➔ 那霸機場 OKA（NU301）',
+        tip: '⚠️ 日本退稅新制：機場海關查驗前，免稅戰利品切勿先封箱托運！國際線託運 2 件 × 23 kg，液體果凍布丁類記得托運。'
+      }
+    ];
+    function renderTransferLuggageCard() {
+      const box = $id('transfer-luggage-list');
+      if (!box) return;
+      box.innerHTML = TRANSFER_LUGGAGE_DAYS.map((t) => `
+        <div class="p-2.5 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 space-y-1">
+          <div class="font-black text-persimmon">${escapeHtml(t.label)}</div>
+          <div class="font-bold text-slate-700 dark:text-slate-200">${escapeHtml(t.move)}</div>
+          <div class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">${escapeHtml(t.tip)}</div>
+        </div>
+      `).join('');
+    }
+    function openTransferLuggageModal() {
+      hapticTap();
+      renderHotelTaxiList();
+      renderTransferLuggageCard();
+      openModal('modal-flight-hotel');
+      setTimeout(() => {
+        $id('luggage-transfer-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
     function openHotelTaxiCardForDay(dayIdx) {
       openHotelTaxiCard(hotelIdxForDay(dayIdx));
     }
@@ -8420,6 +8612,141 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1800);
       showToast(`🖼️ 已匯出 ${filename}`);
+    }
+    async function exportTripSummaryLongImage() {
+      hapticTap();
+      const btn = $id('btn-export-summary');
+      if (btn?.disabled) return;
+      if (btn) { btn.disabled = true; setButtonOrbLoading(btn, '合成 13 日回憶長圖中...', 'exporting', 20); }
+      try {
+        const W = 1080, rowH = 216, rowGap = 22, headerH = 250, footerH = 110;
+        const H = headerH + ITINERARY_DAYS.length * rowH + (ITINERARY_DAYS.length - 1) * rowGap + footerH;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+
+        // 柔和手札長卷底色
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#FFF9F2');
+        bg.addColorStop(0.5, '#FDEFE7');
+        bg.addColorStop(1, '#EBF4FB');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(234, 126, 86, 0.48)';
+        ctx.lineWidth = 6;
+        drawRoundedRectPath(ctx, 32, 32, W - 64, H - 64, 38);
+        ctx.stroke();
+
+        const stamps = safeGetObj('jp27-stamps', {});
+        const dayPhotosList = [];
+        let totalPhotos = 0, totalDiaries = 0;
+        for (let i = 0; i < ITINERARY_DAYS.length; i++) {
+          const ps = await getPassportDayPhotos(i);
+          dayPhotosList.push(ps);
+          totalPhotos += ps.length;
+          if ((safeGetStr('jp27-diary-' + i, '') || '').trim()) totalDiaries++;
+        }
+        const totalStamps = ITINERARY_DAYS.filter((_, i) => stamps[i]).length;
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '900 50px sans-serif';
+        ctx.fillText('2027 日本 13 日回憶總結手札', W / 2, 118);
+        ctx.fillStyle = '#EA7E56';
+        ctx.font = '800 28px sans-serif';
+        ctx.fillText('2027/01/13 – 01/25  ·  名古屋・高山・京都・沖繩', W / 2, 166);
+        ctx.fillStyle = '#475569';
+        ctx.font = '800 24px sans-serif';
+        ctx.fillText(`已收集 ${totalStamps} / 13 章   ・   共 ${totalPhotos} 張照片   ・   ${totalDiaries} 篇日記`, W / 2, 212);
+
+        const cardX = 62, cardW = W - 124;
+        for (let i = 0; i < ITINERARY_DAYS.length; i++) {
+          const d = ITINERARY_DAYS[i];
+          const y = headerH + i * (rowH + rowGap);
+          const unlocked = Boolean(stamps[i]);
+          const diary = (safeGetStr('jp27-diary-' + i, '') || '').trim();
+          const firstPhoto = dayPhotosList[i]?.[0]?.dataUrl ? await loadImageForCanvas(dayPhotosList[i][0].dataUrl) : null;
+          const customImg = (unlocked && customStampUrls[i]) ? await loadImageForCanvas(customStampUrls[i]) : null;
+
+          // 單日手札卡
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          drawRoundedRectPath(ctx, cardX, y, cardW, rowH, 26);
+          ctx.fill();
+          ctx.strokeStyle = unlocked ? 'rgba(242, 148, 135, 0.72)' : 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = unlocked ? 3.5 : 2;
+          ctx.stroke();
+
+          // 左側精選縮圖（或天氣／城市徽章底圖）
+          const thumbX = cardX + 20, thumbY = y + 20, thumbS = rowH - 40;
+          ctx.save();
+          drawRoundedRectPath(ctx, thumbX, thumbY, thumbS, thumbS, 20);
+          ctx.clip();
+          if (firstPhoto) {
+            drawCoverImage(ctx, firstPhoto, thumbX, thumbY, thumbS, thumbS);
+          } else {
+            const pbg = ctx.createLinearGradient(thumbX, thumbY, thumbX + thumbS, thumbY + thumbS);
+            pbg.addColorStop(0, '#FDE7DF');
+            pbg.addColorStop(1, '#DCEEFF');
+            ctx.fillStyle = pbg;
+            ctx.fillRect(thumbX, thumbY, thumbS, thumbS);
+            ctx.textAlign = 'center';
+            ctx.font = '74px sans-serif';
+            ctx.fillText(d.weatherEmoji || d.stampEmoji || '🗾', thumbX + thumbS / 2, thumbY + thumbS / 2 + 26);
+          }
+          ctx.restore();
+
+          // 中段：日期徽章、標題、日記摘錄
+          const textX = thumbX + thumbS + 26;
+          const textMaxW = cardW - thumbS - 230;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#EA7E56';
+          ctx.font = '900 22px sans-serif';
+          ctx.fillText(`DAY ${d.day} · ${d.shortDate}  ${d.city}`, textX, y + 48);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '900 27px sans-serif';
+          drawWrappedCanvasText(ctx, d.title, textX, y + 88, textMaxW, 34, 1);
+
+          ctx.fillStyle = diary ? '#334155' : '#94A3B8';
+          ctx.font = '700 21px sans-serif';
+          const snippet = diary ? diary : `${d.feel}（尚未撰寫當日日記）`;
+          drawWrappedCanvasText(ctx, snippet, textX, y + 130, textMaxW, 30, 2);
+
+          // 右側：透明手蓋印章或未解鎖鎖頭
+          const stBox = 128;
+          const stCx = cardX + cardW - 92;
+          const stCy = y + rowH / 2;
+          if (customImg) {
+            const tilt = ((i % 2 === 0 ? -1 : 1) * (1.5 + (i % 3) * 0.8)) * Math.PI / 180;
+            ctx.save();
+            ctx.translate(stCx, stCy);
+            ctx.rotate(tilt);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(customImg, -stBox / 2, -stBox / 2, stBox, stBox);
+            ctx.restore();
+          } else {
+            ctx.textAlign = 'center';
+            ctx.font = '62px sans-serif';
+            ctx.fillText(unlocked ? (d.stampEmoji || '🗾') : '🔒', stCx, stCy + 16);
+            ctx.fillStyle = unlocked ? '#B91C1C' : '#94A3B8';
+            ctx.font = '800 18px sans-serif';
+            ctx.fillText(unlocked ? '已集章' : '待解鎖', stCx, stCy + 54);
+          }
+          ctx.restore();
+        }
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText('JAPAN 2027 · 13-DAY MEMORY SCROLL', W / 2, H - 56);
+
+        await saveOrShareCanvasPng(c, 'jp27-13day-memory-summary.png', '2027 日本 13 日回憶總結長圖');
+      } finally {
+        if (btn) { btn.disabled = false; restoreButtonText(btn, '🎞️ 匯出 13 天回憶總結長圖（照片＋印章＋日記）'); }
+      }
     }
     async function exportStampPoster() {
       hapticTap();
@@ -10259,5 +10586,6 @@
     }
   </script>
   <script src="./cloud-sync.js" defer></script>
+  <script src="./maps-route.js" defer></script>
 </body>
 </html>

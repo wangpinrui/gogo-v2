@@ -37,12 +37,63 @@
         }
       },
       "required": ["ownerId", "payload", "itemCount", "appVersion", "createdAt", "updatedAt"]
+    },
+    "SharedTrip": {
+      "title": "Shared Companion Itinerary",
+      "description": "Shareable non-PII itinerary customizations and pocket spots accessible by authenticated companions holding the exact share code.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner publishing this shared itinerary (immutable).",
+          "maxLength": 128
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display label shown to companions following this shared itinerary.",
+          "maxLength": 60
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "6-to-10 character uppercase alphanumeric share code matching the document ID (immutable).",
+          "maxLength": 10,
+          "pattern": "^[A-Z0-9]{6,10}$"
+        },
+        "itineraryJson": {
+          "type": "string",
+          "description": "Serialized JSON containing strictly jp27-custom-itinerary, jp27-custom-rec, and jp27-rec-state (no PII or API keys).",
+          "maxLength": 300000
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short note for travel companions.",
+          "maxLength": 300
+        },
+        "daySummary": {
+          "type": "string",
+          "description": "Short summary of customized days or pocket spots count.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Timestamp when the shared trip document was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Timestamp when the shared trip document was last updated."
+        }
+      },
+      "required": ["ownerId", "ownerName", "shareCode", "itineraryJson", "note", "daySummary", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/tripBackups/{backupId}": {
       "schema": "TripBackup",
       "description": "Private per-user cloud sync backup documents keyed by the authenticated user's UID (backupId == ownerId == request.auth.uid)."
+    },
+    "/sharedTrips/{shareCode}": {
+      "schema": "SharedTrip",
+      "description": "Companion-readable non-PII shared itinerary snapshots accessed by exact shareCode."
     }
   }
 }

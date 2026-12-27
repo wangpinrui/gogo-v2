@@ -5,7 +5,7 @@
   "description": "2027 Japan 13-Day Travel PWA hosted on Google Cloud Run",
   "scripts": {
     "start": "node server.js",
-    "build": "bun build ./cloud-sync-src.js --outfile=./cloud-sync.js --target=browser --minify"
+    "build": "bun build ./cloud-sync-src.js --outfile=./cloud-sync.js --target=browser --minify && bun build ./maps-route-src.js --outfile=./maps-route.js --target=browser --minify"
   },
   "devDependencies": {
     "firebase": "^11.0.0"

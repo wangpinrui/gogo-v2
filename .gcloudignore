@@ -15,5 +15,6 @@ coverage/
 *.d.ts
 *.tsbuildinfo
 cloud-sync-src.js
+maps-route-src.js
 firebase-blueprint.json
 firestore.rules

@@ -9,6 +9,16 @@ rules_version = '2';
 //   - createdAt: timestamp (required, immutable, server timestamp == request.time on create)
 //   - updatedAt: timestamp (required, server timestamp == request.time on create and update)
 //
+// Collection sharedTrips (ID: {shareCode}, uppercase alphanumeric 6..10 chars)
+//   - ownerId: string (required, immutable, 1..128 chars, must equal request.auth.uid)
+//   - ownerName: string (required, 1..60 chars)
+//   - shareCode: string (required, immutable, 6..10 chars, pattern ^[A-Z0-9]{6,10}$, must equal doc ID)
+//   - itineraryJson: string (required, 2..300000 chars, non-PII itinerary & pocket spots JSON)
+//   - note: string (required, 0..300 chars)
+//   - daySummary: string (required, 0..120 chars)
+//   - createdAt: timestamp (required, immutable, server timestamp == request.time on create)
+//   - updatedAt: timestamp (required, server timestamp == request.time on create and update)
+//
 // Access Matrix:
 // Collection tripBackups:
 //   - get: authenticated owner only (backupId == request.auth.uid && (resource == null || resource.data.get('ownerId', '') == request.auth.uid))
@@ -16,6 +26,14 @@ rules_version = '2';
 //   - create: authenticated owner only (backupId == request.auth.uid, ownerId == request.auth.uid, schema & server timestamp validated)
 //   - update: authenticated owner only (backupId == request.auth.uid, resource.data.ownerId == request.auth.uid, ownerId & createdAt immutable, updatedAt == request.time, schema validated)
 //   - delete: authenticated owner only (backupId == request.auth.uid && (resource == null || resource.data.get('ownerId', '') == request.auth.uid))
+//
+// Collection sharedTrips:
+//   - get: any authenticated user holding the exact shareCode (join-by-code read; no PII stored)
+//   - list: authenticated owner only (resource.data.ownerId == request.auth.uid; prevents enumerating other users' shared trips)
+//   - create: authenticated owner only (shareCode regex valid, ownerId == request.auth.uid, shareCode == doc ID, schema & server timestamp validated)
+//   - update: authenticated owner only (resource.data.ownerId == request.auth.uid, ownerId/shareCode/createdAt immutable, updatedAt == request.time, schema validated)
+//   - delete: authenticated owner only (resource == null || resource.data.get('ownerId', '') == request.auth.uid)
+//
 // All other paths: denied by default.
 
 service cloud.firestore {
@@ -52,6 +70,30 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSharedTrip(data) {
+      return data.keys().hasAll(['ownerId', 'ownerName', 'shareCode', 'itineraryJson', 'note', 'daySummary', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'ownerName', 'shareCode', 'itineraryJson', 'note', 'daySummary', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerName is string
+        && data.ownerName.size() >= 1
+        && data.ownerName.size() <= 60
+        && data.shareCode is string
+        && data.shareCode.size() >= 6
+        && data.shareCode.size() <= 10
+        && data.shareCode.matches("^[A-Z0-9]{6,10}$")
+        && data.itineraryJson is string
+        && data.itineraryJson.size() >= 2
+        && data.itineraryJson.size() <= 300000
+        && data.note is string
+        && data.note.size() <= 300
+        && data.daySummary is string
+        && data.daySummary.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /tripBackups/{backupId} {
       allow get: if isOwner(backupId)
         && (resource == null || resource.data.get('ownerId', '') == request.auth.uid);
@@ -73,6 +115,30 @@ service cloud.firestore {
         && isValidTripBackup(request.resource.data);
 
       allow delete: if isOwner(backupId)
+        && (resource == null || resource.data.get('ownerId', '') == request.auth.uid);
+    }
+
+    match /sharedTrips/{shareCode} {
+      allow get: if isAuthenticated();
+
+      allow list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && shareCode.matches("^[A-Z0-9]{6,10}$")
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.shareCode == shareCode
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isValidSharedTrip(request.resource.data);
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'shareCode', 'createdAt'])
+        && request.resource.data.updatedAt == request.time
+        && isValidSharedTrip(request.resource.data);
+
+      allow delete: if isAuthenticated()
         && (resource == null || resource.data.get('ownerId', '') == request.auth.uid);
     }
 
