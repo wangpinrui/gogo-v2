@@ -129,22 +129,28 @@ function renderChipsAndActions(stops) {
     }
   }
 
+  const actionsEl = document.getElementById('day-map-actions');
+  if (actionsEl) {
+    const actionParts = [];
+    if (focusedStopIdx >= 0 || transitLegIdx > 0) {
+      actionParts.push(`<button type="button" onclick="window.gogoDayMap && window.gogoDayMap.showFullRoute()" class="px-2.5 py-1 rounded-full bg-sky-500 text-white text-[11px] font-black active:scale-95 transition">🗺️ 回全日路線</button>`);
+    }
+    if (focusedStopIdx > 0 && stops[focusedStopIdx]) {
+      actionParts.push(`<button type="button" onclick="window.gogoDayMap && window.gogoDayMap.showLegTransit(${focusedStopIdx})" class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-black active:scale-95 transition">🚇 前一站到此站轉乘</button>`);
+    }
+    if (focusedStopIdx >= 0 && stops[focusedStopIdx]) {
+      const qUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stops[focusedStopIdx].query)}`;
+      actionParts.push(`<a href="${escapeHtmlSafe(qUrl)}" target="_blank" rel="noopener noreferrer" class="native-ext-link px-2.5 py-1 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black">🧭 開啟 Maps</a>`);
+    }
+    actionsEl.innerHTML = actionParts.join('');
+  }
+
   if (!chipsEl) return;
   const parts = [];
-  if (focusedStopIdx >= 0 || transitLegIdx > 0) {
-    parts.push(`<button type="button" onclick="window.gogoDayMap && window.gogoDayMap.showFullRoute()" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-500 text-white text-[11px] font-black active:scale-95 transition">🗺️ 回全日路線</button>`);
-  }
   stops.forEach((s, idx) => {
     const isSel = focusedStopIdx === idx;
     parts.push(`<button type="button" onclick="window.gogoDayMap && window.gogoDayMap.focusStop(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition active:scale-95 ${isSel ? 'bg-coral text-white font-black shadow-sm' : 'liquid-glass'}">${idx + 1}. ${escapeHtmlSafe(s.title)}</button>`);
   });
-  if (focusedStopIdx > 0 && stops[focusedStopIdx]) {
-    parts.push(`<button type="button" onclick="window.gogoDayMap && window.gogoDayMap.showLegTransit(${focusedStopIdx})" class="shrink-0 px-2.5 py-1.5 rounded-full bg-emerald-500 text-white text-[11px] font-black active:scale-95 transition">🚇 前一站到此站轉乘</button>`);
-  }
-  if (focusedStopIdx >= 0 && stops[focusedStopIdx]) {
-    const qUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stops[focusedStopIdx].query)}`;
-    parts.push(`<a href="${escapeHtmlSafe(qUrl)}" target="_blank" rel="noopener noreferrer" class="native-ext-link shrink-0 px-2.5 py-1.5 rounded-full bg-amber-400 text-slate-900 text-[11px] font-black">🧭 開啟 Maps</a>`);
-  }
   chipsEl.innerHTML = parts.join('');
 }
 

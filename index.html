@@ -1351,6 +1351,10 @@
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 2px rgba(234, 126, 86, 0.18);
       font-size: 24px;
       line-height: 1;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       transition: transform 0.2s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.2s ease, background 0.18s ease;
     }
     html.dark #fab-main {
@@ -1964,11 +1968,12 @@
         </summary>
         <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-white/40 dark:border-white/10 space-y-2.5">
           <div id="day-map-alert" role="alert" class="hidden p-3 rounded-2xl bg-amber-400/20 border border-amber-400/35 text-xs font-bold text-amber-900 dark:text-amber-200 leading-relaxed"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="day-map-summary" class="text-[11px] font-bold text-slate-600 dark:text-slate-300">展開查看當日站點順序與路線</span>
-            <div class="flex items-center gap-1.5">
+          <div class="space-y-2">
+            <span id="day-map-summary" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">展開查看當日站點順序與路線</span>
+            <div id="day-map-toolbar" class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="map-mode-drive" onclick="window.gogoDayMap && window.gogoDayMap.setMode('driving')" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-coral text-white shadow-sm active:scale-95 transition">🚗 車行路線</button>
               <button type="button" id="map-mode-walk" onclick="window.gogoDayMap && window.gogoDayMap.setMode('walking')" class="px-2.5 py-1 rounded-full text-[11px] font-black liquid-glass active:scale-95 transition">🚶 步行路線</button>
+              <span id="day-map-actions" class="flex flex-wrap items-center gap-1.5"></span>
             </div>
           </div>
           <div id="day-map-canvas" style="width:100%;height:340px;" class="rounded-2xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/60 border border-white/50 dark:border-white/10"></div>
@@ -10367,6 +10372,7 @@
 
       const main = $id('fab-main');
       if (!main) return;
+      main.addEventListener('contextmenu', (e) => e.preventDefault());
       main.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
         fabStartX = e.clientX;
@@ -10379,13 +10385,13 @@
         if (fabPressTimer) clearTimeout(fabPressTimer);
         const dock = $id('fab-dock');
         if (!dock?.classList.contains('open')) {
-          // 靜止長按 220ms 展開四顆選項；立刻拖曳超過 10px 則自由移動整顆球
+          // 靜止長按 420ms 展開四顆選項；拖曳超過 6px 則自由移動整顆球
           fabPressTimer = setTimeout(() => {
             if (!fabPointerActive || fabMode !== 'pending') return;
             fabMode = 'menu';
             openFabMenu();
             activateFabTrail(fabStartX, fabStartY, fabOrigX + FAB_SIZE / 2, fabOrigY + FAB_SIZE / 2);
-          }, 220);
+          }, 420);
         }
       });
 
@@ -10397,7 +10403,7 @@
         const dock = $id('fab-dock');
         const isOpen = Boolean(dock?.classList.contains('open'));
 
-        if (fabMode === 'pending' && moved > 10) {
+        if (fabMode === 'pending' && moved > 6) {
           if (fabPressTimer) { clearTimeout(fabPressTimer); fabPressTimer = null; }
           if (isOpen) {
             fabMode = 'menu';
