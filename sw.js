@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp27-adventure-v45';
+const CACHE_NAME = 'jp27-adventure-v47';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
@@ -17,13 +17,23 @@ const OPTIONAL_SHELL = [
 // HTML 優先抓網路，超過此時間（毫秒）就先用快取，避免弱網假連線卡住
 const NETWORK_TIMEOUT_MS = 4000;
 
-// 安裝時快取核心頁面與圖示，並立即跳過等待
+// 安裝時快取核心頁面與圖示（繞過 HTTP 磁碟快取避免存入舊版 HTML），並立即跳過等待
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_SHELL);
       await Promise.all(
-        OPTIONAL_SHELL.map((url) => cache.add(url).catch(() => {}))
+        CORE_SHELL.map(async (url) => {
+          const res = await fetch(url, { cache: 'reload' });
+          if (!res.ok) throw new Error(`Core cache failed: ${url}`);
+          await cache.put(url, res);
+        })
+      );
+      await Promise.all(
+        OPTIONAL_SHELL.map((url) =>
+          fetch(url, { cache: 'reload' })
+            .then((res) => (res.ok ? cache.put(url, res) : undefined))
+            .catch(() => {})
+        )
       );
     })
   );
@@ -50,11 +60,17 @@ function putInCache(req, res) {
     .catch(() => {});
 }
 
-// 帶逾時的網路請求
-function fetchWithTimeout(req, ms) {
+// 帶逾時的網路請求（fresh app 資源可繞過 HTTP 快取）
+function fetchWithTimeout(req, ms, bypassHttpCache = false) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    fetch(req).then(
+    let target = req;
+    if (bypassHttpCache) {
+      target = req.mode === 'navigate'
+        ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin', redirect: 'follow' })
+        : new Request(req, { cache: 'no-cache' });
+    }
+    fetch(target).then(
       (res) => { clearTimeout(timer); resolve(res); },
       (err) => { clearTimeout(timer); reject(err); }
     );
@@ -89,10 +105,17 @@ self.addEventListener('fetch', (event) => {
 
   if (isFreshAppFile) {
     event.respondWith(
-      fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
+      fetchWithTimeout(req, NETWORK_TIMEOUT_MS, true)
         .then((res) => {
           if (res && res.status === 200) {
             putInCache(req, res.clone());
+          }
+          if (req.mode === 'navigate' && res && res.redirected) {
+            return new Response(res.body, {
+              status: res.status,
+              statusText: res.statusText,
+              headers: res.headers
+            });
           }
           return res;
         })
