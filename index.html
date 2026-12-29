@@ -3455,7 +3455,7 @@
           </div>
 
           <!-- 四種風格快速切換 -->
-          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="玻璃風格預設">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="玻璃風格預設">
             <button type="button" data-glass-preset="liquid" onclick="selectGlassStyle('liquid')" class="glass-style-chip active active:scale-95">
               <span class="text-lg leading-none">💧</span>
               <span>清透水感</span>
@@ -3538,7 +3538,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v51)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v52)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -11336,7 +11336,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用最新版本 (v51)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v52)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -11348,7 +11348,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '51');
+      url.searchParams.set('v', '52');
       window.location.replace(url.toString());
     }
 
