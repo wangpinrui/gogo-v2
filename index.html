@@ -71,6 +71,19 @@
       --orb-1: rgba(246, 140, 124, 0.52);
       --orb-2: rgba(102, 192, 244, 0.50);
       --header-fade: rgba(255, 247, 242, 0.06);
+      --glass-blur: 11px;
+      --glass-blur-strong: 16px;
+      --glass-sat: 190%;
+      --glass-bright: 1.03;
+      --glass-contrast: 1.04;
+      --glass-header-bg: rgba(255, 255, 255, 0.12);
+      --glass-header-blur: 8px;
+      --glass-header-sat: 210%;
+      --glass-compact-bg: rgba(255, 255, 255, 0.80);
+      --glass-compact-blur: 22px;
+      --glass-sub-bg: rgba(255, 255, 255, 0.18);
+      --glass-fab-tint: rgba(255, 255, 255, 0.10);
+      --glass-fab-blur: 5px;
     }
 
     html.dark {
@@ -116,6 +129,19 @@
       --orb-1: rgba(210, 88, 82, 0.42);
       --orb-2: rgba(52, 148, 206, 0.42);
       --header-fade: rgba(10, 17, 34, 0.08);
+      --glass-blur: 12px;
+      --glass-blur-strong: 18px;
+      --glass-sat: 195%;
+      --glass-bright: 1.08;
+      --glass-contrast: 1.04;
+      --glass-header-bg: rgba(14, 22, 38, 0.26);
+      --glass-header-blur: 9px;
+      --glass-header-sat: 210%;
+      --glass-compact-bg: rgba(15, 23, 42, 0.82);
+      --glass-compact-blur: 22px;
+      --glass-sub-bg: rgba(24, 36, 58, 0.28);
+      --glass-fab-tint: rgba(20, 32, 52, 0.20);
+      --glass-fab-blur: 6px;
     }
 
     html.fs-lg { font-size: 112%; }
@@ -194,8 +220,8 @@
     .liquid-glass {
       background-color: var(--glass-bg);
       background-image: var(--glass-sheen);
-      backdrop-filter: blur(11px) saturate(190%) brightness(1.03) contrast(1.04);
-      -webkit-backdrop-filter: blur(11px) saturate(190%) brightness(1.03) contrast(1.04);
+      backdrop-filter: blur(var(--glass-blur, 11px)) saturate(var(--glass-sat, 190%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 11px)) saturate(var(--glass-sat, 190%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04));
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       --glass-ring-shadow: var(--glass-shadow);
@@ -203,32 +229,168 @@
     .liquid-glass-strong {
       background-color: var(--glass-bg-strong);
       background-image: var(--glass-sheen-strong);
-      backdrop-filter: blur(16px) saturate(195%) brightness(1.03) contrast(1.04);
-      -webkit-backdrop-filter: blur(16px) saturate(195%) brightness(1.03) contrast(1.04);
+      backdrop-filter: blur(var(--glass-blur-strong, 16px)) saturate(var(--glass-sat, 195%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04));
+      -webkit-backdrop-filter: blur(var(--glass-blur-strong, 16px)) saturate(var(--glass-sat, 195%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04));
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
       --glass-ring-shadow: var(--glass-shadow);
     }
-    html.dark .liquid-glass {
-      backdrop-filter: blur(12px) saturate(195%) brightness(1.08) contrast(1.04);
-      -webkit-backdrop-filter: blur(12px) saturate(195%) brightness(1.08) contrast(1.04);
-    }
-    html.dark .liquid-glass-strong {
-      backdrop-filter: blur(18px) saturate(195%) brightness(1.06) contrast(1.04);
-      -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(1.06) contrast(1.04);
-    }
-    /* 頂部懸浮膠囊導覽列：超清透水晶折射，滑動時底下卡片與色塊清晰彎曲透出 */
+    /* 頂部懸浮膠囊導覽列：跟隨風格與透明度即時連動 */
     #main-header > .liquid-glass-strong {
-      background-color: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(8px) saturate(210%) brightness(1.04) contrast(1.05);
-      -webkit-backdrop-filter: blur(8px) saturate(210%) brightness(1.04) contrast(1.05);
+      background-color: var(--glass-header-bg);
+      backdrop-filter: blur(var(--glass-header-blur, 8px)) saturate(var(--glass-header-sat, 210%)) brightness(var(--glass-bright, 1.04)) contrast(var(--glass-contrast, 1.05));
+      -webkit-backdrop-filter: blur(var(--glass-header-blur, 8px)) saturate(var(--glass-header-sat, 210%)) brightness(var(--glass-bright, 1.04)) contrast(var(--glass-contrast, 1.05));
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
     }
     html.dark #main-header > .liquid-glass-strong {
-      background-color: rgba(14, 22, 38, 0.26);
-      backdrop-filter: blur(9px) saturate(210%) brightness(1.09) contrast(1.05);
-      -webkit-backdrop-filter: blur(9px) saturate(210%) brightness(1.09) contrast(1.05);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+    }
+    /* 四種可切換玻璃風格（data-glass-style） */
+    html[data-glass-style="frost"] {
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-rim: linear-gradient(var(--lg-angle, 145deg), rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.48) 48%, rgba(255, 255, 255, 0.80) 100%);
+      --glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(226, 232, 240, 0.08) 100%);
+      --glass-sheen-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 60%, rgba(226, 232, 240, 0.08) 100%);
+    }
+    html.dark[data-glass-style="frost"] {
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-rim: linear-gradient(var(--lg-angle, 145deg), rgba(255, 255, 255, 0.52) 0%, rgba(148, 163, 184, 0.16) 50%, rgba(255, 255, 255, 0.36) 100%);
+      --glass-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, rgba(15, 23, 42, 0) 60%, rgba(148, 163, 184, 0.05) 100%);
+      --glass-sheen-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0) 60%, rgba(148, 163, 184, 0.06) 100%);
+    }
+    html[data-glass-style="aurora"] {
+      --bg-mesh-1: rgba(249, 115, 138, 0.50);
+      --bg-mesh-2: rgba(56, 189, 248, 0.48);
+      --bg-mesh-3: rgba(250, 204, 21, 0.34);
+      --bg-mesh-4: rgba(168, 85, 247, 0.34);
+      --glass-rim: linear-gradient(
+        var(--lg-angle, 132deg),
+        rgba(255, 255, 255, 1) 0%,
+        rgba(56, 189, 248, 0.88) 28%,
+        rgba(192, 132, 252, 0.78) 54%,
+        rgba(251, 146, 120, 0.86) 80%,
+        rgba(255, 255, 255, 0.96) 100%
+      );
+      --glass-sheen:
+        radial-gradient(66% 42% at var(--lg-sheen-x, 22%) var(--lg-sheen-y, -2%), rgba(255, 255, 255, 0.30) 0%, rgba(186, 230, 253, 0.08) 42%, rgba(255, 255, 255, 0) 74%),
+        linear-gradient(var(--lg-angle, 135deg), rgba(255, 255, 255, 0.16) 0%, rgba(192, 132, 252, 0.08) 38%, rgba(56, 189, 248, 0.10) 72%, rgba(251, 146, 120, 0.16) 100%);
+      --glass-sheen-strong:
+        radial-gradient(68% 44% at var(--lg-sheen-x, 22%) var(--lg-sheen-y, -2%), rgba(255, 255, 255, 0.32) 0%, rgba(186, 230, 253, 0.08) 44%, rgba(255, 255, 255, 0) 76%),
+        linear-gradient(var(--lg-angle, 135deg), rgba(255, 255, 255, 0.16) 0%, rgba(192, 132, 252, 0.08) 40%, rgba(56, 189, 248, 0.10) 74%, rgba(251, 146, 120, 0.16) 100%);
+    }
+    html.dark[data-glass-style="aurora"] {
+      --bg-mesh-1: rgba(244, 63, 94, 0.36);
+      --bg-mesh-2: rgba(14, 165, 233, 0.38);
+      --bg-mesh-3: rgba(168, 85, 247, 0.32);
+      --bg-mesh-4: rgba(45, 212, 191, 0.28);
+      --glass-rim: linear-gradient(
+        var(--lg-angle, 132deg),
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(56, 189, 248, 0.72) 30%,
+        rgba(192, 132, 252, 0.68) 56%,
+        rgba(251, 113, 133, 0.68) 82%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+      --glass-sheen:
+        radial-gradient(66% 42% at var(--lg-sheen-x, 22%) var(--lg-sheen-y, -2%), rgba(255, 255, 255, 0.18) 0%, rgba(56, 189, 248, 0.06) 44%, rgba(255, 255, 255, 0) 76%),
+        linear-gradient(var(--lg-angle, 135deg), rgba(56, 189, 248, 0.10) 0%, rgba(168, 85, 247, 0.08) 52%, rgba(244, 63, 94, 0.10) 100%);
+      --glass-sheen-strong:
+        radial-gradient(68% 44% at var(--lg-sheen-x, 22%) var(--lg-sheen-y, -2%), rgba(255, 255, 255, 0.20) 0%, rgba(56, 189, 248, 0.06) 46%, rgba(255, 255, 255, 0) 76%),
+        linear-gradient(var(--lg-angle, 135deg), rgba(56, 189, 248, 0.10) 0%, rgba(168, 85, 247, 0.08) 52%, rgba(244, 63, 94, 0.10) 100%);
+    }
+    html[data-glass-style="matte"] {
+      --glass-border: rgba(30, 41, 59, 0.10);
+      --glass-sheen: none;
+      --glass-sheen-strong: none;
+      --glass-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(148, 163, 184, 0.14) 100%);
+      --glass-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 24px -10px rgba(15, 23, 42, 0.10);
+      --glass-shadow-nested: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    html.dark[data-glass-style="matte"] {
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-sheen: none;
+      --glass-sheen-strong: none;
+      --glass-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(15, 23, 42, 0.08) 100%);
+      --glass-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.50), 0 1px 3px rgba(0, 0, 0, 0.28);
+      --glass-shadow-nested: 0 1px 4px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    /* 玻璃調整面板專用元件 */
+    .glass-style-chip {
+      padding: 8px 6px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      border: 1.5px solid rgba(20, 48, 88, 0.12);
+      background: rgba(255, 255, 255, 0.36);
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    html.dark .glass-style-chip {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.42);
+      color: #E2E8F0;
+    }
+    .glass-style-chip.active {
+      border-color: #F29487;
+      background: linear-gradient(155deg, rgba(255, 169, 156, 0.32) 0%, rgba(242, 148, 135, 0.22) 100%);
+      color: #9F1239;
+      box-shadow: 0 4px 12px -4px rgba(242, 148, 135, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    html.dark .glass-style-chip.active {
+      border-color: #F29487;
+      background: linear-gradient(155deg, rgba(242, 148, 135, 0.34) 0%, rgba(234, 126, 86, 0.22) 100%);
+      color: #FFE4E6;
+    }
+    .glass-preview-stage {
+      position: relative;
+      height: 58px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 42%, rgba(246, 126, 110, 0.88) 0%, transparent 46%),
+        radial-gradient(circle at 52% 68%, rgba(56, 189, 248, 0.88) 0%, transparent 48%),
+        radial-gradient(circle at 82% 30%, rgba(251, 191, 36, 0.86) 0%, transparent 46%),
+        linear-gradient(135deg, #DBEAFE 0%, #FCE7F3 50%, #FEF3C7 100%);
+      border: 1px solid rgba(20, 48, 88, 0.10);
+    }
+    html.dark .glass-preview-stage {
+      background:
+        radial-gradient(circle at 18% 42%, rgba(244, 63, 94, 0.72) 0%, transparent 48%),
+        radial-gradient(circle at 52% 68%, rgba(14, 165, 233, 0.74) 0%, transparent 48%),
+        radial-gradient(circle at 82% 30%, rgba(168, 85, 247, 0.72) 0%, transparent 48%),
+        linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .glass-preview-bg-icons {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      font-size: 22px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .glass-preview-pill {
+      position: relative;
+      z-index: 2;
+      padding: 7px 18px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      background-color: var(--glass-bg) !important;
+      background-image: var(--glass-sheen) !important;
+      backdrop-filter: blur(var(--glass-blur, 11px)) saturate(var(--glass-sat, 190%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 11px)) saturate(var(--glass-sat, 190%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04)) !important;
+      box-shadow: var(--glass-shadow) !important;
     }
     /* 1.5px 非對稱菲涅爾高光與微稜鏡色散邊框（中心完全鏤空，補上標準 mask 相容新版 Safari） */
     :is(.liquid-glass, .liquid-glass-strong):not(.overflow-y-auto)::before {
@@ -386,6 +548,7 @@
     .accent-emerald-500 { accent-color: rgb(16, 185, 129); }
     .accent-indigo-500 { accent-color: rgb(99, 102, 241); }
     .accent-rose-500 { accent-color: rgb(244, 63, 94); }
+    .accent-sky-500 { accent-color: rgb(14, 165, 233); }
     .animate-spin { animation: spin 1s linear infinite; }
     .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     .aspect-square { aspect-ratio: 1 / 1; }
@@ -918,22 +1081,16 @@
       z-index: 35 !important;
     }
     #compact-hero-bar > button {
-      background-color: rgba(255, 255, 255, 0.80) !important;
+      background-color: var(--glass-compact-bg) !important;
       background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(22px) saturate(195%) brightness(1.03) contrast(1.03) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.03) contrast(1.03) !important;
-      border: 1px solid rgba(20, 48, 88, 0.14) !important;
+      backdrop-filter: blur(var(--glass-compact-blur, 22px)) saturate(var(--glass-sat, 195%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.03)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-compact-blur, 22px)) saturate(var(--glass-sat, 195%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.03)) !important;
+      border: 1px solid var(--glass-border) !important;
       box-shadow: var(--glass-shadow) !important;
       text-shadow: 0 1px 1px rgba(255, 255, 255, 0.72);
     }
     html.dark #compact-hero-bar > button {
-      background-color: rgba(15, 23, 42, 0.82) !important;
-      background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(22px) saturate(195%) brightness(1.06) contrast(1.03) !important;
-      -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.06) contrast(1.03) !important;
       color: #F1F5F9 !important;
-      border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow: var(--glass-shadow) !important;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
     /* 確保 shadow-* 工具類別不會覆蓋 Liquid Glass 內側彎液面高光與折射陰影 */
@@ -945,12 +1102,12 @@
     }
     /* 玻璃大卡內的次級資訊格（避開 input/select/textarea 與刻意純白大字卡）：改為清透內嵌水晶層 */
     :is(.liquid-glass, .liquid-glass-strong) :is(div, details, summary, article, section):is(.bg-white\/50, .bg-white\/55, .bg-white\/60, .bg-white\/65, .bg-white\/70) {
-      background-color: rgba(255, 255, 255, 0.18);
+      background-color: var(--glass-sub-bg);
       border-color: rgba(20, 48, 88, 0.08);
       box-shadow: inset 0 1px 0.7px rgba(255, 255, 255, 0.85), inset 0 -1px 0.7px rgba(125, 211, 252, 0.30);
     }
     html.dark :is(.liquid-glass, .liquid-glass-strong) :is(div, details, summary, article, section):is(.bg-white\/50, .bg-white\/55, .bg-white\/60, .bg-white\/65, .bg-white\/70) {
-      background-color: rgba(24, 36, 58, 0.28);
+      background-color: var(--glass-sub-bg);
       border-color: rgba(255, 255, 255, 0.10);
       box-shadow: inset 0 1px 0.7px rgba(255, 255, 255, 0.22), inset 0 -1px 0.7px rgba(56, 189, 248, 0.14);
     }
@@ -1509,9 +1666,9 @@
       background:
         radial-gradient(48% 36% at var(--lg-sheen-x, 28%) var(--lg-sheen-y, 18%), rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(255, 255, 255, 0) 72%),
         radial-gradient(70% 62% at 76% 86%, rgba(242, 148, 135, 0.18) 0%, rgba(56, 189, 248, 0.14) 54%, transparent 100%),
-        linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 240, 235, 0.10) 100%);
-      backdrop-filter: blur(5px) saturate(210%) brightness(1.04) contrast(1.06);
-      -webkit-backdrop-filter: blur(5px) saturate(210%) brightness(1.04) contrast(1.06);
+        linear-gradient(155deg, var(--glass-fab-tint, rgba(255, 255, 255, 0.10)) 0%, var(--glass-fab-tint, rgba(255, 255, 255, 0.04)) 100%);
+      backdrop-filter: blur(var(--glass-fab-blur, 5px)) saturate(var(--glass-sat, 210%)) brightness(1.04) contrast(1.06);
+      -webkit-backdrop-filter: blur(var(--glass-fab-blur, 5px)) saturate(var(--glass-sat, 210%)) brightness(1.04) contrast(1.06);
       color: #1E293B !important;
       border: 1px solid rgba(20, 48, 88, 0.14);
       box-shadow:
@@ -1534,9 +1691,9 @@
       background:
         radial-gradient(48% 36% at var(--lg-sheen-x, 28%) var(--lg-sheen-y, 18%), rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0) 72%),
         radial-gradient(70% 62% at 76% 86%, rgba(234, 126, 86, 0.18) 0%, rgba(56, 189, 248, 0.16) 54%, transparent 100%),
-        linear-gradient(155deg, rgba(30, 41, 59, 0.20) 0%, rgba(15, 23, 42, 0.14) 54%, rgba(30, 41, 59, 0.22) 100%);
-      backdrop-filter: blur(6px) saturate(210%) brightness(1.08) contrast(1.06);
-      -webkit-backdrop-filter: blur(6px) saturate(210%) brightness(1.08) contrast(1.06);
+        linear-gradient(155deg, var(--glass-fab-tint, rgba(30, 41, 59, 0.20)) 0%, var(--glass-fab-tint, rgba(15, 23, 42, 0.14)) 100%);
+      backdrop-filter: blur(var(--glass-fab-blur, 6px)) saturate(var(--glass-sat, 210%)) brightness(1.08) contrast(1.06);
+      -webkit-backdrop-filter: blur(var(--glass-fab-blur, 6px)) saturate(var(--glass-sat, 210%)) brightness(1.08) contrast(1.06);
       color: #FFFFFF !important;
       border-color: rgba(255, 255, 255, 0.28);
       box-shadow:
@@ -3279,6 +3436,76 @@
           <span id="theme-toggle-label" class="text-[11px] text-slate-600 dark:text-slate-300">點擊切換夜間護眼</span>
         </button>
 
+        <!-- 控制中心滿版 Widget：玻璃透明度與風格切換 -->
+        <div id="glass-studio-card" class="col-span-2 liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-base">🎨 玻璃透明度與風格</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">一鍵切換質感，或拖曳微調卡片通透度與模糊度（自動記憶）</p>
+            </div>
+            <button type="button" onclick="resetGlassPrefs()" class="px-2.5 py-1.5 rounded-xl liquid-glass text-[11px] font-bold shrink-0 active:scale-95 transition">↺ 重置</button>
+          </div>
+
+          <!-- 即時折射預覽條 -->
+          <div class="glass-preview-stage" aria-hidden="true">
+            <div class="glass-preview-bg-icons">
+              <span>✈️</span><span>☁️</span><span>🚄</span><span>🌸</span><span>⛩️</span>
+            </div>
+            <div class="glass-preview-pill liquid-glass">2027 日本 13 日・即時預覽</div>
+          </div>
+
+          <!-- 四種風格快速切換 -->
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="玻璃風格預設">
+            <button type="button" data-glass-preset="liquid" onclick="selectGlassStyle('liquid')" class="glass-style-chip active active:scale-95">
+              <span class="text-lg leading-none">💧</span>
+              <span>清透水感</span>
+            </button>
+            <button type="button" data-glass-preset="frost" onclick="selectGlassStyle('frost')" class="glass-style-chip active:scale-95">
+              <span class="text-lg leading-none">❄️</span>
+              <span>霧面磨砂</span>
+            </button>
+            <button type="button" data-glass-preset="aurora" onclick="selectGlassStyle('aurora')" class="glass-style-chip active:scale-95">
+              <span class="text-lg leading-none">🌈</span>
+              <span>極光稜鏡</span>
+            </button>
+            <button type="button" data-glass-preset="matte" onclick="selectGlassStyle('matte')" class="glass-style-chip active:scale-95">
+              <span class="text-lg leading-none">🪨</span>
+              <span>素雅實感</span>
+            </button>
+          </div>
+
+          <!-- 即時滑桿：透明度 & 模糊度 -->
+          <div class="space-y-3 pt-1">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>✨ 玻璃透明度</span>
+                <span id="glass-trans-val" class="px-2 py-0.5 rounded-full bg-coral/20 text-rose-800 dark:text-rose-200 text-[11px] font-black">90%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">偏實心</span>
+                <input type="range" id="glass-trans-slider" min="5" max="95" step="1" value="90" oninput="onGlassSliderInput()" class="flex-1 accent-rose-500" aria-label="玻璃透明度" />
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">偏清透</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>🌫️ 霧面模糊度</span>
+                <span id="glass-blur-val" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 dark:text-sky-200 text-[11px] font-black">11px</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">清晰</span>
+                <input type="range" id="glass-blur-slider" min="0" max="28" step="1" value="11" oninput="onGlassSliderInput()" class="flex-1 accent-sky-500" aria-label="霧面模糊度" />
+                <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">重霧</span>
+              </div>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/55 dark:bg-slate-800/55 border border-white/60 dark:border-white/10 text-[11px] font-bold cursor-pointer select-none">
+            <span>🛡️ 縮合頂條自動加強霧面（避免文字重疊）</span>
+            <input type="checkbox" id="glass-compact-shield" checked onchange="toggleCompactShield(this.checked)" class="w-4 h-4 accent-emerald-500 shrink-0" />
+          </label>
+        </div>
+
         <!-- 控制中心滿版按鈕：航班即時動態與每日住宿 -->
         <button type="button" onclick="openModal('modal-flight-hotel')" class="col-span-2 liquid-glass rounded-3xl p-4 flex items-center justify-between gap-3 text-left hover:brightness-95 active:scale-[0.99] transition bg-gradient-to-r from-emerald-300/25 to-teal-300/20 border border-emerald-400/25">
           <div class="flex items-center gap-3 min-w-0">
@@ -3311,7 +3538,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v50)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v51)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -4445,10 +4672,149 @@
       return safeGetStr('jp27-power-save', '0') === '1';
     }
 
+    const GLASS_PRESETS = {
+      liquid: { label: '💧 清透水感', trans: 90, blur: 11, sat: 190, satHeader: 210, brightLight: 1.03, brightDark: 1.08 },
+      frost:  { label: '❄️ 霧面磨砂', trans: 48, blur: 22, sat: 165, satHeader: 175, brightLight: 1.04, brightDark: 1.06 },
+      aurora: { label: '🌈 極光稜鏡', trans: 84, blur: 14, sat: 245, satHeader: 255, brightLight: 1.05, brightDark: 1.10 },
+      matte:  { label: '🪨 素雅實感', trans: 14, blur: 4,  sat: 110, satHeader: 120, brightLight: 1.00, brightDark: 1.02 }
+    };
+    const GLASS_DEFAULT = { style: 'liquid', trans: 90, blur: 11, compactShield: true };
+
+    function clampNum(v, min, max) {
+      return Math.min(max, Math.max(min, v));
+    }
+
+    function loadGlassPrefs() {
+      try {
+        const raw = safeGetStr('jp27-glass-prefs', '');
+        if (raw) {
+          const p = JSON.parse(raw);
+          const style = GLASS_PRESETS[p.style] ? p.style : GLASS_DEFAULT.style;
+          const trans = Number.isFinite(Number(p.trans)) ? clampNum(Math.round(Number(p.trans)), 5, 95) : GLASS_PRESETS[style].trans;
+          const blur = Number.isFinite(Number(p.blur)) ? clampNum(Math.round(Number(p.blur)), 0, 28) : GLASS_PRESETS[style].blur;
+          const compactShield = typeof p.compactShield === 'boolean' ? p.compactShield : true;
+          return { style, trans, blur, compactShield };
+        }
+      } catch {}
+      return { ...GLASS_DEFAULT };
+    }
+
+    function saveGlassPrefs(prefs) {
+      safeSetStr('jp27-glass-prefs', JSON.stringify(prefs));
+    }
+
+    function applyGlassPrefs(prefsInput) {
+      const prefs = prefsInput || loadGlassPrefs();
+      const preset = GLASS_PRESETS[prefs.style] || GLASS_PRESETS.liquid;
+      const root = document.documentElement;
+      const isDark = root.classList.contains('dark');
+      root.setAttribute('data-glass-style', prefs.style);
+
+      const cardAlpha = (100 - prefs.trans) / 100;
+      const fmt = (n) => Number(n.toFixed(3));
+      const st = root.style;
+
+      if (isDark) {
+        const dBase = clampNum(cardAlpha * 0.90 + 0.11, 0.14, 0.92);
+        const dStrong = clampNum(dBase + 0.26, 0.30, 0.95);
+        const dHeader = clampNum(dBase + 0.06, 0.16, 0.92);
+        const dSub = clampNum(dBase + 0.08, 0.18, 0.90);
+        const dNested = clampNum(0.05 + cardAlpha * 0.12, 0.05, 0.16);
+        const dCompact = prefs.compactShield
+          ? clampNum(Math.max(0.80, dBase + 0.24), 0.80, 0.96)
+          : clampNum(dBase + 0.08, 0.16, 0.94);
+        st.setProperty('--glass-bg', `rgba(15, 25, 44, ${fmt(dBase)})`);
+        st.setProperty('--glass-bg-strong', `rgba(14, 22, 38, ${fmt(dStrong)})`);
+        st.setProperty('--glass-bg-nested', `rgba(255, 255, 255, ${fmt(dNested)})`);
+        st.setProperty('--glass-header-bg', `rgba(14, 22, 38, ${fmt(dHeader)})`);
+        st.setProperty('--glass-compact-bg', `rgba(15, 23, 42, ${fmt(dCompact)})`);
+        st.setProperty('--glass-sub-bg', `rgba(24, 36, 58, ${fmt(dSub)})`);
+        st.setProperty('--glass-fab-tint', `rgba(20, 32, 52, ${fmt(clampNum(dBase, 0.14, 0.88))})`);
+        st.setProperty('--glass-bright', String(preset.brightDark));
+      } else {
+        const lStrong = clampNum(cardAlpha + 0.30, 0.25, 0.94);
+        const lNested = clampNum(cardAlpha * 0.70 + 0.07, 0.06, 0.90);
+        const lHeader = clampNum(cardAlpha + 0.02, 0.06, 0.92);
+        const lSub = clampNum(cardAlpha + 0.08, 0.10, 0.92);
+        const lCompact = prefs.compactShield
+          ? clampNum(Math.max(0.78, cardAlpha + 0.26), 0.78, 0.96)
+          : clampNum(cardAlpha + 0.06, 0.08, 0.94);
+        st.setProperty('--glass-bg', `rgba(255, 255, 255, ${fmt(cardAlpha)})`);
+        st.setProperty('--glass-bg-strong', `rgba(255, 255, 255, ${fmt(lStrong)})`);
+        st.setProperty('--glass-bg-nested', `rgba(255, 255, 255, ${fmt(lNested)})`);
+        st.setProperty('--glass-header-bg', `rgba(255, 255, 255, ${fmt(lHeader)})`);
+        st.setProperty('--glass-compact-bg', `rgba(255, 255, 255, ${fmt(lCompact)})`);
+        st.setProperty('--glass-sub-bg', `rgba(255, 255, 255, ${fmt(lSub)})`);
+        st.setProperty('--glass-fab-tint', `rgba(255, 255, 255, ${fmt(clampNum(cardAlpha, 0.06, 0.86))})`);
+        st.setProperty('--glass-bright', String(preset.brightLight));
+      }
+
+      st.setProperty('--glass-blur', `${prefs.blur}px`);
+      st.setProperty('--glass-blur-strong', `${Math.min(32, prefs.blur + 5)}px`);
+      st.setProperty('--glass-header-blur', `${Math.max(0, Math.round(prefs.blur * 0.75))}px`);
+      st.setProperty('--glass-fab-blur', `${Math.max(0, Math.round(prefs.blur * 0.45))}px`);
+      st.setProperty('--glass-compact-blur', `${prefs.compactShield ? Math.max(20, prefs.blur + 6) : prefs.blur}px`);
+      st.setProperty('--glass-sat', `${preset.sat}%`);
+      st.setProperty('--glass-header-sat', `${preset.satHeader}%`);
+
+      // Sync UI controls if rendered
+      document.querySelectorAll('[data-glass-preset]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-glass-preset') === prefs.style);
+      });
+      const ts = $id('glass-trans-slider');
+      const tv = $id('glass-trans-val');
+      const bs = $id('glass-blur-slider');
+      const bv = $id('glass-blur-val');
+      const cs = $id('glass-compact-shield');
+      if (ts) ts.value = String(prefs.trans);
+      if (tv) tv.textContent = `${prefs.trans}%`;
+      if (bs) bs.value = String(prefs.blur);
+      if (bv) bv.textContent = `${prefs.blur}px`;
+      if (cs) cs.checked = prefs.compactShield;
+    }
+
+    function selectGlassStyle(styleId) {
+      const preset = GLASS_PRESETS[styleId];
+      if (!preset) return;
+      hapticTap();
+      const cur = loadGlassPrefs();
+      const next = { style: styleId, trans: preset.trans, blur: preset.blur, compactShield: cur.compactShield };
+      saveGlassPrefs(next);
+      applyGlassPrefs(next);
+      showToast(`🎨 已切換「${preset.label}」風格`, 1600);
+    }
+
+    function onGlassSliderInput() {
+      const cur = loadGlassPrefs();
+      const trans = clampNum(Math.round(Number($id('glass-trans-slider')?.value ?? cur.trans)), 5, 95);
+      const blur = clampNum(Math.round(Number($id('glass-blur-slider')?.value ?? cur.blur)), 0, 28);
+      const next = { style: cur.style, trans, blur, compactShield: cur.compactShield };
+      saveGlassPrefs(next);
+      applyGlassPrefs(next);
+    }
+
+    function toggleCompactShield(checked) {
+      hapticTap();
+      const cur = loadGlassPrefs();
+      const next = { ...cur, compactShield: Boolean(checked) };
+      saveGlassPrefs(next);
+      applyGlassPrefs(next);
+      showToast(next.compactShield ? '🛡️ 已開啟縮合頂條防重疊保護' : '✨ 已改為縮合頂條跟隨全站透明度', 1800);
+    }
+
+    function resetGlassPrefs() {
+      hapticTap();
+      const next = { ...GLASS_DEFAULT };
+      saveGlassPrefs(next);
+      applyGlassPrefs(next);
+      showToast('↺ 已重置為預設「💧 清透水感」', 1600);
+    }
+
     function applySavedAppearance() {
       document.documentElement.classList.toggle('dark', safeGetStr('jp27-ui-dark', '0') === '1');
       document.documentElement.classList.toggle('fs-lg', safeGetStr('jp27-ui-fslg', '0') === '1');
       document.body.classList.toggle('power-save', isPowerSaveEnabled());
+      applyGlassPrefs();
       updateThemeToggleUI();
       updatePowerSaveUI();
       requestAnimationFrame(updateCompactBarTop);
@@ -7471,6 +7837,7 @@
       hapticTap();
       const isDark = document.documentElement.classList.toggle('dark');
       safeSetStr('jp27-ui-dark', isDark ? '1' : '0');
+      applyGlassPrefs();
       updateThemeToggleUI();
       showToast(isDark ? '🌙 已切換深色流動玻璃模式' : '☀️ 已切換淺色流動玻璃模式', 1800);
     }
@@ -10969,7 +11336,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用最新版本 (v50)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v51)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -10981,7 +11348,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '50');
+      url.searchParams.set('v', '51');
       window.location.replace(url.toString());
     }
 
