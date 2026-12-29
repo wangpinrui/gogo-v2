@@ -4254,7 +4254,7 @@
       document.body.classList.toggle('power-save', next);
       updatePowerSaveUI();
       if (next) {
-        cancelAnimationFrame(canvasRafId);
+        stopCanvasParticles();
         const cvs = $id('theme-canvas');
         if (cvs) { const ctx = cvs.getContext('2d'); if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height); }
         showToast('🔋 已開啟省電模式（已暫停背景動態粒子）', 2000);
@@ -4492,10 +4492,16 @@
        10. 全畫面動態天氣＆情境 Canvas 粒子引擎
        ========================================================= */
     let canvasRafId = null;
+    let canvasLoopTimer = null;
     let particles = [];
     let isCanvasScrollPaused = false;
     let canvasScrollTimer = null;
     const emojiSpriteCache = {};
+
+    function stopCanvasParticles() {
+      if (canvasLoopTimer) { clearTimeout(canvasLoopTimer); canvasLoopTimer = null; }
+      if (canvasRafId) { cancelAnimationFrame(canvasRafId); canvasRafId = null; }
+    }
 
     function getEmojiSprite(emoji) {
       if (emojiSpriteCache[emoji]) return emojiSpriteCache[emoji];
@@ -4516,7 +4522,7 @@
     }
 
     function startCanvasParticles(dayIdx) {
-      cancelAnimationFrame(canvasRafId);
+      stopCanvasParticles();
       const cvs = $id('theme-canvas');
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
@@ -4535,45 +4541,63 @@
 
       pool.forEach(getEmojiSprite);
 
-      const count = window.innerWidth < 640 ? 12 : 18;
+      // 柔和低功耗背景粒子：手機 10 顆／桌機 14 顆，慢速飄浮並降至 12 FPS
+      const count = window.innerWidth < 640 ? 10 : 14;
       particles = [];
       for (let i = 0; i < count; i++) {
         const emoji = pool[Math.floor(Math.random() * pool.length)];
-        let vy = Math.random() * 1.1 + 0.45;
-        let vx = (Math.random() - 0.5) * 0.9;
-        if (emoji === '💧' || emoji === '🌧️') { vy = Math.random() * 5.5 + 4.5; vx = (Math.random() - 0.5) * 0.4; }
-        else if (emoji === '❄️' || emoji === '🌨️') { vy = Math.random() * 1.6 + 0.9; vx = (Math.random() - 0.5) * 1.4; }
-        else if (emoji === '🫧') { vy = -(Math.random() * 1.4 + 0.6); }
+        // 速度單位為 px/秒（較先前慢約 3 倍，營造舒緩不搶戲的背景氛圍）
+        let vy = Math.random() * 15 + 11;
+        let vx = (Math.random() - 0.5) * 18;
+        if (emoji === '💧' || emoji === '🌧️') { vy = Math.random() * 60 + 95; vx = (Math.random() - 0.5) * 10; }
+        else if (emoji === '❄️' || emoji === '🌨️') { vy = Math.random() * 20 + 18; vx = (Math.random() - 0.5) * 20; }
+        else if (emoji === '🫧') { vy = -(Math.random() * 18 + 14); }
 
         particles.push({
           x: Math.random() * cvs.width, y: Math.random() * cvs.height,
-          vx, vy, size: Math.random() * 18 + 16, alpha: Math.random() * 0.34 + 0.16,
-          angle: Math.random() * 360, spin: (Math.random() - 0.5) * 1.2,
-          sway: Math.random() * 0.002 + 0.001, emoji,
+          vx, vy, size: Math.random() * 18 + 16, alpha: Math.random() * 0.30 + 0.14,
+          angle: Math.random() * 360, spin: (Math.random() - 0.5) * 24,
+          sway: Math.random() * 0.0006 + 0.0005, emoji,
           sprite: getEmojiSprite(emoji)
         });
       }
 
-      const FRAME_INTERVAL = 1000 / 24;
+      const FRAME_INTERVAL = Math.round(1000 / 12); // 12 FPS，大幅減少 iPhone 高刷螢幕喚醒次數
       let lastFrameTs = 0;
 
+      function scheduleNext(delayMs) {
+        canvasLoopTimer = setTimeout(() => {
+          canvasLoopTimer = null;
+          if (document.hidden) {
+            scheduleNext(500);
+            return;
+          }
+          canvasRafId = requestAnimationFrame(tick);
+        }, delayMs);
+      }
+
       function tick(ts) {
-        canvasRafId = requestAnimationFrame(tick);
-        if (document.hidden || isCanvasScrollPaused) {
-          lastFrameTs = ts;
+        canvasRafId = null;
+        if (document.hidden) {
+          lastFrameTs = 0;
+          scheduleNext(500);
           return;
         }
-        if (lastFrameTs && (ts - lastFrameTs) < FRAME_INTERVAL) return;
-        const dtScale = lastFrameTs ? Math.min(3.5, (ts - lastFrameTs) / 16.67) : 1;
+        if (isCanvasScrollPaused) {
+          lastFrameTs = 0;
+          scheduleNext(FRAME_INTERVAL);
+          return;
+        }
+        const dtSec = lastFrameTs ? Math.min(0.25, (ts - lastFrameTs) / 1000) : (FRAME_INTERVAL / 1000);
         lastFrameTs = ts;
 
         ctx.clearRect(0, 0, cvs.width, cvs.height);
         const now = Date.now();
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-          p.y += p.vy * dtScale;
-          p.x += (p.vx + Math.sin(now * p.sway + i) * 0.4) * dtScale;
-          p.angle += p.spin * dtScale;
+          p.y += p.vy * dtSec;
+          p.x += (p.vx + Math.sin(now * p.sway + i) * 7) * dtSec;
+          p.angle += p.spin * dtSec;
           if (p.vy > 0 && p.y > cvs.height + 40) { p.y = -40; p.x = Math.random() * cvs.width; }
           else if (p.vy < 0 && p.y < -40) { p.y = cvs.height + 40; p.x = Math.random() * cvs.width; }
           if (p.x > cvs.width + 40) p.x = -40;
@@ -4587,6 +4611,7 @@
           ctx.drawImage(p.sprite, -half, -half, p.size, p.size);
           ctx.restore();
         }
+        scheduleNext(FRAME_INTERVAL);
       }
       canvasRafId = requestAnimationFrame(tick);
     }
