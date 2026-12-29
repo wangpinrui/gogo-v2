@@ -914,22 +914,22 @@
       z-index: 35 !important;
     }
     #compact-hero-bar > button {
-      background-color: rgba(255, 255, 255, 0.24) !important;
+      background-color: rgba(255, 255, 255, 0.32) !important;
       background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(11px) saturate(200%) brightness(1.04) contrast(1.04) !important;
-      -webkit-backdrop-filter: blur(11px) saturate(200%) brightness(1.04) contrast(1.04) !important;
+      backdrop-filter: blur(15px) saturate(205%) brightness(1.04) contrast(1.04) !important;
+      -webkit-backdrop-filter: blur(15px) saturate(205%) brightness(1.04) contrast(1.04) !important;
       box-shadow: var(--glass-shadow) !important;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
     }
     html.dark #compact-hero-bar > button {
-      background-color: rgba(15, 23, 42, 0.36) !important;
+      background-color: rgba(15, 23, 42, 0.42) !important;
       background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(12px) saturate(200%) brightness(1.08) contrast(1.04) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(200%) brightness(1.08) contrast(1.04) !important;
+      backdrop-filter: blur(15px) saturate(205%) brightness(1.08) contrast(1.04) !important;
+      -webkit-backdrop-filter: blur(15px) saturate(205%) brightness(1.08) contrast(1.04) !important;
       color: #F1F5F9 !important;
-      border: 1px solid rgba(255, 255, 255, 0.20) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
       box-shadow: var(--glass-shadow) !important;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
     }
     /* 確保 shadow-* 工具類別不會覆蓋 Liquid Glass 內側彎液面高光與折射陰影 */
     :is(.liquid-glass, .liquid-glass-strong):is(.shadow, .shadow-sm, .shadow-md, .shadow-lg) {
@@ -3306,7 +3306,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v47)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v49)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -10957,7 +10957,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用清透 Liquid Glass (v48)…', 2600);
+      showToast('🔄 正在清除舊快取並套用清透 Liquid Glass (v49)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -10969,7 +10969,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '48');
+      url.searchParams.set('v', '49');
       window.location.replace(url.toString());
     }
 
