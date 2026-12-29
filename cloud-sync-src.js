@@ -25,7 +25,7 @@ const SHARE_ALLOWED_KEYS = ['jp27-custom-itinerary', 'jp27-custom-rec', 'jp27-re
 const SHARE_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const SHARE_CODE_RE = /^[A-Z0-9]{6,10}$/;
 
-export const OperationType = Object.freeze({
+const OperationType = Object.freeze({
   CREATE: 'create',
   UPDATE: 'update',
   DELETE: 'delete',
