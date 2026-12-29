@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp27-adventure-v47';
+const CACHE_NAME = 'jp27-adventure-v48';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
