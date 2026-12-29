@@ -49,6 +49,7 @@ let autoShareTimer = null;
 let lastPushedPayload = '';
 let lastAutoSyncTimeLabel = '';
 let pendingInviteCode = '';
+let signInInFlight = false;
 
 function handleFirestoreError(error, operationType, path) {
   const u = auth.currentUser;
@@ -189,9 +190,14 @@ function renderCloudSyncUI() {
   if (autoToggle) autoToggle.checked = isAutoSyncEnabled();
 
   const isEmbedded = window.self !== window.top;
+  const isIosStandalone = /iphone|ipad|ipod/i.test(navigator.userAgent || '') && Boolean(window.navigator?.standalone);
   if (fallbackBox && fallbackLink) {
     fallbackLink.href = getStandaloneUrl();
-    fallbackBox.classList.toggle('hidden', !(needsStandaloneFallback || isEmbedded));
+    fallbackBox.classList.toggle('hidden', !(needsStandaloneFallback || isEmbedded || isIosStandalone));
+    const noteSpan = fallbackBox.querySelector('span');
+    if (noteSpan && isIosStandalone) {
+      noteSpan.textContent = '主畫面模式可能擋住登入彈窗，建議用 Safari 開啟登入：';
+    }
   }
 
   const myCode = getMyShareCode();
@@ -250,6 +256,30 @@ function renderCloudSyncUI() {
 
 async function signInWithGoogleAccount() {
   if (normalizeLocalhostBeforeAuth()) return null;
+  if (signInInFlight) {
+    notifyToast('⏳ 正在開啟 Google 登入視窗，請稍候…', 2200);
+    return null;
+  }
+  const btn = document.getElementById('btn-cloud-signin');
+  const defaultBtnLabel = '🔐 Sign in with Google（登入開啟雲端同步）';
+  signInInFlight = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ 正在開啟 Google 登入視窗…';
+  }
+  notifyToast('🔐 正在開啟 Google 登入視窗…', 2200);
+  let timedOut = false;
+  const slowTimer = setTimeout(() => {
+    if (!signInInFlight) return;
+    timedOut = true;
+    needsStandaloneFallback = true;
+    renderCloudSyncUI();
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🔐 Sign in with Google（再試一次）';
+    }
+    notifyToast('⚠️ 若未跳出登入視窗（iPhone 請關閉阻擋彈出式視窗），請點下方「Open in Browser to Sign In」', 4200);
+  }, 6000);
   try {
     const provider = new GoogleAuthProvider();
     const cred = await signInWithPopup(auth, provider);
@@ -258,24 +288,45 @@ async function signInWithGoogleAccount() {
     return cred.user;
   } catch (err) {
     const code = err?.code || '';
-    if (
-      code === 'auth/popup-blocked' ||
-      code === 'auth/popup-closed-by-user' ||
-      code === 'auth/cancelled-popup-request' ||
-      code === 'auth/unauthorized-domain'
-    ) {
+    const fallbackCodes = new Set([
+      'auth/popup-blocked',
+      'auth/popup-closed-by-user',
+      'auth/cancelled-popup-request',
+      'auth/unauthorized-domain',
+      'auth/operation-not-supported-in-this-environment',
+      'auth/network-request-failed',
+      'auth/internal-error'
+    ]);
+    if (fallbackCodes.has(code)) {
       needsStandaloneFallback = true;
       renderCloudSyncUI();
-      notifyToast(
-        code === 'auth/unauthorized-domain'
-          ? '⏳ 網域剛啟用中，請稍候 1 分鐘重新整理或點「Open in Browser」登入'
-          : '⚠️ 彈窗被阻擋，請點下方「Open in Browser to Sign In」',
-        3600
-      );
+      let msg = '⚠️ 彈窗被阻擋，請關閉 Safari「阻擋彈出式視窗」或點下方「Open in Browser to Sign In」';
+      if (code === 'auth/unauthorized-domain') {
+        msg = '⏳ 網域剛啟用中，請稍候 1 分鐘重新整理或點「Open in Browser」登入';
+      } else if (code === 'auth/popup-closed-by-user') {
+        msg = '⚠️ 登入視窗已關閉，如需同步請再點一次或點下方「Open in Browser to Sign In」';
+      } else if (code === 'auth/network-request-failed') {
+        msg = '⚠️ 網路連線不穩無法開啟 Google 登入，請稍後再試或改用瀏覽器開啟';
+      } else if (code === 'auth/operation-not-supported-in-this-environment') {
+        msg = '⚠️ 此視窗模式不支援彈窗登入，請改用 Safari 瀏覽器開啟後再登入';
+      } else if (code === 'auth/internal-error') {
+        msg = '⚠️ 登入視窗初始化失敗，請改用 Safari 瀏覽器開啟或點下方「Open in Browser to Sign In」';
+      }
+      notifyToast(msg, 4200);
     } else {
-      notifyToast(`⚠️ Google 登入失敗：${err?.message || '請稍後再試'}`);
+      notifyToast(`⚠️ Google 登入失敗：${err?.message || '請稍後再試'}`, 3600);
     }
     return null;
+  } finally {
+    clearTimeout(slowTimer);
+    signInInFlight = false;
+    if (btn && !timedOut) {
+      btn.disabled = false;
+      btn.textContent = defaultBtnLabel;
+    } else if (btn && timedOut && auth.currentUser) {
+      btn.disabled = false;
+      btn.textContent = defaultBtnLabel;
+    }
   }
 }
 

@@ -3112,7 +3112,7 @@
             </div>
             <div id="cloud-sync-signed-out" class="space-y-2">
               <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">登入你的個人 Google 帳號，即可在不同手機或電腦之間一鍵同步行程調整、打卡、日記文字與私人筆記（API 金鑰不會上傳）。</p>
-              <button type="button" onclick="window.gogoCloudSync && window.gogoCloudSync.signIn()" class="w-full py-2.5 rounded-2xl bg-coral text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">🔐 Sign in with Google（登入開啟雲端同步）</button>
+              <button type="button" id="btn-cloud-signin" onclick="triggerCloudSignIn()" class="w-full py-2.5 rounded-2xl bg-coral text-white font-black text-xs sm:text-sm shadow active:scale-95 transition">🔐 Sign in with Google（登入開啟雲端同步）</button>
             </div>
             <div id="cloud-sync-signed-in" class="hidden space-y-2">
               <div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/60 dark:border-white/10 flex items-center justify-between gap-2">
@@ -10595,14 +10595,25 @@
       if (open.length) closeModal(open[open.length - 1].id);
     });
 
+    function triggerCloudSignIn() {
+      try { hapticTap(); } catch {}
+      if (window.gogoCloudSync && typeof window.gogoCloudSync.signIn === 'function') {
+        window.gogoCloudSync.signIn();
+      } else {
+        showToast('⏳ 雲端同步模組載入中，請稍候 2 秒再點一次（若仍無反應請重新整理頁面）', 3200);
+      }
+    }
+
     /* PWA 離線快取：自動註冊同目錄下的 sw.js */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
   </script>
-  <script src="./cloud-sync.js" defer></script>
-  <script src="./maps-route.js" defer></script>
+  <script src="./cloud-sync.js?v=43" defer></script>
+  <script src="./maps-route.js?v=43" defer></script>
 </body>
 </html>

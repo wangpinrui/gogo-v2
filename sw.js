@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jp27-adventure-v42';
+const CACHE_NAME = 'jp27-adventure-v43';
 // 核心頁面：一定要快取成功，PWA 才能離線使用
 const CORE_SHELL = [
   './',
@@ -7,8 +7,8 @@ const CORE_SHELL = [
 // 次要資源：快取失敗也不影響 Service Worker 安裝（改用輕量圖示，省下約 830 KB）
 const OPTIONAL_SHELL = [
   './manifest.webmanifest',
-  './cloud-sync.js',
-  './maps-route.js',
+  './cloud-sync.js?v=43',
+  './maps-route.js?v=43',
   './icon-180.png',
   './icon-192.png',
   './icon-512.webp'
@@ -79,13 +79,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML 頁面（導航請求或 index.html）：Network First（優先抓最新，斷網或逾時才用快取）
-  const isHtml =
+  // 2. HTML、JS 與 manifest：Network First（優先抓最新，斷網或逾時才用快取，避免手機卡在舊版腳本）
+  const isFreshAppFile =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
-    url.pathname.endsWith('.html');
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.webmanifest');
 
-  if (isHtml) {
+  if (isFreshAppFile) {
     event.respondWith(
       fetchWithTimeout(req, NETWORK_TIMEOUT_MS)
         .then((res) => {
@@ -95,7 +97,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('./index.html'))
+          caches.match(req).then((cached) => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
         )
     );
     return;
