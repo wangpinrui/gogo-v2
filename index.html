@@ -317,10 +317,12 @@
       50% { transform: translateY(-10px) scale(1.04); }
     }
 
-    /* 捲動超過 Hero 後出現的超薄單行精簡頂條（高度 48px） */
+    /* 捲動超過 Hero 後出現的超薄單行精簡頂條（高度 48px；移除 will-change 避免 iOS Safari 停用子層 backdrop-filter） */
     .compact-bar {
-      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, opacity;
+      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .compact-bar.opacity-100 {
+      transform: none !important;
     }
 
     /* 隱藏橫向捲軸 */
@@ -756,6 +758,8 @@
     .w-auto { width: auto; }
     .w-full { width: 100%; }
     .whitespace-nowrap { white-space: nowrap; }
+    .z-0 { z-index: 0; }
+    .z-\[1\] { z-index: 1; }
     .z-10 { z-index: 10; }
     .z-20 { z-index: 20; }
     .z-30 { z-index: 30; }
@@ -914,22 +918,23 @@
       z-index: 35 !important;
     }
     #compact-hero-bar > button {
-      background-color: rgba(255, 255, 255, 0.32) !important;
+      background-color: rgba(255, 255, 255, 0.80) !important;
       background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(15px) saturate(205%) brightness(1.04) contrast(1.04) !important;
-      -webkit-backdrop-filter: blur(15px) saturate(205%) brightness(1.04) contrast(1.04) !important;
+      backdrop-filter: blur(22px) saturate(195%) brightness(1.03) contrast(1.03) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.03) contrast(1.03) !important;
+      border: 1px solid rgba(20, 48, 88, 0.14) !important;
       box-shadow: var(--glass-shadow) !important;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.72);
     }
     html.dark #compact-hero-bar > button {
-      background-color: rgba(15, 23, 42, 0.42) !important;
+      background-color: rgba(15, 23, 42, 0.82) !important;
       background-image: var(--glass-sheen-strong) !important;
-      backdrop-filter: blur(15px) saturate(205%) brightness(1.08) contrast(1.04) !important;
-      -webkit-backdrop-filter: blur(15px) saturate(205%) brightness(1.08) contrast(1.04) !important;
+      backdrop-filter: blur(22px) saturate(195%) brightness(1.06) contrast(1.03) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.06) contrast(1.03) !important;
       color: #F1F5F9 !important;
-      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
       box-shadow: var(--glass-shadow) !important;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
     /* 確保 shadow-* 工具類別不會覆蓋 Liquid Glass 內側彎液面高光與折射陰影 */
     :is(.liquid-glass, .liquid-glass-strong):is(.shadow, .shadow-sm, .shadow-md, .shadow-lg) {
@@ -1996,7 +2001,7 @@
   <div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
 
   <!-- 全螢幕背景動態天氣與行程粒子 Canvas -->
-  <canvas id="theme-canvas" class="fixed inset-0 w-full h-full pointer-events-none -z-[1]"></canvas>
+  <canvas id="theme-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- 頂部固定導覽列 -->
   <header id="main-header" class="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2" style="background: linear-gradient(to bottom, var(--header-fade) 0%, var(--header-fade) 55%, transparent 100%);">
@@ -2106,7 +2111,7 @@
   </div>
 
   <!-- 主內容區域 -->
-  <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-[calc(4.4rem+env(safe-area-inset-top))] min-w-0">
+  <main class="relative z-[1] max-w-4xl mx-auto px-3 sm:px-5 pt-[calc(4.4rem+env(safe-area-inset-top))] min-w-0">
 
     <!-- =====================================================
          分頁 1：📅 行程表 (Day 1 ~ Day 13, 2027/01/13 ~ 01/25)
@@ -3306,7 +3311,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v49)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v50)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -4744,13 +4749,16 @@
     function getEmojiSprite(emoji) {
       if (emojiSpriteCache[emoji]) return emojiSpriteCache[emoji];
       const off = document.createElement('canvas');
-      off.width = 64;
-      off.height = 64;
+      off.width = 96;
+      off.height = 96;
       const octx = off.getContext('2d');
-      octx.font = '48px sans-serif';
+      octx.font = '68px sans-serif';
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
-      octx.fillText(emoji, 32, 34);
+      octx.shadowColor = 'rgba(24, 48, 92, 0.24)';
+      octx.shadowBlur = 7;
+      octx.shadowOffsetY = 2;
+      octx.fillText(emoji, 48, 50);
       emojiSpriteCache[emoji] = off;
       return off;
     }
@@ -4768,8 +4776,12 @@
         ctx.clearRect(0, 0, cvs.width, cvs.height);
         return;
       }
-      cvs.width = window.innerWidth;
-      cvs.height = window.innerHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      cvs.width = Math.round(vw * dpr);
+      cvs.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const dayObj = ITINERARY_DAYS[dayIdx] || ITINERARY_DAYS[0];
       let pool = dayObj.particles;
@@ -4779,12 +4791,12 @@
 
       pool.forEach(getEmojiSprite);
 
-      // 柔和低功耗背景粒子：手機 10 顆／桌機 14 顆，慢速飄浮並降至 12 FPS
-      const count = window.innerWidth < 640 ? 10 : 14;
+      // 清透玻璃後方柔和可見背景粒子：手機 16 顆／桌機 22 顆，慢速飄浮並維持 12 FPS 低功耗
+      const count = vw < 640 ? 16 : 22;
       particles = [];
       for (let i = 0; i < count; i++) {
         const emoji = pool[Math.floor(Math.random() * pool.length)];
-        // 速度單位為 px/秒（較先前慢約 3 倍，營造舒緩不搶戲的背景氛圍）
+        // 速度單位為 px/秒（維持慢約 3 倍的舒緩背景氛圍）
         let vy = Math.random() * 15 + 11;
         let vx = (Math.random() - 0.5) * 18;
         if (emoji === '💧' || emoji === '🌧️') { vy = Math.random() * 60 + 95; vx = (Math.random() - 0.5) * 10; }
@@ -4792,8 +4804,8 @@
         else if (emoji === '🫧') { vy = -(Math.random() * 18 + 14); }
 
         particles.push({
-          x: Math.random() * cvs.width, y: Math.random() * cvs.height,
-          vx, vy, size: Math.random() * 18 + 16, alpha: Math.random() * 0.30 + 0.14,
+          x: Math.random() * vw, y: Math.random() * vh,
+          vx, vy, size: Math.random() * 18 + 26, alpha: Math.random() * 0.25 + 0.42,
           angle: Math.random() * 360, spin: (Math.random() - 0.5) * 24,
           sway: Math.random() * 0.0006 + 0.0005, emoji,
           sprite: getEmojiSprite(emoji)
@@ -4829,17 +4841,17 @@
         const dtSec = lastFrameTs ? Math.min(0.25, (ts - lastFrameTs) / 1000) : (FRAME_INTERVAL / 1000);
         lastFrameTs = ts;
 
-        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        ctx.clearRect(0, 0, vw, vh);
         const now = Date.now();
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.y += p.vy * dtSec;
           p.x += (p.vx + Math.sin(now * p.sway + i) * 7) * dtSec;
           p.angle += p.spin * dtSec;
-          if (p.vy > 0 && p.y > cvs.height + 40) { p.y = -40; p.x = Math.random() * cvs.width; }
-          else if (p.vy < 0 && p.y < -40) { p.y = cvs.height + 40; p.x = Math.random() * cvs.width; }
-          if (p.x > cvs.width + 40) p.x = -40;
-          if (p.x < -40) p.x = cvs.width + 40;
+          if (p.vy > 0 && p.y > vh + 48) { p.y = -48; p.x = Math.random() * vw; }
+          else if (p.vy < 0 && p.y < -48) { p.y = vh + 48; p.x = Math.random() * vw; }
+          if (p.x > vw + 48) p.x = -48;
+          if (p.x < -48) p.x = vw + 48;
 
           ctx.save();
           ctx.translate(p.x, p.y);
@@ -10957,7 +10969,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用清透 Liquid Glass (v49)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v50)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -10969,7 +10981,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '49');
+      url.searchParams.set('v', '50');
       window.location.replace(url.toString());
     }
 
