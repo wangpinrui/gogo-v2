@@ -392,8 +392,8 @@
       -webkit-backdrop-filter: blur(var(--glass-blur, 11px)) saturate(var(--glass-sat, 190%)) brightness(var(--glass-bright, 1.03)) contrast(var(--glass-contrast, 1.04)) !important;
       box-shadow: var(--glass-shadow) !important;
     }
-    /* 1.5px 非對稱菲涅爾高光與微稜鏡色散邊框（中心完全鏤空，補上標準 mask 相容新版 Safari） */
-    :is(.liquid-glass, .liquid-glass-strong):not(.overflow-y-auto)::before {
+    /* 1.5px 非對稱菲涅爾高光與微稜鏡色散邊框（中心完全鏤空，避開可捲動容器以免邊線穿過內容） */
+    :is(.liquid-glass, .liquid-glass-strong):not(.overflow-y-auto):not(.overflow-x-auto)::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -490,6 +490,25 @@
     /* 隱藏橫向捲軸 */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 水平膠囊捲動軌道：圓角裁切＋動態左右羽化收邊，避免按鈕被硬切出直線 */
+    .scroll-pill-track {
+      position: relative;
+      z-index: 2;
+      border-radius: 9999px;
+    }
+    .scroll-pill-track.fade-left {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 100%);
+    }
+    .scroll-pill-track.fade-right {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 26px), transparent 100%);
+    }
+    .scroll-pill-track.fade-left.fade-right {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 calc(100% - 26px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 calc(100% - 26px), transparent 100%);
+    }
 
     /* 手風琴 details 美化 */
     details summary::-webkit-details-marker { display: none; }
@@ -2287,9 +2306,9 @@
         </div>
       </div>
 
-      <!-- 精簡型日期水平快選列（確保 100% 靈敏可點不遮擋） -->
+      <!-- 精簡型日期水平快選列（確保 100% 靈敏可點不遮擋，內軌圓角＋動態羽化收邊） -->
       <div class="relative z-20 liquid-glass rounded-full p-1.5 min-w-0">
-        <div id="day-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
+        <div id="day-selector" class="scroll-pill-track flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1"></div>
       </div>
 
       <!-- 沉浸式動態天氣 Hero 首圖（隨捲動平滑淡出縮放） -->
@@ -3220,19 +3239,21 @@
          合併分頁：🧰 清單・問路與實用小工具（統一整合頁）
          ===================================================== -->
     <section id="tab-toolkit" class="tab-section space-y-4 min-w-0">
-      <!-- 頁內快速跳轉膠囊 -->
-      <div class="liquid-glass rounded-full p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" onclick="scrollToToolkitBlock('section-checklist')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-500 text-white shadow-sm active:scale-95 transition">✅ 穿搭與打包清單</button>
-        <button type="button" onclick="scrollToToolkitBlock('section-phrases')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-black bg-coral text-white shadow-sm active:scale-95 transition">🗣️ 問路卡與中翻日</button>
-        <button type="button" onclick="scrollToToolkitBlock('section-tools')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-black bg-sky-500 text-white shadow-sm active:scale-95 transition">🧮 匯率・退稅與小工具</button>
+      <!-- 頁內快速跳轉膠囊（外層玻璃框與內層捲動軌分離，避免邊線穿過按鈕；3 顆精簡寬度手機可完整並排） -->
+      <div class="relative z-20 liquid-glass rounded-full p-1.5 min-w-0">
+        <div class="scroll-pill-track flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="scrollToToolkitBlock('section-checklist')" class="flex-1 shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black bg-emerald-500 text-white shadow-sm active:scale-95 transition">✅ 打包清單</button>
+          <button type="button" onclick="scrollToToolkitBlock('section-phrases')" class="flex-1 shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black bg-coral text-white shadow-sm active:scale-95 transition">🗣️ 問路中翻日</button>
+          <button type="button" onclick="scrollToToolkitBlock('section-tools')" class="flex-1 shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black bg-sky-500 text-white shadow-sm active:scale-95 transition">🧮 匯率與工具</button>
+        </div>
       </div>
 
       <div id="section-checklist" class="space-y-4 scroll-mt-24">
 
       <div class="liquid-glass rounded-3xl p-5 sm:p-6 space-y-3">
         <div class="flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl sm:text-3xl font-black cute-title-shadow">✅ 清單與日文問路卡</h2>
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-3xl font-black cute-title-shadow">✅ 清單與日文問路卡</h2>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">打勾狀態自動永久記憶；內建 13 天穿搭總覽與真人日語發聲問路卡。</p>
           </div>
           <div id="chk-progress-text" class="px-3.5 py-2 rounded-2xl bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-black text-sm shrink-0">0%</div>
@@ -3538,7 +3559,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v52)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v53)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -4872,9 +4893,28 @@
       if (header && bar) bar.style.top = `${header.offsetHeight + 4}px`;
     }
 
+    function syncScrollPillFades(el) {
+      if (!el) return;
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      const canScroll = maxScroll > 2;
+      el.classList.toggle('fade-left', canScroll && el.scrollLeft > 2);
+      el.classList.toggle('fade-right', canScroll && el.scrollLeft < maxScroll - 2);
+    }
+
+    function initScrollPillTracks() {
+      document.querySelectorAll('.scroll-pill-track').forEach((el) => {
+        if (!el.dataset.fadeBound) {
+          el.dataset.fadeBound = '1';
+          el.addEventListener('scroll', () => syncScrollPillFades(el), { passive: true });
+        }
+        syncScrollPillFades(el);
+      });
+    }
+
     function onWindowResize() {
       updateCompactBarTop();
       syncAllGooeyControls();
+      initScrollPillTracks();
       if (Math.abs(window.innerWidth - lastCanvasWidth) > 2) {
         lastCanvasWidth = window.innerWidth;
         startCanvasParticles(currentDayIdx);
@@ -5094,7 +5134,8 @@
       else if (tabId === 'tickets') renderTicketsSection();
       else if (tabId === 'recommend') renderRecommendGrid();
       else if (tabId === 'passport') { renderStampWall(); selectPassportDay(passportDayIdx); }
-      else if (tabId === 'toolkit') { requestAnimationFrame(() => syncGooPillGroup('tax-goo-group')); }
+      else if (tabId === 'toolkit') { requestAnimationFrame(() => { syncGooPillGroup('tax-goo-group'); initScrollPillTracks(); }); }
+      requestAnimationFrame(initScrollPillTracks);
     }
 
     /* =========================================================
@@ -5382,6 +5423,7 @@
       `).join('');
       if ($id('day-selector')) $id('day-selector').innerHTML = html;
       if ($id('time-day-selector')) $id('time-day-selector').innerHTML = html;
+      requestAnimationFrame(initScrollPillTracks);
     }
 
     function selectDay(idx) {
@@ -5411,6 +5453,8 @@
           }
         });
       });
+      requestAnimationFrame(initScrollPillTracks);
+      setTimeout(() => syncScrollPillFades($id('day-selector')), 350);
     }
 
     function renderItineraryDay(dayIdx, preserveScroll = false) {
@@ -11336,7 +11380,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用最新版本 (v52)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v53)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -11348,7 +11392,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '52');
+      url.searchParams.set('v', '53');
       window.location.replace(url.toString());
     }
 
