@@ -510,6 +510,37 @@
       mask-image: linear-gradient(to right, transparent 0%, #000 26px, #000 calc(100% - 26px), transparent 100%);
     }
 
+    /* 分段氣溫起伏視覺化卡片與色階 */
+    .thermal-ribbon {
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(20, 48, 88, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    }
+    html.dark .thermal-ribbon {
+      background: rgba(15, 23, 42, 0.34);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .thermal-seg-cell {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .thermal-seg-card {
+      background: rgba(255, 255, 255, 0.30);
+      border: 1px solid rgba(20, 48, 88, 0.09);
+      border-top-width: 3px;
+    }
+    html.dark .thermal-seg-card {
+      background: rgba(15, 23, 42, 0.38);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .thermal-svg text {
+      font-family: "Huninn", "Zen Maru Gothic", "PingFang TC", sans-serif;
+    }
+
     /* 手風琴 details 美化 */
     details summary::-webkit-details-marker { display: none; }
     details[open] .summary-chevron { transform: rotate(180deg); }
@@ -719,6 +750,7 @@
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .h-1\.5 { height: 0.375rem; }
     .h-10 { height: 2.5rem; }
     .h-11 { height: 2.75rem; }
@@ -2324,6 +2356,9 @@
           <p id="hero-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 font-medium"></p>
         </div>
 
+        <!-- 分段氣溫起伏迷你曲線條（跨區移動日一目了然早／午／晚溫差與天氣狀態） -->
+        <div id="hero-temp-curve-wrap" class="thermal-ribbon mt-3.5 w-full max-w-md rounded-2xl px-3 py-2.5 text-left space-y-1"></div>
+
         <div class="mt-4 w-full max-w-md flex flex-col items-center gap-2.5">
           <div class="w-full flex items-center justify-center gap-2 flex-wrap">
             <button type="button" onclick="openDayInPassport(currentDayIdx)" class="px-3.5 py-2 rounded-2xl bg-coral text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition">
@@ -2390,6 +2425,7 @@
 
             </div>
             <div id="w-live-box" class="hidden p-3 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-900 dark:text-sky-200 font-bold text-xs"></div>
+            <div id="w-segments-panel" class="space-y-2.5"></div>
             <p><span class="text-slate-500 dark:text-slate-400">體感與氣候：</span><span id="w-feel" class="font-semibold"></span></p>
             <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/25 space-y-1">
               <div class="text-xs font-black text-rose-700 dark:text-rose-300">🧥 當日詳細穿搭與配件建議</div>
@@ -3559,7 +3595,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v53)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v54)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -4299,6 +4335,90 @@
     /* =========================================================
        4. 13 天完整行程資料 (2027/01/13 – 01/25)
        ========================================================= */
+    const DAY_WEATHER_SEGMENTS = [
+      // Day 1: 高雄 ➔ 桃園 ➔ 常滑
+      [
+        { slot: '早', hour: 9,  time: '09:30', place: '高雄左營', lat: 22.687, lng: 120.308, temp: 19, icon: '☀️', desc: '晴時多雲' },
+        { slot: '午', hour: 13, time: '13:00', place: '桃園機場', lat: 25.079, lng: 121.234, temp: 17, icon: '⛅', desc: '多雲微涼' },
+        { slot: '晚', hour: 20, time: '20:00', place: '中部機場', lat: 34.858, lng: 136.805, temp: 5,  icon: '☁️', desc: '海風偏冷' }
+      ],
+      // Day 2: 常滑 ➔ 名古屋 ➔ 榮商圈
+      [
+        { slot: '早', hour: 10, time: '10:00', place: '常滑',     lat: 34.889, lng: 136.835, temp: 6,  icon: '🌤️', desc: '沿海晴朗' },
+        { slot: '午', hour: 15, time: '15:00', place: '名古屋站', lat: 35.171, lng: 136.882, temp: 10, icon: '☀️', desc: '晴朗乾冷' },
+        { slot: '晚', hour: 19, time: '19:00', place: '榮商圈',   lat: 35.171, lng: 136.909, temp: 4,  icon: '🌙', desc: '微冷有風' }
+      ],
+      // Day 3: 名古屋 ➔ 長久手吉卜力 ➔ 名古屋
+      [
+        { slot: '早', hour: 9,  time: '09:00', place: '龜島',     lat: 35.178, lng: 136.874, temp: 3,  icon: '🌤️', desc: '晨間偏冷' },
+        { slot: '午', hour: 13, time: '13:00', place: '吉卜力',   lat: 35.176, lng: 137.088, temp: 8,  icon: '☀️', desc: '山坡乾冷' },
+        { slot: '晚', hour: 18, time: '18:00', place: '名古屋站', lat: 35.171, lng: 136.882, temp: 4,  icon: '🌙', desc: '入夜轉冷' }
+      ],
+      // Day 4: 熱田神宮 ➔ 名古屋港 ➔ 摩天輪
+      [
+        { slot: '早', hour: 9,  time: '09:00', place: '熱田神宮', lat: 35.126, lng: 136.909, temp: 4,  icon: '⛅', desc: '樹蔭微冷' },
+        { slot: '午', hour: 13, time: '13:00', place: '名古屋港', lat: 35.091, lng: 136.879, temp: 9,  icon: '☁️', desc: '港邊風大' },
+        { slot: '晚', hour: 18, time: '18:00', place: '摩天輪',   lat: 35.093, lng: 136.880, temp: 5,  icon: '🌙', desc: '海風偏寒' }
+      ],
+      // Day 5: 名古屋（科學館・伏見・大須）
+      [
+        { slot: '早', hour: 10, time: '10:00', place: '科學館',   lat: 35.165, lng: 136.899, temp: 5,  icon: '☀️', desc: '冬陽晴朗' },
+        { slot: '午', hour: 14, time: '14:00', place: '伏見',     lat: 35.169, lng: 136.898, temp: 9,  icon: '☀️', desc: '乾冷舒適' },
+        { slot: '晚', hour: 18, time: '18:00', place: '大須',     lat: 35.158, lng: 136.904, temp: 4,  icon: '🌙', desc: '入夜微冷' }
+      ],
+      // Day 6: 犬山城 ➔ 美濃太田 ➔ 飛驒高山
+      [
+        { slot: '早', hour: 9,  time: '09:30', place: '犬山城',   lat: 35.388, lng: 136.939, temp: 4,  icon: '⛅', desc: '河畔清冷' },
+        { slot: '午', hour: 13, time: '13:00', place: '美濃太田', lat: 35.446, lng: 137.019, temp: 7,  icon: '☁️', desc: '多雲微涼' },
+        { slot: '晚', hour: 17, time: '17:30', place: '飛驒高山', lat: 36.141, lng: 137.251, temp: -2, icon: '❄️', desc: '山區雪寒' }
+      ],
+      // Day 7: 高山 ➔ 白川鄉 ➔ 高山老街
+      [
+        { slot: '早', hour: 8,  time: '08:30', place: '高山站',   lat: 36.141, lng: 137.251, temp: -4, icon: '🌨️', desc: '清晨嚴寒' },
+        { slot: '午', hour: 12, time: '12:00', place: '白川鄉',   lat: 36.257, lng: 136.906, temp: 0,  icon: '❄️', desc: '積雪飄雪' },
+        { slot: '晚', hour: 17, time: '17:30', place: '高山老街', lat: 36.142, lng: 137.260, temp: -3, icon: '❄️', desc: '霜冷寒夜' }
+      ],
+      // Day 8: 高山 ➔ 新穗高 2,156m ➔ 京都
+      [
+        { slot: '早', hour: 7,  time: '07:00', place: '高山站',   lat: 36.141, lng: 137.251, temp: -5,  icon: '❄️', desc: '清晨冰冷' },
+        { slot: '午', hour: 11, time: '10:30', place: '新穗高',   lat: 36.283, lng: 137.573, temp: -10, icon: '🌨️', desc: '山頂極寒' },
+        { slot: '傍晚', hour: 15, time: '15:30', place: '高山站', lat: 36.141, lng: 137.251, temp: -1,  icon: '☁️', desc: '低溫陰冷' },
+        { slot: '晚', hour: 19, time: '19:30', place: '京都站',   lat: 34.986, lng: 135.759, temp: 4,   icon: '🌙', desc: '回暖微冷' }
+      ],
+      // Day 9: 京都 ➔ 天橋立 ➔ 伊根 ➔ 京都
+      [
+        { slot: '早', hour: 8,  time: '08:30', place: '京都站',   lat: 34.986, lng: 135.759, temp: 3, icon: '⛅', desc: '市區多雲' },
+        { slot: '午', hour: 11, time: '11:30', place: '天橋立',   lat: 35.569, lng: 135.191, temp: 5, icon: '🌧️', desc: '海風飄雨' },
+        { slot: '午後', hour: 14, time: '14:30', place: '伊根舟屋', lat: 35.675, lng: 135.286, temp: 4, icon: '🌧️', desc: '濕冷強風' },
+        { slot: '晚', hour: 19, time: '19:00', place: '京都站',   lat: 34.986, lng: 135.759, temp: 4, icon: '🌙', desc: '微冷乾爽' }
+      ],
+      // Day 10: 任天堂館 ➔ 宇治平等院 ➔ 京都站
+      [
+        { slot: '早', hour: 10, time: '10:00', place: '任天堂館', lat: 34.892, lng: 135.800, temp: 4, icon: '🌤️', desc: '晴朗微冷' },
+        { slot: '午', hour: 15, time: '15:00', place: '宇治',     lat: 34.889, lng: 135.808, temp: 9, icon: '☀️', desc: '河岸冬陽' },
+        { slot: '晚', hour: 18, time: '18:30', place: '京都站',   lat: 34.986, lng: 135.759, temp: 4, icon: '🌙', desc: '入夜轉冷' }
+      ],
+      // Day 11: 清水寺 ➔ 祇園 ➔ 京都站
+      [
+        { slot: '清晨', hour: 6,  time: '06:00', place: '清水寺', lat: 34.995, lng: 135.785, temp: 0, icon: '🌫️', desc: '清晨結霜' },
+        { slot: '午',   hour: 12, time: '12:30', place: '祇園',   lat: 35.004, lng: 135.778, temp: 8, icon: '☀️', desc: '晴朗舒適' },
+        { slot: '晚',   hour: 18, time: '18:00', place: '京都站', lat: 34.986, lng: 135.759, temp: 3, icon: '🌙', desc: '入夜偏冷' }
+      ],
+      // Day 12: 京都 ➔ 關西機場 ➔ 首里城 ➔ 國際通
+      [
+        { slot: '清晨', hour: 5,  time: '05:00', place: '京都站',   lat: 34.986, lng: 135.759, temp: 1,  icon: '❄️', desc: '清晨極冷' },
+        { slot: '早',   hour: 7,  time: '07:30', place: '關西機場', lat: 34.434, lng: 135.244, temp: 4,  icon: '⛅', desc: '海邊多雲' },
+        { slot: '午',   hour: 13, time: '13:00', place: '首里城',   lat: 26.217, lng: 127.719, temp: 20, icon: '☀️', desc: '溫暖如春' },
+        { slot: '晚',   hour: 19, time: '19:00', place: '國際通',   lat: 26.215, lng: 127.685, temp: 17, icon: '🌙', desc: '舒爽微風' }
+      ],
+      // Day 13: 那霸機場 ➔ 桃園機場 ➔ 高雄左營
+      [
+        { slot: '清晨', hour: 6,  time: '05:45', place: '那霸機場', lat: 26.205, lng: 127.646, temp: 16, icon: '⛅', desc: '溫暖海風' },
+        { slot: '早',   hour: 9,  time: '09:30', place: '桃園機場', lat: 25.079, lng: 121.234, temp: 16, icon: '☁️', desc: '陰涼舒適' },
+        { slot: '午',   hour: 13, time: '13:00', place: '高雄左營', lat: 22.687, lng: 120.308, temp: 22, icon: '☀️', desc: '陽光暖熱' }
+      ]
+    ];
+
     const ITINERARY_DAYS = [
       {
         day: 1, date: '2027/01/13 (三)', shortDate: '1/13', city: '高雄・桃園・常滑', title: '高雄高鐵北上桃園＆飛抵中部機場',
@@ -5504,8 +5624,8 @@
       $id('w-feel').textContent = d.feel;
       $id('w-outfit').textContent = d.outfit;
       $id('w-planb').textContent = d.planB;
-      if (!preserveScroll) $id('w-live-box').classList.add('hidden');
       $id('w-link-tenki').href = `https://tenki.jp/search/?keyword=${encodeURIComponent(d.tenkiQ)}`;
+      renderDayWeatherVisuals(dayIdx);
 
       if (!preserveScroll) startCanvasParticles(dayIdx);
       renderFoodCards(DAILY_FOOD[dayIdx], dayIdx);
@@ -5984,38 +6104,344 @@
       resetCurrentDayItinerary();
     }
 
-    /* Open-Meteo 即時氣象同步 */
+    /* =========================================================
+       11b. 多地點分段氣象＋溫度起伏視覺曲線（Open-Meteo 免費批次 API）
+       ========================================================= */
+    const WEATHER_CACHE_KEY = 'jp27-weather-multi-v1';
+
+    function wmoToZh(code, hour = 12) {
+      const isNight = hour < 6 || hour >= 18;
+      if (code === 0) return { icon: isNight ? '🌙' : '☀️', desc: isNight ? '晴朗無雲' : '晴朗' };
+      if (code === 1) return { icon: isNight ? '🌙' : '🌤️', desc: isNight ? '大致晴朗' : '晴時多雲' };
+      if (code === 2) return { icon: '⛅', desc: '局部多雲' };
+      if (code === 3) return { icon: '☁️', desc: '多雲陰天' };
+      if (code === 45 || code === 48) return { icon: '🌫️', desc: '起霧' };
+      if (code >= 51 && code <= 55) return { icon: '🌦️', desc: '毛毛雨' };
+      if (code === 56 || code === 57) return { icon: '🌨️', desc: '凍毛毛雨' };
+      if (code === 61) return { icon: '🌦️', desc: '小雨' };
+      if (code === 63) return { icon: '🌧️', desc: '中雨' };
+      if (code === 65) return { icon: '🌧️', desc: '大雨' };
+      if (code === 66 || code === 67) return { icon: '🌨️', desc: '凍雨' };
+      if (code === 71 || code === 77) return { icon: '🌨️', desc: '小雪' };
+      if (code === 73) return { icon: '❄️', desc: '中雪' };
+      if (code === 75) return { icon: '❄️', desc: '大雪' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', desc: '短暫陣雨' };
+      if (code === 85 || code === 86) return { icon: '🌨️', desc: '陣雪' };
+      if (code >= 95) return { icon: '⛈️', desc: '雷陣雨' };
+      return { icon: '☁️', desc: '多雲' };
+    }
+
+    function tempToColor(t) {
+      if (t <= -4) return '#4F46E5'; // 極寒深藍紫
+      if (t <= 1)  return '#2563EB'; // 冰點藍
+      if (t <= 7)  return '#0EA5E9'; // 寒冷晴空藍
+      if (t <= 13) return '#14B8A6'; // 微涼青綠
+      if (t <= 18) return '#F59E0B'; // 舒適暖黃
+      return '#F97316';              // 溫暖珊瑚橘
+    }
+
+    function formatShortTemp(t) {
+      const r = Math.round(Number(t));
+      return Number.isFinite(r) ? `${r}°` : '–';
+    }
+
+    function getIsoDateForDay(dayIdx) {
+      const d = ITINERARY_DAYS[dayIdx];
+      const m = /(\d{4})\/(\d{2})\/(\d{2})/.exec(d?.date || '');
+      return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+    }
+
+    function loadWeatherCacheMap() {
+      try {
+        const raw = safeGetStr(WEATHER_CACHE_KEY, '');
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveWeatherCacheForDay(dayIdx, entry) {
+      const map = loadWeatherCacheMap();
+      map[String(dayIdx)] = entry;
+      safeSetStr(WEATHER_CACHE_KEY, JSON.stringify(map));
+    }
+
+    function getResolvedWeatherSegments(dayIdx) {
+      const base = DAY_WEATHER_SEGMENTS[dayIdx] || [];
+      const cached = loadWeatherCacheMap()[String(dayIdx)];
+      if (cached && Array.isArray(cached.segments) && cached.segments.length === base.length) {
+        return {
+          mode: cached.mode || 'live',
+          fetchedAt: cached.fetchedAt || '',
+          segments: base.map((b, i) => ({
+            ...b,
+            temp: cached.segments[i].temp,
+            icon: cached.segments[i].icon,
+            desc: cached.segments[i].desc,
+            pop: cached.segments[i].pop,
+            wind: cached.segments[i].wind
+          }))
+        };
+      }
+      return { mode: 'ref', fetchedAt: '', segments: base.map((b) => ({ ...b })) };
+    }
+
+    function buildThermalCurveSvg(segments, gradId, isDetailed = false) {
+      const n = segments.length;
+      if (!n) return '';
+      const W = isDetailed ? 340 : 320;
+      const H = isDetailed ? 84 : 58;
+      const padX = Math.round(W / (n * 2));
+      const padTop = isDetailed ? 24 : 21;
+      const padBot = isDetailed ? 16 : 11;
+      const plotH = Math.max(20, H - padTop - padBot);
+
+      const temps = segments.map((s) => Number(s.temp));
+      const minT = Math.min(...temps);
+      const maxT = Math.max(...temps);
+      const span = Math.max(3, maxT - minT);
+
+      const pts = segments.map((s, i) => {
+        const x = n === 1 ? W / 2 : padX + (i * (W - padX * 2)) / (n - 1);
+        const norm = (Number(s.temp) - minT) / span;
+        const y = padTop + (1 - norm) * plotH;
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), temp: Number(s.temp), color: tempToColor(Number(s.temp)) };
+      });
+
+      let lineD = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1], p1 = pts[i];
+        const mx = Number(((p0.x + p1.x) * 0.5).toFixed(1));
+        lineD += ` C ${mx} ${p0.y}, ${mx} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      const areaD = `${lineD} L ${pts[pts.length - 1].x} ${H - 3} L ${pts[0].x} ${H - 3} Z`;
+
+      const stops = pts.map((p, i) => {
+        const pct = pts.length === 1 ? 50 : Math.round((i / (pts.length - 1)) * 100);
+        return `<stop offset="${pct}%" stop-color="${p.color}"/>`;
+      }).join('');
+
+      let freezeLine = '';
+      if (minT <= 0 && maxT > 0) {
+        const fNorm = (0 - minT) / span;
+        const fy = Number((padTop + (1 - fNorm) * plotH).toFixed(1));
+        freezeLine = `
+          <line x1="6" y1="${fy}" x2="${W - 6}" y2="${fy}" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="${W - 6}" y="${fy - 3}" text-anchor="end" font-size="9" font-weight="800" fill="#2563EB" opacity="0.85">0°C 冰點</text>
+        `;
+      }
+
+      const nodes = pts.map((p) => `
+        <circle cx="${p.x}" cy="${p.y}" r="${isDetailed ? 7.5 : 6}" fill="${p.color}" fill-opacity="0.22"/>
+        <circle cx="${p.x}" cy="${p.y}" r="${isDetailed ? 4.3 : 3.6}" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.6"/>
+        <text x="${p.x}" y="${Math.max(11, p.y - (isDetailed ? 10 : 8))}" text-anchor="middle" font-size="${isDetailed ? 12 : 11}" font-weight="900" fill="currentColor">${formatShortTemp(p.temp)}C</text>
+      `).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="thermal-svg w-full h-auto block text-slate-800 dark:text-slate-100" role="img" aria-label="當日分段氣溫起伏曲線">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">${stops}</linearGradient>
+            <linearGradient id="${gradId}-area" x1="0%" y1="0%" x2="100%" y2="0%">
+              ${pts.map((p, i) => `<stop offset="${pts.length === 1 ? 50 : Math.round((i / (pts.length - 1)) * 100)}%" stop-color="${p.color}" stop-opacity="0.22"/>`).join('')}
+            </linearGradient>
+          </defs>
+          ${freezeLine}
+          <path d="${areaD}" fill="url(#${gradId}-area)"/>
+          <path d="${lineD}" fill="none" stroke="url(#${gradId})" stroke-width="${isDetailed ? 3.2 : 2.8}" stroke-linecap="round" stroke-linejoin="round"/>
+          ${nodes}
+        </svg>
+      `;
+    }
+
+    function renderDayWeatherVisuals(dayIdx) {
+      const { mode, fetchedAt, segments } = getResolvedWeatherSegments(dayIdx);
+      if (!segments.length) return;
+      const temps = segments.map((s) => Math.round(Number(s.temp)));
+      const minT = Math.min(...temps);
+      const maxT = Math.max(...temps);
+      const delta = maxT - minT;
+      const rangeStr = minT === maxT ? `${minT}°C` : `${minT}–${maxT}°C`;
+
+      const modeBadge = mode === 'forecast'
+        ? { text: '📡 預報', cls: 'bg-sky-500/20 text-sky-900 dark:text-sky-200', note: `已同步旅程當日逐時衛星預報（${fetchedAt}）` }
+        : mode === 'live'
+          ? { text: '📡 即時', cls: 'bg-emerald-500/20 text-emerald-900 dark:text-emerald-200', note: `目前各地即時參考（旅程日尚未進入 16 天預報窗 · ${fetchedAt}）` }
+          : { text: '氣候參考', cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-200', note: '1 月各地歷史氣候參考（點擊「即時天氣同步」更新）' };
+
+      const deltaCls = delta >= 10
+        ? 'bg-coral/25 text-rose-900 dark:text-rose-100 border border-coral/40'
+        : delta >= 6
+          ? 'bg-amber-400/25 text-amber-900 dark:text-amber-100 border border-amber-400/35'
+          : 'bg-sky-500/15 text-sky-900 dark:text-sky-200 border border-sky-400/25';
+      const deltaLabel = delta >= 10 ? `⚠️ Δ${delta}°C 大溫差` : `Δ${delta}°C`;
+
+      // Update Hero range pill + compact bar range so cross-region swings are always visible
+      const prefix = mode === 'forecast' ? '📡 ' : mode === 'live' ? '📡 ' : '🌡️ ';
+      if ($id('hero-temp-pill')) $id('hero-temp-pill').textContent = `${prefix}${rangeStr}`;
+      if ($id('compact-temp')) $id('compact-temp').textContent = rangeStr;
+      if ($id('w-temp')) $id('w-temp').textContent = rangeStr;
+
+      // Render Hero compact ribbon
+      const heroWrap = $id('hero-temp-curve-wrap');
+      if (heroWrap) {
+        const colsCls = segments.length >= 4 ? 'grid-cols-4' : 'grid-cols-3';
+        heroWrap.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 px-0.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-black text-slate-700 dark:text-slate-200 whitespace-nowrap">📍 分段氣溫起伏</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black whitespace-nowrap ${modeBadge.cls}">${modeBadge.text}</span>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black whitespace-nowrap shrink-0 ${deltaCls}">${deltaLabel}</span>
+          </div>
+          ${buildThermalCurveSvg(segments, `lg-hero-${dayIdx}`, false)}
+          <div class="grid ${colsCls} gap-1 pt-0.5 text-center">
+            ${segments.map((s) => `
+              <div class="thermal-seg-cell">
+                <div class="text-[10px] font-black text-slate-700 dark:text-slate-100 truncate w-full">${escapeHtml(s.place)}</div>
+                <div class="text-[9px] font-bold text-slate-500 dark:text-slate-300 truncate w-full">${escapeHtml(s.slot)} ${s.icon} ${escapeHtml(s.desc)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Render expanded Weather Details panel
+      const panel = $id('w-segments-panel');
+      if (panel) {
+        const gridCols = segments.length >= 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3';
+        panel.innerHTML = `
+          <div class="thermal-ribbon rounded-2xl p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-xs font-black text-slate-800 dark:text-slate-100">📈 各地時段氣溫與狀態對照</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${deltaCls}">${deltaLabel}</span>
+            </div>
+            ${buildThermalCurveSvg(segments, `lg-detail-${dayIdx}`, true)}
+            <div class="grid ${gridCols} gap-1.5">
+              ${segments.map((s) => {
+                const c = tempToColor(Number(s.temp));
+                const metaParts = [];
+                if (Number.isFinite(s.pop)) metaParts.push(`💧${Math.round(s.pop)}%`);
+                if (Number.isFinite(s.wind)) metaParts.push(`💨${Math.round(s.wind)}`);
+                return `
+                  <div class="thermal-seg-card rounded-xl p-2 text-center space-y-0.5" style="border-top-color:${c};">
+                    <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(s.slot)} ${escapeHtml(s.time)}</div>
+                    <div class="text-xs font-black text-slate-800 dark:text-slate-100 truncate">${escapeHtml(s.place)}</div>
+                    <div class="text-sm font-black" style="color:${c};">${s.icon} ${formatShortTemp(s.temp)}C</div>
+                    <div class="text-[10px] font-bold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(s.desc)}</div>
+                    ${metaParts.length ? `<div class="text-[9px] font-bold text-slate-500 dark:text-slate-400">${metaParts.join(' ')}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Live summary box
+      const box = $id('w-live-box');
+      if (box) {
+        if (mode === 'ref') {
+          box.classList.add('hidden');
+        } else {
+          const summary = segments.map((s) => `${s.place} ${formatShortTemp(s.temp)}C（${s.desc}）`).join(' → ');
+          box.textContent = `📡 ${modeBadge.note}：${summary}`;
+          box.classList.remove('hidden');
+        }
+      }
+    }
+
+    /* Open-Meteo 多地點即時＆逐時預報同步 */
     async function syncLiveWeather() {
-      const d = ITINERARY_DAYS[currentDayIdx];
+      const dayIdx = currentDayIdx;
+      const d = ITINERARY_DAYS[dayIdx];
+      const baseSegs = DAY_WEATHER_SEGMENTS[dayIdx] || [];
       const b2 = $id('hero-sync-btn');
       if (b2?.disabled) return;
       if (b2) { b2.disabled = true; setButtonOrbLoading(b2, '同步中...', 'searching', 20); }
       try {
-        const res = await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${d.coords.lat}&longitude=${d.coords.lng}&current_weather=true&timezone=Asia/Tokyo`, 8000);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const cw = data && data.current_weather;
-        if (!cw) throw new Error('無資料');
+        const lats = baseSegs.map((s) => s.lat).join(',');
+        const lngs = baseSegs.map((s) => s.lng).join(',');
+        const isoDate = getIsoDateForDay(dayIdx);
+        let mode = 'forecast';
+        let segResults = null;
 
-        const code = cw.weathercode;
-        let icon = '☀️', desc = '晴朗好天氣';
-        liveWeatherOverride = 'sun';
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) { icon = '🌧️'; desc = '目前降雨中（已切換雨滴動畫）'; liveWeatherOverride = 'rain'; }
-        else if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) { icon = '❄️'; desc = '目前下雪中（已切換飛雪動畫）'; liveWeatherOverride = 'snow'; }
-        else if (code >= 3 && code <= 48) { icon = '☁️'; desc = '多雲微陰'; liveWeatherOverride = null; }
+        // 1) 優先抓取旅程當日逐時預報（Open-Meteo 16 天內有效）
+        if (isoDate && baseSegs.length) {
+          try {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&hourly=temperature_2m,weathercode,precipitation_probability,windspeed_10m&timezone=auto&start_date=${isoDate}&end_date=${isoDate}`;
+            const res = await fetchWithTimeout(url, 9000);
+            if (res.ok) {
+              const raw = await res.json();
+              const arr = Array.isArray(raw) ? raw : [raw];
+              if (arr.length === baseSegs.length && arr[0]?.hourly?.temperature_2m) {
+                segResults = baseSegs.map((s, idx) => {
+                  const h = arr[idx].hourly || {};
+                  const hi = clampNum(s.hour, 0, Math.max(0, (h.temperature_2m || []).length - 1));
+                  const t = Math.round(Number(h.temperature_2m?.[hi] ?? s.temp));
+                  const code = Number(h.weathercode?.[hi] ?? 2);
+                  const w = wmoToZh(code, s.hour);
+                  const pop = h.precipitation_probability?.[hi];
+                  const wind = h.windspeed_10m?.[hi];
+                  return {
+                    temp: t,
+                    icon: w.icon,
+                    desc: w.desc,
+                    code,
+                    pop: Number.isFinite(Number(pop)) ? Number(pop) : null,
+                    wind: Number.isFinite(Number(wind)) ? Number(wind) : null
+                  };
+                });
+              }
+            }
+          } catch {}
+        }
 
-        const tempStr = `${cw.temperature}°C`;
-        $id('hero-weather-icon').textContent = icon;
-        $id('hero-temp-pill').textContent = `📡 即時 ${tempStr}`;
-        $id('compact-weather-icon').textContent = icon;
-        $id('compact-temp').textContent = tempStr;
-        $id('w-temp').textContent = `即時 ${tempStr}`;
-        const box = $id('w-live-box');
-        box.textContent = `📡 ${d.city} 即時衛星氣象：${tempStr}｜${desc}｜風速 ${cw.windspeed} km/h`;
-        box.classList.remove('hidden');
+        // 2) 若尚未進入 16 天預報窗，改抓各分段地點的「即時衛星氣象」
+        if (!segResults) {
+          mode = 'live';
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current_weather=true&timezone=auto`;
+          const res = await fetchWithTimeout(url, 9000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const raw = await res.json();
+          const arr = Array.isArray(raw) ? raw : [raw];
+          if (!arr.length || !arr[0]?.current_weather) throw new Error('無資料');
+          segResults = baseSegs.map((s, idx) => {
+            const cw = arr[idx]?.current_weather || arr[0].current_weather;
+            const t = Math.round(Number(cw.temperature ?? s.temp));
+            const code = Number(cw.weathercode ?? 2);
+            const w = wmoToZh(code, s.hour);
+            return {
+              temp: t,
+              icon: w.icon,
+              desc: w.desc,
+              code,
+              pop: null,
+              wind: Number.isFinite(Number(cw.windspeed)) ? Number(cw.windspeed) : null
+            };
+          });
+        }
 
-        startCanvasParticles(currentDayIdx);
-        showToast(`📡 已同步 ${d.city} 即時氣象：${tempStr} ${icon}`);
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        saveWeatherCacheForDay(dayIdx, { date: isoDate, mode, fetchedAt: hhmm, segments: segResults });
+
+        // 選擇代表性天氣粒子（優先看主要白天時段）
+        const midSeg = segResults[Math.min(1, segResults.length - 1)] || segResults[0];
+        const midCode = midSeg.code ?? 0;
+        if ((midCode >= 51 && midCode <= 67) || (midCode >= 80 && midCode <= 82) || midCode >= 95) liveWeatherOverride = 'rain';
+        else if ((midCode >= 71 && midCode <= 77) || (midCode >= 85 && midCode <= 86)) liveWeatherOverride = 'snow';
+        else if (midCode <= 1) liveWeatherOverride = 'sun';
+        else liveWeatherOverride = null;
+
+        if ($id('hero-weather-icon')) $id('hero-weather-icon').textContent = midSeg.icon;
+        if ($id('compact-weather-icon')) $id('compact-weather-icon').textContent = midSeg.icon;
+
+        renderDayWeatherVisuals(dayIdx);
+        startCanvasParticles(dayIdx);
+        const minT = Math.min(...segResults.map((x) => x.temp));
+        const maxT = Math.max(...segResults.map((x) => x.temp));
+        const label = mode === 'forecast' ? '已同步當日分段預報' : '已同步各地即時參考';
+        showToast(`📡 ${label}：${minT}–${maxT}°C（溫差 Δ${maxT - minT}°C）`, 2800);
       } catch {
         showToast('⚠️ 即時天氣同步失敗，請確認網路連線');
       } finally {
@@ -11380,7 +11806,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用最新版本 (v53)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v54)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -11392,7 +11818,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '53');
+      url.searchParams.set('v', '54');
       window.location.replace(url.toString());
     }
 
