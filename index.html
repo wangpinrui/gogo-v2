@@ -3595,7 +3595,7 @@
               <button type="button" id="btn-power-save" onclick="togglePowerSave()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔋 省電模式：關</button>
               <button type="button" onclick="toggleFontSize()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔤 字體大小</button>
               <button type="button" onclick="resetFabPosition()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🎯 懸浮球歸位</button>
-              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v54)</button>
+              <button type="button" onclick="forceRefreshAppUpdate()" class="px-3 py-1.5 rounded-xl liquid-glass text-xs font-bold active:scale-95 transition">🔄 更新新版 (v55)</button>
             </div>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">支援「輕量文字備份」與「<strong>完整含圖備份 .json</strong>（連同票券／VJW QR、日記照片與專屬橡皮印章一起打包）」；換機或清快取前下載一份即可無痛完整還原。</p>
@@ -6225,9 +6225,21 @@
       if (minT <= 0 && maxT > 0) {
         const fNorm = (0 - minT) / span;
         const fy = Number((padTop + (1 - fNorm) * plotH).toFixed(1));
+        const candidates = [
+          { x: 6, anchor: 'start', y: fy - 3.5 },
+          { x: W - 6, anchor: 'end', y: fy - 3.5 },
+          { x: Math.round(W * 0.5), anchor: 'middle', y: fy - 3.5 },
+          { x: 6, anchor: 'start', y: Math.min(H - 2, fy + 10) },
+          { x: W - 6, anchor: 'end', y: Math.min(H - 2, fy + 10) }
+        ];
+        const best = candidates.reduce((acc, c) => {
+          const cx = c.anchor === 'start' ? c.x + 22 : c.anchor === 'end' ? c.x - 22 : c.x;
+          const minDist = Math.min(...pts.map((p) => Math.hypot(p.x - cx, p.y - (c.y - 3))));
+          return minDist > acc.dist ? { c, dist: minDist } : acc;
+        }, { c: candidates[0], dist: -1 }).c;
         freezeLine = `
           <line x1="6" y1="${fy}" x2="${W - 6}" y2="${fy}" stroke="#3B82F6" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${W - 6}" y="${fy - 3}" text-anchor="end" font-size="9" font-weight="800" fill="#2563EB" opacity="0.85">0°C 冰點</text>
+          <text x="${best.x}" y="${best.y}" text-anchor="${best.anchor}" font-size="9" font-weight="800" fill="#2563EB" opacity="0.9">0°C 冰點</text>
         `;
       }
 
@@ -6298,7 +6310,7 @@
             ${segments.map((s) => `
               <div class="thermal-seg-cell">
                 <div class="text-[10px] font-black text-slate-700 dark:text-slate-100 truncate w-full">${escapeHtml(s.place)}</div>
-                <div class="text-[9px] font-bold text-slate-500 dark:text-slate-300 truncate w-full">${escapeHtml(s.slot)} ${s.icon} ${escapeHtml(s.desc)}</div>
+                <div class="text-[9px] font-bold text-slate-500 dark:text-slate-300 truncate w-full">${s.icon} ${escapeHtml(s.desc)}</div>
               </div>
             `).join('')}
           </div>
@@ -11806,7 +11818,7 @@
 
     async function forceRefreshAppUpdate() {
       try { hapticTap(); } catch {}
-      showToast('🔄 正在清除舊快取並套用最新版本 (v54)…', 2600);
+      showToast('🔄 正在清除舊快取並套用最新版本 (v55)…', 2600);
       try {
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
@@ -11818,7 +11830,7 @@
         }
       } catch {}
       const url = new URL(window.location.href);
-      url.searchParams.set('v', '54');
+      url.searchParams.set('v', '55');
       window.location.replace(url.toString());
     }
 
